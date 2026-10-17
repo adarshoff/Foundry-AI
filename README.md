@@ -24,6 +24,9 @@ propose and interpret through validated tools; deterministic services compute me
 
 ---
 
+
+**Live demo:** https://foundry-ai-965593940167.us-central1.run.app (public; AI and image-generation requests are rate-limited)
+
 ## Measured results
 
 ### Visual inspection: does FMEA-guided synthetic data help on real defects?
@@ -172,7 +175,7 @@ FastAPI (Cloud Run) ── background jobs (document processing, generation, tra
 | Dataset versions with leakage checks; training; real-defect evaluation; feedback → corrective action | ✅ tested and measured |
 | Inspection workspace (real-time inference, heatmap, human decision, draft NCR) | ✅ tested |
 | Knowledge graph, 3D viewer with approved mappings | ✅ |
-| Cloud Run deployment (private, IAM-authenticated) | ✅ **deployed** via Cloud Build + Artifact Registry |
+| Cloud Run deployment | ✅ **deployed** via Cloud Build + Artifact Registry; public demo with spend caps (docs/LIMITATIONS.md) |
 | Cloud Storage (private bucket, public access prevention enforced) | ✅ live; documents, images, models, benchmark data |
 | Firestore persistence | ✅ live; opt-in integration tests pass against real Firestore + GCS |
 

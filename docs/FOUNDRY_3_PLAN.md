@@ -1,5 +1,8 @@
 # Foundry AI 3.0 — Codebase audit, gap analysis and refactoring plan
 
+> This is the original plan. For what is built and measured now, see the README (Status, Measured results)
+> and docs/LIMITATIONS.md.
+
 Status: living document. Sections marked **[measured]** contain results from executed code; everything else is
 design intent.
 

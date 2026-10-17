@@ -5,11 +5,13 @@ and saves a full-page screenshot per screen. Read-only: it does not trigger gene
 
 Usage:  python scripts/ui_walkthrough.py https://<service>.run.app <sample_project_id> <benchmark_project_id> [out_dir]
 Auth:   Cloud Run identity token from `gcloud auth print-identity-token`, attached ONLY to the service's own host.
+        Set NO_AUTH=1 to browse as an anonymous visitor (public deployment).
 """
 
 from __future__ import annotations
 
 import json
+import os
 import subprocess
 import sys
 import time
@@ -38,7 +40,7 @@ def main() -> int:
     out = Path(sys.argv[4] if len(sys.argv) > 4 else "ui_walkthrough")
     out.mkdir(parents=True, exist_ok=True)
     host = urlparse(base).netloc
-    token = subprocess.check_output("gcloud auth print-identity-token", shell=True, text=True).strip()
+    token = None if os.environ.get("NO_AUTH") == "1" else         subprocess.check_output("gcloud auth print-identity-token", shell=True, text=True).strip()
     results = []
     with sync_playwright() as pw:
         browser = pw.chromium.launch()
@@ -50,7 +52,8 @@ def main() -> int:
             else:
                 route.continue_()
 
-        ctx.route("**/*", add_auth)
+        if token:
+            ctx.route("**/*", add_auth)
         page = ctx.new_page()
         cur: dict[str, list] = {"console": [], "errors": [], "failed": []}
         page.on("console", lambda m: cur["console"].append(m.text) if m.type == "error" else None)

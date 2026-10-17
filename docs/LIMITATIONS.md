@@ -1,11 +1,13 @@
 # Known limitations and roadmap (Foundry AI 3.0)
 
 ## Google Cloud
-- **No live Gemini or Imagen measurements.** Every GCP project available to the development account has billing
-  disabled (re-verified 2026-10-17: HTTP 403). The ADK agents, Gemini column mapping, Gemini sample screening
-  and the Imagen inpainting adapter are tested only with scripted / fake clients.
+- Live on project `project-09206694-a5aa-4aef-a6a`: Gemini 2.5 Flash on Vertex AI (ADK agents), Gemini Image
+  (`gemini-3.1-flash-image`), Cloud Storage, Firestore, Cloud Run, Cloud Build, Artifact Registry.
+- Agent quality is measured only for W1 (document → findings) against reference labels. W3 to W6 ran live in the
+  cloud end-to-end check, but their output quality has no reference set yet.
+- Gemini Image has been verified on a handful of images only. The 3-seed benchmark with it has not been run, so
+  the measured results below still come from the local procedural generator.
 - When Gemini is unavailable, every result is labelled with `local_rules` provenance and a fallback reason.
-- Not deployed to Cloud Run. Deployment creates billable resources and needs explicit approval.
 
 ## Visual inspection
 - Synthetic defects in the measured benchmark come from the local procedural generator, a simplified model of
@@ -32,19 +34,22 @@
 - Action Priority (AIAG-VDA AP tables) is not implemented as a risk method.
 
 ## Platform
-- Metadata uses SQLite on the instance (`--max-instances 1` on Cloud Run). Durable multi-instance operation needs
-  Firestore or Cloud SQL behind the `Database` interface.
-- Background jobs run in-process. On Cloud Run they need `--no-cpu-throttling`, which is set in the deploy script,
-  and are lost on instance restart: restarted jobs are marked failed. Cloud Tasks / Cloud Run Jobs are the next
-  step.
-- `X-User` is a display name, not authentication. Production identity should come from IAP / IAM.
-- ADK Workflows 3 to 6 (defect spec, plausibility review, performance interpretation, corrective action) are
-  planned; those steps currently use direct Gemini calls or deterministic templates.
+- Cloud Run runs a single instance (`--max-instances 1`). State is in Firestore and Cloud Storage, but background
+  jobs run in-process (`--no-cpu-throttling`): a restart marks running jobs failed instead of resuming them.
+  Cloud Run Jobs / Cloud Tasks are the next step.
+- There is no in-app sign-in. `X-User` is a display name for audit history, not authentication.
+- **Public demo mode** (`FOUNDRY_PUBLIC_MODE`, `deploy/cloudrun.sh PUBLIC=1`) bounds what anonymous visitors can
+  cost or break; it does not authenticate them. Limits: write requests per visitor per minute, AI / training
+  requests per visitor per hour, an all-visitor daily cap on AI / training requests and on paid image generation
+  (persisted in the database), at most 8 paid images per batch, bulk evaluation endpoints and deletion of sample
+  and benchmark projects only with the admin key. Visitors can still edit records and review decisions in shared
+  projects; samples can be reloaded from the registry. Per-visitor limits are kept in memory and reset when the
+  instance restarts; the daily caps do not.
 
 ## Roadmap
-1. Enable billing and measure: Gemini agents (`POST /api/agents/evaluate`), Gemini vs local audit, Imagen vs
-   procedural defects on the same benchmark.
-2. ADK Workflows 3 to 6, then remove the remaining direct `llm.generate` call sites (except the LLM-only baseline).
-3. Firestore persistence, Cloud Tasks / Cloud Run Jobs for training, Cloud Run deployment.
+1. Gemini Image vs procedural defects on the same 3-seed benchmark.
+2. Reference sets for W3 to W6 output quality; improve W1 control-link precision on the door-handle sample.
+3. Cloud Run Jobs for training and generation, so jobs survive restarts and the service can scale out.
 4. A second benchmark category (for example transistor or bottle) to test whether the results generalise.
 5. Reference labels and regions reviewed by a qualified quality engineer.
+6. In-app sign-in (IAP or Identity Platform) for multi-user projects.

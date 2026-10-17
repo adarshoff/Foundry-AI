@@ -108,8 +108,8 @@ These metrics run in the automated tests with a scripted model, and against Gemi
 | Persisted `AgentRun` (steps, tool calls with validation outcome, source refs, model calls, loop rounds) | Implemented | `GET /api/projects/{pid}/agent-runs/{id}` |
 | Agent evaluation (quality vs reference labels, grounding, tool usage) | Implemented | `services/agents/evaluation.py`, `POST /api/agents/evaluate` |
 | Upload path and sample loading no longer call Gemini directly | Done | uploads are deterministic; Gemini interpretation runs inside W1 |
-| W3 to W6 | Planned | `GET /api/agents/catalog` lists them as planned |
-| Live Gemini behaviour of the agents | **Not measured** | GCP project billing disabled; the scripted model proves the plumbing and validation only |
+| W3 to W6 (defect specification, plausibility review, performance interpretation, corrective action) | Implemented, tested; ran live in the cloud end-to-end check | `services/agents/vision_workflows.py`, `quality_workflows.py`, `tests/test_agents_vision.py` |
+| Live Gemini behaviour of the agents | W1 measured against reference labels (README); W3 to W6 have no reference set yet | `POST /api/agents/evaluate` |
 
 **Measured with the scripted stand-in** (`test_agent_workflow_with_scripted_gemini_is_grounded_and_recorded`).
 These numbers show what the deterministic validation and classification do with *correct* relation judgements.
