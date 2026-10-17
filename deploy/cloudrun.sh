@@ -71,7 +71,7 @@ echo "== 5. Deploy ($([ "$PUBLIC" = "1" ] && echo "public, with the demo guard" 
 # keeps a job and its progress polling on the same warm instance (see docs/LIMITATIONS.md).
 gcloud run deploy "$SERVICE" --image "$IMAGE" --region "$REGION" \
   --service-account "$SA" "${ACCESS[@]}" ${SECRETS[@]+"${SECRETS[@]}"} \
-  --memory 4Gi --cpu 2 --timeout 900 --concurrency 10 --min-instances 0 --max-instances 1 --no-cpu-throttling \
+  --memory 8Gi --cpu 4 --timeout 900 --concurrency 10 --min-instances 0 --max-instances 1 --no-cpu-throttling \
   --set-env-vars "FOUNDRY_LLM_PROVIDER=vertex,FOUNDRY_GCP_PROJECT=${PROJECT_ID},FOUNDRY_GCP_LOCATION=${REGION},FOUNDRY_GEMINI_MODEL=${MODEL},FOUNDRY_DATABASE_BACKEND=firestore,FOUNDRY_STORAGE_BACKEND=gcs,FOUNDRY_GCS_BUCKET=${BUCKET},FOUNDRY_BENCHMARK_DATA_URI=gs://${BUCKET}/benchmark-data,FOUNDRY_MAX_UPLOAD_MB=15,FOUNDRY_IMAGE_PROVIDER=gemini_image,FOUNDRY_GEMINI_IMAGE_MODEL=${GEMINI_IMAGE_MODEL:-gemini-3.1-flash-image},FOUNDRY_GEMINI_IMAGE_LOCATION=global${EXTRA_ENV}"
 
 URL=$(gcloud run services describe "$SERVICE" --region "$REGION" --format 'value(status.url)')

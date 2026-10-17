@@ -233,6 +233,7 @@ class PatchClassifierModel(InspectionModelBase):
             if progress:
                 progress("Extracting patch features", 0.05 + 0.45 * i / max(1, len(images)))
         f = torch.cat(feats, 0)
+        del feats
         n, c, gh, gw = f.shape
         labels = np.zeros((n, gh, gw), np.float32)
         weights = np.ones((n, gh, gw), np.float32)
@@ -243,6 +244,7 @@ class PatchClassifierModel(InspectionModelBase):
             labels[i] = (frac >= self.config.pos_patch_fraction).astype(np.float32)
             weights[i][(frac > 0) & (frac < self.config.pos_patch_fraction)] = 0.0  # ambiguous border patches
         x = f.permute(0, 2, 3, 1).reshape(-1, c)
+        del f
         y = torch.from_numpy(labels.reshape(-1))
         wt = torch.from_numpy(weights.reshape(-1))
         keep = wt > 0

@@ -450,6 +450,24 @@ def _item_image(db: Database, storage: Storage, item: DatasetItem) -> np.ndarray
     return load_image(storage, obj.storage_uri)  # type: ignore[union-attr]
 
 
+def _train_pair(db: Database, storage: Storage, item: DatasetItem, size: int,
+                with_mask: bool = False) -> tuple[np.ndarray, np.ndarray | None]:
+    """Training image (and defect-mask coverage) at the model input size.
+
+    The feature extractor resizes every image to size x size with INTER_AREA, so resizing on load gives identical
+    features while keeping hundreds of full-resolution photos out of memory. The mask becomes the area fraction
+    covered by the defect (float), which the classifier averages again onto its patch grid.
+    """
+    import cv2
+
+    im = _item_image(db, storage, item)
+    mask = None
+    if with_mask and item.label == 1 and item.mask_uri:
+        full = decode_mask(storage.load(item.mask_uri), im.shape[:2]).astype(np.float32)
+        mask = cv2.resize(full, (size, size), interpolation=cv2.INTER_AREA)
+    return cv2.resize(im, (size, size), interpolation=cv2.INTER_AREA), mask
+
+
 def train_model(db: Database, storage: Storage, model_rec: InspectionModel, ctx: JobContext | None = None) -> dict:
     from .model import ModelConfig, PatchClassifierModel, PatchCoreModel
 
@@ -482,13 +500,13 @@ def train_model(db: Database, storage: Storage, model_rec: InspectionModel, ctx:
                               [_item_image(db, storage, i) for i in val])
         info |= {"fusion_of": {"patchcore": pc_rec.id, "classifier": cl_rec.id}}
     elif model_rec.approach == "normal_only":
-        imgs = [_item_image(db, storage, i) for i in train]
+        imgs = [_train_pair(db, storage, i, cfg.image_size)[0] for i in train if i.label == 0]
         model = PatchCoreModel(cfg, _extractor(cfg))
-        info = model.fit([im for im, it in zip(imgs, train) if it.label == 0], seed=model_rec.seed, progress=progress)
+        info = model.fit(imgs, seed=model_rec.seed, progress=progress)
     else:
-        imgs = [_item_image(db, storage, i) for i in train]
-        masks = [decode_mask(storage.load(i.mask_uri), im.shape[:2]) if i.label == 1 and i.mask_uri else None
-                 for i, im in zip(train, imgs)]
+        pairs = [_train_pair(db, storage, i, cfg.image_size, with_mask=True) for i in train]
+        imgs, masks = [im for im, _ in pairs], [m for _, m in pairs]
+        del pairs
         model = PatchClassifierModel(cfg, _extractor(cfg))
         info = model.fit(imgs, masks, seed=model_rec.seed, progress=progress)
     if progress:
