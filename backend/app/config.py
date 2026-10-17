@@ -38,6 +38,16 @@ class Settings(BaseSettings):
     # Optional shared API key. When set, every /api request must send X-API-Key.
     api_key: str | None = None
 
+    # --- Public demo guard (see app/public.py) -----------------------------
+    # When the service allows unauthenticated access, public_mode caps spend and protects shared data.
+    public_mode: bool = False
+    admin_key: str | None = None  # X-Admin-Key unlocks admin-only endpoints in public mode
+    public_writes_per_minute: int = 30  # per client, any POST/PUT/PATCH/DELETE
+    public_costly_per_hour: int = 12  # per client, requests that call Gemini or run heavy jobs
+    public_costly_per_day: int = 150  # all clients together (persisted)
+    public_paid_images_per_batch: int = 8
+    public_paid_images_per_day: int = 40  # all clients together (persisted)
+
     # --- Uploads -----------------------------------------------------------
     max_upload_mb: int = 15
     max_model_upload_mb: int = 40

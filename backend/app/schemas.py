@@ -796,3 +796,10 @@ class AgentRun(BaseModel):
     created_by: str = "engineer"
     created_at: datetime = Field(default_factory=utcnow)
     finished_at: datetime | None = None
+
+
+class UsageCounter(BaseModel):
+    """Daily spend counters for the public-demo guard (one document per UTC day)."""
+    id: str  # usage_YYYY-MM-DD
+    counts: dict[str, int] = Field(default_factory=dict)
+    updated_at: datetime = Field(default_factory=utcnow)

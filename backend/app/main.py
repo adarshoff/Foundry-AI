@@ -11,6 +11,7 @@ from fastapi.responses import JSONResponse
 from .api import actions, agents, audits, documents, insights, jobs, projects, vision
 from .config import get_settings
 from .llm import llm_status
+from .public import daily_usage, public_guard
 from .security import require_api_key
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
@@ -40,6 +41,8 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+app.middleware("http")(public_guard)
+
 guard = [Depends(require_api_key)]
 for module in (projects, documents, audits, actions, insights, jobs, vision, agents):
     app.include_router(module.router, prefix="/api", dependencies=guard)
@@ -52,6 +55,8 @@ def health():
 
 @app.get("/api/system/status", tags=["system"], dependencies=guard)
 def system_status():
+    from .db import get_db
+
     s = get_settings()
     return {
         "version": app.version,
@@ -62,6 +67,11 @@ def system_status():
         "image_generation": {"provider": s.image_provider,
                              "model": s.gemini_image_model if s.image_provider == "gemini_image" else None},
         "limits": {"max_upload_mb": s.max_upload_mb, "max_model_upload_mb": s.max_model_upload_mb},
+        "public_demo": ({"enabled": True, "costly_requests_per_hour": s.public_costly_per_hour,
+                         "costly_requests_per_day": s.public_costly_per_day,
+                         "paid_images_per_batch": s.public_paid_images_per_batch,
+                         "paid_images_per_day": s.public_paid_images_per_day, "used_today": daily_usage(get_db())}
+                        if s.public_mode else {"enabled": False}),
     }
 
 

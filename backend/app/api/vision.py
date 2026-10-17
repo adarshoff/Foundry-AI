@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import random
 from typing import Literal
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Response, UploadFile
@@ -11,6 +12,7 @@ from ..config import get_settings
 from ..db import Database
 from ..jobs import get_runner
 from ..llm import GeminiClient
+from ..public import check_paid_images, public_mode
 from ..schemas import (
     DEFECT_CATEGORIES, CorrectiveAction, DatasetVersion, DefectSpec, DefectVariation, EvaluationRun, FMEARecord,
     GenerationBatch, ImageAsset, ImageRegion, ImageView, InspectionFeedback, InspectionModel, InspectionResult, Job,
@@ -307,6 +309,13 @@ def create_batch(project_id: str, body: BatchCreate, db: Database = Depends(db_d
     if not bases:
         raise HTTPException(409, "No normal training images: upload normal images and assign splits")
     generator = vw.get_generator(body.generator)
+    if generator.provenance().provider != "local_rules":
+        if public_mode() and not body.base_image_ids:
+            # Default sources on the public demo: a seeded subset that fits the paid-image cap (recorded on the batch).
+            cap = max(1, get_settings().public_paid_images_per_batch // body.per_image)
+            if len(bases) > cap:
+                bases = sorted(random.Random(body.seed).sample(bases, cap))
+        check_paid_images(db, len(bases) * body.per_image)
     batch = GenerationBatch(project_id=project_id, strategy=body.strategy,
                             spec_ids=[] if body.strategy == "random" else body.spec_ids, base_image_ids=bases,
                             per_image=body.per_image, seed=body.seed, generator=generator.provenance(),

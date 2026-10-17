@@ -18,7 +18,7 @@ from .schemas import (
     AgentRun, AuditEvent, AuditRun, ComponentMapping, ControlPlanRecord, CorrectiveAction, Document,
     DatasetVersion, DefectLabelMapping, DefectSpec, EvaluationRun, Finding, FMEARecord, GenerationBatch,
     ImageAsset, ImageRegion, ImageView, InspectionFeedback, InspectionModel, InspectionResult, Job, MappingMemory,
-    ModelAsset, Project, SyntheticImage, VisualAssessment,
+    ModelAsset, Project, SyntheticImage, UsageCounter, VisualAssessment,
 )
 
 T = TypeVar("T", bound=BaseModel)
@@ -51,6 +51,7 @@ COLLECTIONS: dict[str, tuple[type[BaseModel], str | None]] = {
     "inspection_results": (InspectionResult, "model_id"),
     "inspection_feedback": (InspectionFeedback, "evaluation_run_id"),
     "agent_runs": (AgentRun, None),
+    "usage_counters": (UsageCounter, None),
 }
 _MODEL_TO_COLLECTION = {model: name for name, (model, _) in COLLECTIONS.items()}
 

@@ -2,10 +2,11 @@
 
 from __future__ import annotations
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel
 
 from ..db import Database
+from ..public import require_admin_for_shared_project
 from ..llm import GeminiClient
 from ..schemas import (
     AuditEvent, AuditRun, CorrectiveAction, CoverageClass, Document, DocumentKind, Finding, Project,
@@ -47,8 +48,8 @@ def get_project(project_id: str, db: Database = Depends(db_dep)):
 
 
 @router.delete("/projects/{project_id}", status_code=204)
-def delete_project(project_id: str, db: Database = Depends(db_dep)):
-    require_project(db, project_id)
+def delete_project(project_id: str, request: Request, db: Database = Depends(db_dep)):
+    require_admin_for_shared_project(request, require_project(db, project_id).kind)
     db.delete_project(project_id)
 
 
