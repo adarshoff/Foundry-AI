@@ -1,203 +1,180 @@
-# Foundry AI 2.0 — Intelligent Manufacturing Risk Assurance Platform
+# Foundry AI 3.0: Manufacturing Quality Assurance & Visual Inspection Intelligence
 
-**Detect hidden manufacturing risks. Visualize their impact. Verify corrective actions.**
+**From engineering failure knowledge to measured visual inspection and continuous quality assurance.**
 
-*Google Cloud AI Builder Cup · Track: Manufacturing — Intelligent Operations & Industrial Efficiency*
+*Google Cloud AI Builder Cup · Track: Manufacturing (Intelligent Operations & Industrial Efficiency)*
 
-Foundry audits whether the risks documented in a **Process FMEA** are actually covered by prevention and
-detection controls in the **Control Plan**. It finds failure modes with no control, controls with missing
-acceptance criteria or reaction plans, ambiguous wording, and controls documented at the wrong process step.
-Every finding links back to the exact source row. Engineers review AI-drafted corrective actions, and the
-revised control plan is then **re-audited to verify that the gaps are closed in the documentation**.
+Foundry is a generic, multi-project platform. Engineers upload their own FMEA and control-plan documents, in any
+supported table layout, plus normal product images. Foundry then:
 
-```
-DETECT → ANALYZE → TRACE → VISUALIZE → RECOMMEND → REVIEW → REVALIDATE
-```
+1. **Audits risk-to-control coverage.** It finds failure modes whose prevention/detection controls are missing,
+   ambiguous or incomplete, with evidence linked to the source rows.
+2. **Turns camera-inspectable failure modes into synthetic defect data.** Defect specifications and approved image
+   regions drive targeted defect generation on the engineer's own normal images, followed by a quality gate.
+3. **Trains and measures inspection models on held-out *real* defects,** and feeds the measured detection
+   performance back to the failure modes and to corrective actions, which are revalidated against revised
+   documents.
 
-> Foundry assesses **documentation coverage**. It does not certify process capability, product safety, or the
-> physical effectiveness of any control. All corrective actions are advisory until an engineer approves them.
+The multi-agent layer runs on **Google's Agent Development Kit (ADK 2.12)** with Gemini on Vertex AI. Agents
+propose and interpret through validated tools; deterministic services compute metrics and decide classifications.
 
----
-
-## Interface: a control room for the production line
-
-- **Assembly-line navigation:** the app's pages are stations on a conveyor (OP10 Control Room → OP20 Intake →
-  OP30 Inspection → OP40 Trace → OP50 Digital Twin → OP60 Rework, plus the QA Lab). Each station shows a live
-  status lamp, and a pallet slides to the active station.
-- **Control Room:**
-  - **Production-line risk map:** one machine per FMEA process step, with an andon lamp per failure mode,
-    coloured by coverage. Missing controls pulse. Clicking a lamp opens its evidence.
-  - **Segmented coverage gauge:** shows the share of failure modes in each coverage class.
-  - **Coverage matrix:** failure modes against control method, limits, frequency, reaction plan and step.
-- **Inspection Bay:** findings appear as quality inspection tags, each with checklist lamps.
-- **Command palette (Ctrl/Cmd + K):** jump to any station, failure mode or project.
-- **Styling:** Google colours (blue for interaction; red, orange, purple and green for the four coverage
-  states; yellow for AI), Roboto Flex and Roboto Mono, a dark control-room theme, and a light blueprint theme.
-
-## What is implemented
-
-| Capability | Status | Notes |
-|---|---|---|
-| PDF / Excel upload with type, magic-byte and size validation | ✅ Implemented, tested | PyMuPDF table detection, openpyxl with merged-cell handling |
-| Structured FMEA / control-plan extraction with page/sheet/row references | ✅ Implemented, tested | 100 % field accuracy on all three reference documents (measured) |
-| Gemini header mapping and free-text PDF extraction | ✅ Implemented, tested with a scripted client | Real Vertex calls are blocked on this project: billing not enabled (see below) |
-| Risk Coverage Auditor (deterministic checks + semantic relation judge) | ✅ Implemented, tested | Configurable required fields, vague-phrase lists, RPN / severity / S×O ranking |
-| Evidence and explainability (verbatim rows, citation verification, uncertainty) | ✅ Implemented, tested | Model quotes not found in the source downgrade the relation |
-| Engineer correction of extracted records | ✅ Implemented, tested | Corrections tracked per field and logged |
-| Corrective-action drafts, edit / approve / reject / clarify | ✅ Implemented, tested | Drafts containing values not present in the evidence are flagged |
-| Revalidation with before/after comparison and record diff | ✅ Implemented, tested | Original findings and revisions are preserved |
-| Knowledge graph (NetworkX → React Flow) with focus subgraphs | ✅ Implemented, tested | Only extracted records and audit links become nodes |
-| 3D risk viewer (React Three Fiber, GLB) with approved mappings | ✅ Implemented | Unmapped state; in-app mapping approval |
-| Evaluation vs. keyword and LLM-only baselines | ✅ Implemented | Measured results below; Gemini rows appear once Vertex is reachable |
-| Audit history | ✅ Implemented | Uploads, audits, corrections, reviews, approvals, revalidations |
-| Cloud Run / GCS deployment | 🟡 Configured, **not deployed** | `Dockerfile`, `deploy/cloudrun.sh`; deploying creates billable resources |
-| Local development adapter | ✅ Implemented | Clearly labelled in the UI and on every derived output |
-
-**Sample data:** every document, label and the 3D asset is **synthetic** and was generated by
-`backend/scripts/`. The reference labels were written by the developers and have not been reviewed by a
-qualified FMEA specialist.
+> Foundry is decision support. It does not certify process capability, product safety or the physical
+> effectiveness of any control. Synthetic datasets and inspection models are experimental. All corrective actions,
+> defect specifications and document changes require engineer approval.
 
 ---
 
-## Quick start (local)
+## Measured results
 
-Prerequisites: Python 3.12, Node 20+.
+### Visual inspection: does FMEA-guided synthetic data help on real defects?
 
-```bash
-# Backend
-cd backend
-python -m venv .venv
-.venv/Scripts/activate            # Windows (macOS/Linux: source .venv/bin/activate)
-pip install -r requirements-dev.txt
-python -m uvicorn app.main:app --reload --port 8000
+The benchmark project is **MVTec AD *capsule*** (real photographs, CC BY-NC-SA 4.0; downloaded separately, not
+redistributed):
+* **Training:** 175 normal images (generation sources), with 44 validation normals used only for thresholds.
+* **Held-out test:** 109 real defects and 23 normals, never used for generation, training or thresholds.
+* **Benchmark documents:** the FMEA and control plan are written for this product and go through the normal
+  pipeline. Real defect labels map to FMEA failure modes CAP-01 to CAP-05.
+* **Synthetic defects:** made by the **local procedural generator**, because Imagen could not be run without
+  billing.
+* **Runs:** 3 seeds, 25 epochs, one synthetic sample per training image. The threshold is the 0.95 quantile of
+  validation-normal scores, the same rule for every model.
 
-# Frontend (second terminal)
-cd frontend
-npm install
-npm run dev                       # http://localhost:5173 (proxies /api to :8000)
-```
+Mean ± SD across seeds. Source: `data/evaluation/vision_results/mvtec_capsule_20261017T120322Z.md`, produced by
+`backend/scripts/run_vision_benchmark.py`.
 
-Open the app and click **Load demo project**. Without Gemini configured, the app runs with the **local rules
-adapter**, which is shown in the sidebar and on every finding.
-
-### Enable Gemini on Vertex AI
-
-```bash
-gcloud auth application-default login
-# backend/.env  (see .env.example)
-FOUNDRY_GCP_PROJECT=<project with billing + Vertex AI API enabled>
-FOUNDRY_GEMINI_MODEL=gemini-2.5-flash
-```
-
-`FOUNDRY_LLM_PROVIDER=auto` uses Vertex AI whenever a project is set. Any Gemini failure at runtime falls back
-**visibly**: the finding shows the "local rules (fallback)" provider and the error reason.
-
-### Production-style single process
-
-```bash
-cd frontend && npm run build      # backend serves frontend/dist automatically
-cd ../backend && python -m uvicorn app.main:app --port 8000
-```
-
----
-
-## How the auditor decides
-
-Gemini and deterministic code have separate jobs:
-
-| Step | Owner | Why |
-|---|---|---|
-| Parse tables, map standard AIAG/VDA headers | Deterministic | Reproducible and exact |
-| Interpret unrecognised headers; read free-text PDFs | **Gemini** | Engineering terminology varies |
-| Pre-select candidate controls (step, component, lexical/concept similarity) | Deterministic | Keeps prompts small and the candidate set auditable |
-| *Does this control target this failure mode / cause?* | **Gemini** | Semantic: "insufficient tightening force" ↔ "assembly torque verification" |
-| Verify every quote Gemini cites against the source record | Deterministic | An unverified citation cannot establish coverage |
-| Method / acceptance criteria / frequency / reaction plan documented? Vague? Wrong step? | Deterministic | Explicit engineering checks must not depend on a model |
-| Final classification | Deterministic rules over verified facts | Model confidence is never treated as proof of adequacy |
-| Explanation and corrective-action draft | **Gemini** | Numbers not present in the evidence cause the text to be rejected or flagged |
-
-Coverage classes: **Documented coverage**, **Potentially inadequate** (related control with missing required
-information), **No matching control**, and **Requires engineering review** (vague wording, step mismatch,
-partial relation, or invalid scores).
-
----
-
-## Measured evaluation (local rules adapter)
-
-Produced by `python backend/scripts/evaluate.py` with `FOUNDRY_LLM_PROVIDER=local`. Positive = any class other
-than documented coverage.
-
-| Reference set | System | Gap precision | Gap recall | FN | 4-class accuracy |
+| Approach | Image AUROC | Pixel AUROC | Recall @thr | False-reject rate | Missed (of 109) |
 |---|---|---|---|---|---|
-| Brake corner demo, rev A (9 FMs) | Keyword baseline | 85.7 % | 100 % | 0 | 88.9 % |
-| | Hybrid, local adapter | 100 % | 100 % | 0 | 100 % |
-| Coolant pump, **held-out** (14 FMs) | Keyword baseline | 63.6 % | 87.5 % | 1 | 50.0 % |
-| | Hybrid, local adapter | 85.7 % | 75.0 % | 2 | 57.1 % |
+| **A** Normal-only (PatchCore) | **98.1 ± 0.2** | **98.8 ± 0.0** | 81.3 ± 0.5 | **1.5 ± 2.5** | 20.3 |
+| B Random synthetic: classifier only | 72.0 ± 3.2 | 86.5 ± 1.1 | 21.7 ± 4.6 | 1.5 ± 2.5 | 85.3 |
+| B2 FMEA types, random location: classifier only | 68.5 ± 1.3 | 84.2 ± 5.0 | 12.2 ± 3.8 | 0.0 | 95.7 |
+| C FMEA-guided: classifier only | 71.8 ± 0.3 | 90.9 ± 1.4 | 33.0 ± 2.4 | 7.2 ± 9.0 | 73.0 |
+| B Random synthetic: adapted PatchCore | 96.7 ± 1.2 | 98.5 ± 0.2 | 71.6 ± 4.9 | 0.0 | 31.0 |
+| B2 FMEA types, random location: adapted PatchCore | 96.4 ± 1.6 | 98.3 ± 0.3 | 63.0 ± 8.3 | 0.0 | 40.3 |
+| **C** FMEA-guided: adapted PatchCore | 97.6 ± 1.2 | **98.8 ± 0.1** | **82.3 ± 3.2** | 4.3 ± 4.3 | **19.3** |
 
-Extraction field accuracy was 100 % on all reference documents (Excel with merged cells, PDF tables with
-words split across lines).
+Recall per FMEA failure mode (real defects, about 20 per mode):
 
-**Read the held-out row carefully.** The demo set was used during development; the held-out set was not.
-On it, the local adapter misses semantic matches (e.g. "pump speed below specification" vs "rotational speed
-at 13.5 V") and produces two false negatives. That is the gap the Gemini relation judge is designed to close.
-The *Hybrid (Gemini)* and *LLM-only* rows are generated automatically once Vertex AI is reachable. They have not
-been measured yet, so no Gemini figures are claimed here.
+| Approach | CAP-01 crack | CAP-02 imprint | CAP-03 poke | CAP-04 scratch | CAP-05 squeeze |
+|---|---|---|---|---|---|
+| A Normal-only | 79.7 | 78.8 | 88.9 | **62.3** | **100.0** |
+| C FMEA-guided, adapted | **85.5** | **87.9** | 88.9 | 55.1 | 96.7 |
+| B Random synthetic, adapted | 81.2 | 57.6 | 81.0 | 46.4 | 95.0 |
+
+**What the evidence supports:**
+* **FMEA-guided beats random synthetic generation.** In paired comparisons, C beats B in every seed:
+  * recall: +16.5, +3.7, +11.9 points (adapted variant);
+  * threshold-free image AUROC: +0.8 to +1.1 points.
+  C also beats B on recall with the classifier-only variant in every seed.
+* **Location knowledge accounts for most of that gain.** C beats the same defect types placed at random
+  locations (B2) on recall in every seed: +27.5, +7.3, +22.9 points.
+* **FMEA guidance did *not* beat the normal-only detector overall.**
+  * recall vs A: +0.9, −2.7, +4.6 points across seeds;
+  * AUROC slightly lower on average;
+  * false-reject rate higher (4.3 % vs 1.5 %).
+  Gains concentrate on the failure modes whose appearance the specs describe best (imprint +9.1, crack +5.8).
+  Scratch (−7.2) and squeeze (−3.3) are worse.
+* **Classifiers trained only on synthetic defects do not generalise to real defects** (AUROC 69–72 %).
+
+**Caveats:**
+* The "adapted PatchCore" variant (normal-model score fused with the synthetic-defect classifier, equal weights,
+  standardised on validation normals) was added **after** a smoke run on the same test set showed that
+  classifier-only models fail. Both variants are reported; the design change is documented in
+  [docs/VISION_METHOD.md](docs/VISION_METHOD.md).
+* Defects come from a procedural generator, not Imagen.
+* About 20 real defects per category gives wide intervals: a single-model recall CI is about ±8 points.
+* The regions and the label → failure-mode mapping were configured by the developers.
+* There are no real door-handle defect images, so the door-handle sample's real-defect validation is
+  **incomplete**.
+
+### Risk-coverage audit and extraction
+
+Produced by `backend/scripts/evaluate.py`, with the local rules adapter.
+
+| Reference set | Extraction field accuracy | Hybrid 4-class accuracy | Gap precision / recall |
+|---|---|---|---|
+| Brake corner (AIAG-4 Excel + company PDF), rev A | 100 % | 88.9 % | 85.7 % / 100 % |
+| Door handle (AIAG-VDA grouped Excel + AIAG grouped PDF), rev A | 100 % | 87.5 % | 100 % / 100 % |
+| Coolant pump, **held-out** (FMEA as PDF, CP as Excel) | 100 % | 57.1 % | 85.7 % / 75.0 % |
+
+The brake and door-handle sets were used during development. Only the coolant-pump set is held out. Gemini rows
+are not reported: the GCP project has billing disabled, so no live Gemini metrics exist yet.
 
 ---
 
-## Repository layout
+## Architecture
 
 ```
-backend/
-  app/
-    main.py              FastAPI app, routers, SPA serving
-    config.py            FOUNDRY_* settings
-    schemas.py           Pydantic domain model (API contract)
-    db.py                SQLite JSON document store
-    storage.py           Local / Google Cloud Storage adapters
-    llm.py               Gemini on Vertex AI client (schema-constrained JSON, retries, injection guard)
-    security.py          API key guard, upload validation
-    api/                 projects, documents, audits, actions, insights (graph, 3D, evaluation)
-    services/
-      parsing.py         PDF / Excel → located tables
-      extraction.py      header mapping, record building, Gemini extraction
-      validation.py      deterministic engineering checks
-      matching.py        candidates + Gemini / local / keyword judges
-      auditor.py         classification, explanations, LLM-only baseline
-      corrective.py      corrective-action drafting + validation
-      revalidation.py    before/after comparison
-      graph.py           NetworkX knowledge graph
-      evaluation.py      metrics vs reference labels
-      workflow.py        shared application workflows
-  scripts/               generate_demo_data.py, generate_demo_model.py, evaluate.py
-  tests/                 62 pytest tests
-frontend/src/            React + TypeScript (pages: Projects, Dashboard, Documents, Audit, Graph, Viewer, Actions, Evaluation)
-data/demo/               synthetic demo documents, GLB model, component mapping
-data/evaluation/reference/   labelled reference sets (demo rev A, rev B, held-out)
-deploy/cloudrun.sh       Cloud Run + GCS deployment (not run automatically)
-docs/                    ARCHITECTURE.md, DEMO_GUIDE.md, LIMITATIONS.md
+React + TypeScript (Vite, Tailwind, TanStack Query, React Flow, React Three Fiber, Recharts)
+   │  /api
+FastAPI (Cloud Run) ── background jobs (document processing, generation, training, evaluation, agent runs)
+   ├─ Engine A  parsing → schema mapping (rules · template memory · ADK agent · engineer) → extraction
+   │            → ADK Workflow: coverage relations + explanations → deterministic classification → findings
+   │            → corrective actions → revalidation
+   ├─ Engine B  images · approved regions · defect specs → generation (Imagen | procedural) → quality gate
+   │            → dataset versions (leakage checks) → models (PatchCore / classifier / adapted)
+   │            → real-defect evaluation → per-failure-mode feedback → corrective actions
+   ├─ ADK layer google.adk.workflow.Workflow + LlmAgents with validated FunctionTools, persisted AgentRuns
+   └─ Storage   SQLite JSON store (local) · local disk | private Cloud Storage bucket
 ```
 
-## Tests
+* **Generic by design.**
+  * Samples (`data/samples/<id>/`) and benchmarks (`data/benchmarks/<id>/`) are registry folders loaded
+    through the public upload pipeline.
+  * No product, template or dataset is referenced in platform code.
+  * Verified on four document-schema families, including an unfamiliar German template that goes through
+    engineer review and template memory.
+* **ADK agents** (Workflow 1, implemented): schema_mapper, inspectability_assessor, relation_judge (bounded review
+  loop), finding_explainer.
+  * A human gate stops the workflow on unreviewed column mappings.
+  * Live-model failures rerun deterministically, with the reason recorded.
+  * Defect-spec, plausibility-review, performance-interpretation and corrective-action agents are next. See
+    [docs/ADK_MIGRATION.md](docs/ADK_MIGRATION.md).
+* **Traceability.** Every artefact carries the FMEA record id. The knowledge graph links:
+  * failure mode → control → evidence → corrective action;
+  * failure mode → defect spec → dataset → model → real-defect result.
+
+## Status
+
+| Capability | Status |
+|---|---|
+| Upload & extraction of user templates (PDF/Excel, grouped headers, engineer mapping review, template memory) | ✅ tested |
+| Risk-to-control coverage audit, evidence links, corrective actions, revalidation | ✅ tested |
+| Google ADK Workflow 1 (documents → findings) with tool validation, human gate, bounded loop, persisted runs, agent evaluation | ✅ tested with a scripted model; **live Gemini not measured** |
+| Visual inspectability, approved regions, defect specs | ✅ tested |
+| Synthetic generation: local procedural adapter | ✅ tested and measured |
+| Synthetic generation: Imagen inpainting adapter | 🟡 implemented, tested with a fake client; **not run live** (billing) |
+| Quality gate (structural, Gemini screening, engineer / documented policy) | ✅ (Gemini screening tested with a scripted client) |
+| Dataset versions with leakage checks; training; real-defect evaluation; feedback → corrective action | ✅ tested and measured |
+| Inspection workspace (real-time inference, heatmap, human decision, draft NCR) | ✅ tested |
+| Knowledge graph, 3D viewer with approved mappings | ✅ |
+| Cloud Run / GCS deployment | 🟡 configured (`Dockerfile`, `deploy/cloudrun.sh`), **not deployed** |
+| Durable multi-instance persistence (Firestore) | ⬜ planned; SQLite with `--max-instances 1` |
+
+## Quick start
 
 ```bash
-cd backend && python -m pytest -q        # 62 passed
-cd frontend && npx tsc -b && npm run build
+cd backend && python -m venv .venv && .venv/Scripts/activate      # macOS/Linux: source .venv/bin/activate
+pip install -r requirements-dev.txt
+python scripts/fetch_benchmark_data.py capsule                     # optional: real-defect benchmark data
+python -m uvicorn app.main:app --port 8000
+cd ../frontend && npm install && npm run dev                       # http://localhost:5173
 ```
 
-The tests cover extraction (merged cells, header-row detection, split headers, invalid scores, missing values,
-invalid/corrupt files), every coverage scenario, the Gemini safeguards (hallucinated IDs, unverified citations,
-invented numbers, prompt-injection wrapping, visible fallback), corrective-action validation, the full API
-workflow including revalidation, graph integrity, component mapping, API-key enforcement and metric arithmetic.
-The Gemini code paths are tested with a scripted client; they have not yet been exercised against live Vertex AI.
+Load a sample or the benchmark from the Projects page, or create a project and upload your own documents and
+images. Gemini and Imagen are enabled with `FOUNDRY_GCP_PROJECT` (a project with billing),
+`FOUNDRY_IMAGE_PROVIDER=imagen` and Application Default Credentials. See `.env.example`.
 
-## Deployment
+Reproduce the measurements:
 
-See [`deploy/cloudrun.sh`](deploy/cloudrun.sh) and [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#deployment).
-In summary: a least-privilege service account (`roles/aiplatform.user`, bucket-scoped `roles/storage.objectUser`),
-a private bucket with public-access prevention, a Cloud Run service with `--no-allow-unauthenticated`, and
-configuration supplied through environment variables. The script creates billable resources and must be run
-deliberately.
+```bash
+cd backend
+python -m pytest -q                                      # 104 tests
+python scripts/evaluate.py                               # audit / extraction metrics
+python scripts/run_vision_benchmark.py --seeds 0 1 2     # visual inspection benchmark (about 55 min on CPU)
+```
 
-Further reading: [Architecture](docs/ARCHITECTURE.md) · [Demo guide](docs/DEMO_GUIDE.md) ·
-[Limitations & roadmap](docs/LIMITATIONS.md)
+## Documentation
+
+[Plan & audit](docs/FOUNDRY_3_PLAN.md) · [Vision method](docs/VISION_METHOD.md) ·
+[ADK migration](docs/ADK_MIGRATION.md) · [Architecture (2.0 core)](docs/ARCHITECTURE.md) ·
+[Demo guide](docs/DEMO_GUIDE.md) · [Limitations](docs/LIMITATIONS.md)
