@@ -524,6 +524,8 @@ def feedback_action(project_id: str, feedback_id: str, db: Database = Depends(db
     fb = vw_require(db, InspectionFeedback, feedback_id, project_id, "Feedback")
     if fb.adequate is not False:
         raise HTTPException(409, "A corrective action is drafted only when measured performance is below target")
+    if any(a.feedback_id == fb.id and a.status != "rejected" for a in db.list(CorrectiveAction, project_id=project_id)):
+        raise HTTPException(409, "An open corrective action already exists for this feedback")
     from ..services.agents.quality_workflows import run_corrective_action
 
     _, ca = run_corrective_action(db, project_id, actor, feedback=fb)

@@ -3,7 +3,8 @@ import { BrainCircuit, ClipboardPlus, Database, FlaskConical, Play } from 'lucid
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Bar, BarChart, CartesianGrid, ErrorBar, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
-import { Disclaimer } from '@/components/domain'
+import { Disclaimer, ProvenanceTag } from '@/components/domain'
+import { api } from '@/lib/api'
 import { Badge, Button, Card, CardHeader, Empty, ErrorNote, Input, PageHeader, Select, Spinner } from '@/components/ui'
 import { useProjectId } from '@/lib/hooks'
 import { cn, pct } from '@/lib/utils'
@@ -209,14 +210,16 @@ function EvaluationResults({ run }: { run: EvaluationRun }) {
 function FeedbackPanel({ pid }: { pid: string }) {
   const qc = useQueryClient()
   const feedback = useQuery({ queryKey: ['feedback', pid], queryFn: () => visionApi.feedback(pid) })
+  const actions = useQuery({ queryKey: ['actions', pid], queryFn: () => api.actions(pid) })
   const [created, setCreated] = useState<Record<string, string>>({})
+  const existing = (id: string) => created[id] || actions.data?.find(a => a.feedback_id === id && a.status !== 'rejected')?.id
   const review = useMutation({
     mutationFn: ({ id, status }: { id: string; status: 'accepted' | 'dismissed' }) => visionApi.reviewFeedback(pid, id, status),
     onSuccess: () => qc.invalidateQueries({ queryKey: ['feedback', pid] }),
   })
   const action = useMutation({
     mutationFn: (id: string) => visionApi.feedbackAction(pid, id),
-    onSuccess: (ca, id) => { setCreated(c => ({ ...c, [id]: ca.id })); qc.invalidateQueries({ queryKey: ['actions', pid] }) },
+    onSuccess: (ca, id) => { setCreated(c => ({ ...c, [id]: ca.id })); qc.invalidateQueries({ queryKey: ['actions', pid] }); qc.invalidateQueries({ queryKey: ['agent-runs', pid] }) },
   })
   if (!feedback.data?.length) return null
   return (
@@ -229,7 +232,10 @@ function FeedbackPanel({ pid }: { pid: string }) {
             {feedback.data.map(f => (
               <tr key={f.id} className="align-top">
                 <td className="px-3 py-1.5 font-mono">{f.fmea_key}</td>
-                <td className="max-w-56 px-3 py-1.5">{f.failure_mode}</td>
+                <td className="max-w-md px-3 py-1.5">
+                  <div>{f.failure_mode}</div>
+                  {f.interpretation && <p className="mt-1 text-[11px] leading-snug text-muted">{f.interpretation} <ProvenanceTag p={f.interpretation_provenance} /></p>}
+                </td>
                 <td className="px-3 py-1.5 text-muted">{f.model_name}</td>
                 <td className="px-3 py-1.5">{f.detected}/{f.n_real_defects}</td>
                 <td className="px-3 py-1.5">{pct(f.recall, 1)} <span className="text-subtle">{f.recall_ci ? `${pct(f.recall_ci[0])}–${pct(f.recall_ci[1])}` : ''}</span></td>
@@ -243,8 +249,8 @@ function FeedbackPanel({ pid }: { pid: string }) {
                   ) : <Badge>{f.review_status} · {f.reviewed_by}</Badge>}
                 </td>
                 <td className="px-3 py-1.5">
-                  {f.adequate === false && (created[f.id]
-                    ? <Link className="text-brand hover:underline" to={`/p/${pid}/actions`}>View draft action</Link>
+                  {f.adequate === false && (existing(f.id)
+                    ? <Link className="text-brand hover:underline" to={`/p/${pid}/actions?action=${existing(f.id)}`}>Open draft action</Link>
                     : <Button size="sm" className="h-7" loading={action.isPending && action.variables === f.id} onClick={() => action.mutate(f.id)}><ClipboardPlus className="h-3.5 w-3.5" /> Draft action</Button>)}
                 </td>
               </tr>

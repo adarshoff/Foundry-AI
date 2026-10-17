@@ -247,7 +247,8 @@ export default function GraphPage() {
             >
               <Background gap={24} color="var(--border)" />
               <Controls showInteractive={false} />
-              <MiniMap pannable zoomable nodeColor={n => {
+              <MiniMap pannable zoomable bgColor="var(--surface-2)" maskColor="color-mix(in srgb, var(--bg) 70%, transparent)"
+                style={{ border: '1px solid var(--border)', borderRadius: 8 }} nodeColor={n => {
                 const gn = (n.data as NodeData).node
                 return gn.type === 'failure_mode' ? CLASS_META[gn.classification as CoverageClass]?.color ?? 'var(--subtle)' : 'var(--border)'
               }} />

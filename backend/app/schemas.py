@@ -428,6 +428,7 @@ class CorrectiveAction(BaseModel):
     id: str = Field(default_factory=lambda: new_id("ca"))
     project_id: str
     finding_id: str
+    feedback_id: str | None = None  # set when drafted from measured inspection performance
     run_id: str
     fmea_key: str
     status: Literal["draft", "approved", "rejected", "clarification_requested"] = "draft"

@@ -86,6 +86,7 @@ export interface InspectionFeedback {
   false_negatives: number; adequate: boolean | null; limitations: string[]
   review_status: 'open' | 'accepted' | 'dismissed'; reviewed_by?: string | null; failure_mode?: string | null
   model_name?: string | null; approach?: Approach | null; created_at: string
+  interpretation?: string | null; interpretation_provenance?: Provenance | null
 }
 
 export interface InspectionResult {

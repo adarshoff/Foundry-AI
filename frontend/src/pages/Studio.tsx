@@ -300,8 +300,9 @@ function GenerationPanel({ pid }: { pid: string }) {
           <label className="text-muted">Per image<Input type="number" min={1} max={10} className="mt-0.5 w-20" value={perImage} onChange={e => setPerImage(Number(e.target.value))} /></label>
           <label className="text-muted">Seed<Input type="number" className="mt-0.5 w-20" value={seed} onChange={e => setSeed(Number(e.target.value))} /></label>
           <label className="text-muted">Generator<Select className="mt-0.5 w-52" value={generator} onChange={e => setGenerator(e.target.value)}>
-            <option value="auto">Auto (Imagen if configured)</option>
-            <option value="imagen">Imagen on Vertex AI</option>
+            <option value="auto">Auto (server default)</option>
+            <option value="gemini_image">Gemini Image on Vertex AI</option>
+            <option value="imagen">Imagen (projects with access)</option>
             <option value="local">Local procedural adapter</option>
           </Select></label>
           <Button variant="primary" loading={create.isPending} disabled={strategy !== 'random' && !approvedSpecs.length} onClick={() => create.mutate()}>

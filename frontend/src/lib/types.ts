@@ -261,6 +261,7 @@ export interface CorrectiveAction {
   id: string
   project_id: string
   finding_id: string
+  feedback_id?: string | null
   run_id: string
   fmea_key: string
   status: ActionStatus

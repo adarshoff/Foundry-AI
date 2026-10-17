@@ -250,7 +250,7 @@ export default function Layout({ children }: { children: ReactNode }) {
             <GearMark size={30} />
             <div className="hidden leading-tight sm:block">
               <div className="font-display text-[15px] font-semibold">Foundry <span className="text-brand">AI</span></div>
-              <div className="font-mono text-[9px] uppercase tracking-[0.18em] text-subtle">Risk assurance · 2.0</div>
+              <div className="font-mono text-[9px] uppercase tracking-[0.18em] text-subtle">Quality intelligence · 3.0</div>
             </div>
           </NavLink>
           <ProjectSwitcher pid={pid} />

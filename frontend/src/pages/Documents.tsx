@@ -229,7 +229,7 @@ function UploadPanel({ pid, docs }: { pid: string; docs: DocumentInfo[] }) {
           <Upload className="h-4 w-4" /> Upload & extract
         </Button>
       </form>
-      <p className="px-4 pb-3 text-[11px] text-subtle">Any FMEA / control-plan table layout: columns are interpreted by terminology rules, this project's confirmed templates{status?.llm.provider === 'gemini' ? ' and Gemini' : ''}; anything uncertain is sent to you for review. Processing runs in the background.</p>
+      <p className="px-4 pb-3 text-[11px] text-subtle">Any FMEA / control-plan table layout: columns are interpreted by terminology rules and this project's confirmed templates; columns they cannot resolve are interpreted by the Gemini schema-mapping agent when you run Agent analysis, and anything uncertain is sent to you for review. Processing runs in the background.</p>
       <div className="px-4 pb-4 empty:hidden"><ErrorNote error={upload.error} /></div>
     </Card>
   )
@@ -270,7 +270,7 @@ function RunAuditPanel({ pid, docs }: { pid: string; docs: DocumentInfo[] }) {
           {cps.map(d => <option key={d.id} value={d.id}>{d.filename} (r{d.revision}){tag(d)}</option>)}
         </Select>
         <Select value={mode} onChange={e => setMode(e.target.value as AuditMode)} aria-label="Audit mode">
-          <option value="hybrid">Hybrid ({status?.llm.provider === 'gemini' ? 'Gemini' : 'local adapter'} + rules)</option>
+          <option value="hybrid">Hybrid (rules only; Gemini runs in Agent analysis)</option>
           <option value="keyword_baseline">Keyword baseline</option>
           <option value="llm_only" disabled={status?.llm.provider !== 'gemini'}>LLM-only baseline (Gemini)</option>
         </Select>
@@ -319,7 +319,7 @@ function DocumentDetail({ pid, doc }: { pid: string; doc: DocumentInfo }) {
   const cols = doc.kind === 'fmea' ? FMEA_COLS : CP_COLS
   const ex = doc.extraction
   return (
-    <Card>
+    <Card className="min-w-0">
       <CardHeader
         title={<span className="flex items-center gap-2">{doc.filename} <Badge>r{doc.revision}</Badge></span>}
         description={ex ? `${ex.record_count} records · method: ${ex.method} · ${ex.duration_ms} ms · click any cell to correct an extraction error` : doc.error}

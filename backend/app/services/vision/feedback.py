@@ -71,6 +71,7 @@ def draft_from_feedback(db: Database, fb: InspectionFeedback, actor: str) -> Cor
                                  notes=["Claims kept separate: documentation gap / inspection-model performance / "
                                         "physical control effectiveness (not established)."])
     ca = CorrectiveAction(project_id=fb.project_id, finding_id=finding.id, run_id=finding.run_id, fmea_key=fm.key,
+                          feedback_id=fb.id,
                           ai_draft=draft, current=draft.model_copy(deep=True),
                           provenance=Provenance(provider="deterministic"), validation=validation,
                           history=[ReviewEvent(action="generated", actor=actor,
