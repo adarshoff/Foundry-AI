@@ -8,11 +8,15 @@ leakage checks → model training → evaluation on the real test set → per-fa
 Controls: identical backbone, head, epochs, threshold rule (quantile of validation-normal scores), base images and
 number of synthetic samples for every synthetic strategy; several generation/training seeds.
 
-Arms
+Arms (data)
   A  normal_only                    PatchCore memory bank of normal training images
   B  random                         generic defect types at uniformly random image locations (no FMEA knowledge)
   B2 fmea_types_random_location     FMEA defect types/appearance, but random locations (ablation)
   C  fmea_guided                    FMEA defect types/appearance inside approved regions
+Variants for the synthetic arms (model)
+  head   patch classifier trained on normal + synthetic patches only
+  fused  normal-model detector adapted with that classifier: z(PatchCore) + z(logit), standardised on validation
+         normals (added after the first smoke run showed that head-only models do not generalise; both reported)
 
 Usage:  python scripts/run_vision_benchmark.py [--seeds 0 1 2] [--per-image 1] [--benchmark mvtec_capsule]
 Writes: data/evaluation/vision_results/<benchmark>_<timestamp>.json and .md (+ latest.json)
@@ -117,6 +121,7 @@ def main() -> None:
         db.put(m)
         vw.train_model(db, storage, m)
         model_ids.append(m.id)
+        a_model = m
         log("trained", m.name, "thr", round(m.threshold or 0, 4))
         for arm in arms:
             batch = GenerationBatch(project_id=project.id, strategy=arm,
@@ -135,6 +140,13 @@ def main() -> None:
             vw.train_model(db, storage, m)
             model_ids.append(m.id)
             log("trained", m.name, "synthetic approved", policy["approved"], "thr", round(m.threshold or 0, 4))
+            fused = InspectionModel(project_id=project.id, name=f"{arm} fused (seed {seed})", approach=arm,
+                                    method="fused_patchcore_classifier", dataset_version_id=ds.id, seed=seed,
+                                    config=cfg | {"fusion_of": {"patchcore": a_model.id, "classifier": m.id}})
+            db.put(fused)
+            vw.train_model(db, storage, fused)
+            model_ids.append(fused.id)
+            log("trained", fused.name, "thr", round(fused.threshold or 0, 4))
 
     test_ds = vw.build_test_dataset(db, project.id, actor)
     run = EvaluationRun(project_id=project.id, model_ids=model_ids, test_dataset_version_id=test_ds.id)
@@ -152,11 +164,20 @@ def main() -> None:
 
     fm_keys = {r.id: r.record_id for r in db.list(FMEARecord, project_id=project.id)}
     summary = {}
-    for arm in ["normal_only"] + arms:
-        rs = [r for r in run.results.values() if r["approach"] == arm]
+
+    def variant(r):
+        if r["approach"] == "normal_only":
+            return "normal_only"
+        return f"{r['approach']}:{'fused' if r['method'] == 'fused_patchcore_classifier' else 'head'}"
+
+    keys = ["normal_only"] + [f"{a}:{v}" for v in ("head", "fused") for a in arms]
+    for key in keys:
+        rs = [r for r in run.results.values() if variant(r) == key]
+        if not rs:
+            continue
         mets = [r["metrics"] for r in rs]
         cats = sorted({c for m in mets for c in m["per_category"]})
-        summary[arm] = {
+        summary[key] = {
             "n_models": len(rs),
             "image_auroc": agg([m["image_auroc"] for m in mets]),
             "pixel_auroc": agg([m["pixel_auroc"] for m in mets]),
@@ -211,8 +232,11 @@ def fmt(a, pct=True):
 
 
 def markdown(r: dict) -> str:
-    names = {"normal_only": "A normal-only (PatchCore)", "random": "B random synthetic",
-             "fmea_types_random_location": "B2 FMEA types, random location", "fmea_guided": "C FMEA-guided synthetic"}
+    base = {"random": "B random synthetic", "fmea_types_random_location": "B2 FMEA types, random location",
+            "fmea_guided": "C FMEA-guided synthetic"}
+    names = {"normal_only": "A normal-only (PatchCore)"} | {
+        f"{a}:{v}": f"{n} ({'adapted PatchCore' if v == 'fused' else 'head only'})"
+        for a, n in base.items() for v in ("head", "fused")}
     lines = [f"# Vision benchmark: {r['benchmark']} ({r['generated_at']})", "",
              f"Held-out real test set: {r['test_set']['real_defects']} defects, {r['test_set']['normals']} normals. "
              f"Seeds: {r['seeds']}. Generator: {r['generator']['provider']} ({r['generator'].get('model')}). "

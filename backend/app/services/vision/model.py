@@ -267,7 +267,7 @@ class PatchClassifierModel(InspectionModelBase):
                 opt.zero_grad()
                 loss.backward()
                 opt.step()
-                total += float(loss) * len(b)
+                total += loss.item() * len(b)
             history.append(round(total / len(y), 5))
             if progress:
                 progress(f"Training head, epoch {epoch + 1}/{self.config.epochs}", 0.5 + 0.4 * (epoch + 1) / self.config.epochs)
@@ -290,16 +290,64 @@ class PatchClassifierModel(InspectionModelBase):
         self.head.eval()
 
 
+class FusedModel(InspectionModelBase):
+    """Normal-model detector adapted with synthetic defects.
+
+    Patch score = z(PatchCore distance) + z(classifier logit), each standardised with the mean / SD of its patch
+    scores on validation NORMAL images. Equal, fixed weights (pre-specified, never tuned on defect data).
+    """
+
+    method = "fused_patchcore_classifier"
+
+    def __init__(self, config: ModelConfig, extractor: FeatureExtractor):
+        super().__init__(config, extractor)
+        self.pc: PatchCoreModel | None = None
+        self.head_model: PatchClassifierModel | None = None
+        self.stats = {"pc_mu": 0.0, "pc_sd": 1.0, "cl_mu": 0.0, "cl_sd": 1.0}
+
+    def fit_from(self, pc: PatchCoreModel, head: PatchClassifierModel, val_normal_images: list[np.ndarray]) -> dict:
+        self.pc, self.head_model = pc, head
+        feats = self.extractor(val_normal_images)
+        a = pc.patch_scores(feats).ravel()
+        b = self._logits(feats).ravel()
+        self.stats = {"pc_mu": float(a.mean()), "pc_sd": float(a.std() + 1e-6),
+                      "cl_mu": float(b.mean()), "cl_sd": float(b.std() + 1e-6)}
+        return {"fusion": "z(patchcore) + z(classifier logit), standardised on validation normals", **self.stats}
+
+    def _logits(self, feats) -> np.ndarray:
+        torch = _torch()
+        with torch.no_grad():
+            return self.head_model.head(feats).squeeze(1).numpy()  # type: ignore[union-attr]
+
+    def patch_scores(self, feats) -> np.ndarray:
+        s = self.stats
+        a = (self.pc.patch_scores(feats) - s["pc_mu"]) / s["pc_sd"]  # type: ignore[union-attr]
+        b = (self._logits(feats) - s["cl_mu"]) / s["cl_sd"]
+        return a + b
+
+    def _state(self) -> dict:
+        return {"bank": self.pc.bank, "head": self.head_model.head.state_dict(), "stats": self.stats}  # type: ignore[union-attr]
+
+    def load_state(self, state: dict) -> None:
+        self.pc = PatchCoreModel(self.config, self.extractor)
+        self.pc.load_state(state)
+        self.head_model = PatchClassifierModel(self.config, self.extractor)
+        self.head_model.load_state(state)
+        self.stats = state["stats"]
+
+
+METHODS = {m.method: m for m in (PatchCoreModel, PatchClassifierModel, FusedModel)}
+
+
 def load_model(data: bytes, extractor_factory: Callable[[ModelConfig], FeatureExtractor]) -> InspectionModelBase:
     torch = _torch()
     blob = torch.load(io.BytesIO(data), weights_only=False)
     cfg = blob["config"]
     config = ModelConfig(**{k: tuple(v) if k == "layers" else v for k, v in cfg.items()})
-    cls = PatchCoreModel if blob["method"] == PatchCoreModel.method else PatchClassifierModel
-    model = cls(config, extractor_factory(config))
+    model = METHODS[blob["method"]](config, extractor_factory(config))
     model.load_state(blob["state"])
     model.threshold = blob["threshold"]
     return model
 
 
-__all__ = ["ModelConfig", "FeatureExtractor", "PatchCoreModel", "PatchClassifierModel", "load_model"]
+__all__ = ["ModelConfig", "FeatureExtractor", "PatchCoreModel", "PatchClassifierModel", "FusedModel", "load_model"]

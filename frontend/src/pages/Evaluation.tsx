@@ -7,7 +7,7 @@ import { Badge, Button, Card, CardHeader, Empty, ErrorNote, PageHeader, Select, 
 import { api } from '@/lib/api'
 import type { CoverageClass, EvalReport, EvalSystem } from '@/lib/types'
 import { CLASS_META, cn, fmtDate, pct } from '@/lib/utils'
-import { APPROACH_LABEL, visionApi, type Approach, type BenchmarkStat } from '@/lib/vision'
+import { variantLabel, visionApi, type BenchmarkStat } from '@/lib/vision'
 
 const ms = (a?: BenchmarkStat | null) => (a ? `${(a.mean * 100).toFixed(1)} ± ${(a.sd * 100).toFixed(1)}` : 'n/a')
 
@@ -15,7 +15,7 @@ const ms = (a?: BenchmarkStat | null) => (a ? `${(a.mean * 100).toFixed(1)} ± $
 function VisionBenchmark() {
   const { data } = useQuery({ queryKey: ['vision-benchmark'], queryFn: visionApi.benchmarkLatest })
   if (!data) return null
-  const arms = Object.keys(data.summary) as Approach[]
+  const arms = Object.keys(data.summary)
   const fms = Array.from(new Set(arms.flatMap(a => Object.keys(data.summary[a].per_failure_mode_recall)))).sort()
   return (
     <Card>
@@ -25,7 +25,7 @@ function VisionBenchmark() {
           <thead className="bg-surface-2 text-left text-muted"><tr>{['Approach', 'Image AUROC', 'Pixel AUROC', 'Recall', 'Precision', 'False-reject rate', ...fms.map(f => `Recall ${f}`)].map(h => <th key={h} className="px-3 py-1.5 font-medium whitespace-nowrap">{h}</th>)}</tr></thead>
           <tbody className="divide-y divide-border">
             {arms.map(a => { const s = data.summary[a]; return (
-              <tr key={a}><td className="px-3 py-1.5 whitespace-nowrap font-medium">{APPROACH_LABEL[a]}</td><td className="px-3">{ms(s.image_auroc)}</td><td className="px-3">{ms(s.pixel_auroc)}</td><td className="px-3">{ms(s.recall)}</td><td className="px-3">{ms(s.precision)}</td><td className="px-3">{ms(s.false_reject_rate)}</td>{fms.map(f => <td key={f} className="px-3">{ms(s.per_failure_mode_recall[f])}</td>)}</tr>) })}
+              <tr key={a}><td className="px-3 py-1.5 whitespace-nowrap font-medium">{variantLabel(a)}</td><td className="px-3">{ms(s.image_auroc)}</td><td className="px-3">{ms(s.pixel_auroc)}</td><td className="px-3">{ms(s.recall)}</td><td className="px-3">{ms(s.precision)}</td><td className="px-3">{ms(s.false_reject_rate)}</td>{fms.map(f => <td key={f} className="px-3">{ms(s.per_failure_mode_recall[f])}</td>)}</tr>) })}
           </tbody>
         </table>
       </div>

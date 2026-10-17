@@ -9,3 +9,6 @@ data/uvicorn.log
 .env
 **/.env
 .git
+data/benchmarks/_cache
+data/model_cache
+data/evaluation/vision_runs

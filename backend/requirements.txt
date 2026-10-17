@@ -10,3 +10,12 @@ openpyxl==3.1.5
 networkx==3.7
 google-genai==2.31.0
 google-cloud-storage==3.17.1
+# Visual inspection (Engine B). CPU wheels keep the Cloud Run image small; see Dockerfile.
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch==2.14.1
+torchvision==0.29.1
+numpy==2.5.4
+pillow==12.3.0
+opencv-python-headless==5.0.0.93
+scikit-learn==1.9.1
+scipy==1.18.1

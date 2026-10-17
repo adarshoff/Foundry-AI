@@ -88,8 +88,18 @@ average aggregation, on a 32×32 grid at 256 px input. The approaches therefore 
   * positives get a class-balance weight.
   The same epochs, learning rate and seed set are used for every synthetic arm, and the number of synthetic
   samples is the same (one per training image per seed).
+* **B / B2 / C, adapted (fused).** The normal-only PatchCore model adapted with that arm's classifier. The patch
+  score is `z(PatchCore distance) + z(classifier logit)`, where each term is standardised with the mean and SD of
+  its patch scores on validation normals. Weights are fixed and equal, and were never tuned on defect data.
 * **Threshold.** For every model, the 0.95 quantile of image scores on validation normals (a target false-reject
   rate of about 5 %). No defect image is used to set it.
+
+**Design history, disclosed.** The first smoke run (1 seed, 3 epochs) evaluated only the head-only variants. All
+three synthetic arms were close to chance at image level (image AUROC 57–60 %, against 97.9 % for normal-only
+PatchCore): a classifier trained only on procedural defects learns the artefacts, not anomalies. The fused
+variant was added after that observation, which was made on the real test set. Both variants are therefore
+reported in every run, and the fused results must be read as one revised design, not as a pre-registered
+hypothesis.
 
 ## 6. Metrics
 

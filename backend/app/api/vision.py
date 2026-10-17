@@ -399,6 +399,10 @@ def create_model(project_id: str, body: ModelCreate, db: Database = Depends(db_d
     if ds.purpose == "real_test":
         raise HTTPException(400, "The held-out real test set can never be used for training")
     method = "patchcore_resnet18" if ds.purpose == "normal_only" else "patch_classifier_resnet18"
+    if body.config.get("fusion_of"):
+        if ds.purpose == "normal_only":
+            raise HTTPException(400, "Fusion adapts a normal-only detector with a synthetic-data classifier")
+        method = "fused_patchcore_classifier"
     model = InspectionModel(project_id=project_id, name=body.name or f"{ds.purpose} model", approach=ds.purpose,
                             method=method, dataset_version_id=ds.id, config=body.config, seed=body.seed)
     job = Job(project_id=project_id, type="vision.train", subject_id=model.id, created_by=actor, stage="Queued")

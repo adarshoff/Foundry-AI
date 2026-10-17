@@ -1,66 +1,75 @@
-# Demo guide (≈ 6 minutes)
+# Demo guide (about 10 minutes)
 
-Scenario: **front brake corner module, line 3** (synthetic). Files are in `data/demo/`:
+Two registry projects are used, loaded through the same pipeline as user uploads:
 
-| Asset | File | Format exercised |
+| Project | Kind | Purpose |
 |---|---|---|
-| A — Process FMEA | `PFMEA_BrakeCornerModule_RevA.xlsx` | title rows above the header, merged process-step cells |
-| B — Control plan, rev A | `ControlPlan_BrakeCornerModule_RevA.pdf` | ruled PDF table |
-| B′ — Control plan, rev B | `ControlPlan_BrakeCornerModule_RevB.pdf` | revision after corrective actions |
-| C — 3D assembly | `brake_corner_module.glb` + `component_mapping.json` | 10 named nodes; WSS-600 intentionally unmapped |
+| Exterior Door Handle DH-2210 | sample (synthetic documents) | Engine A on AIAG-VDA / AIAG templates, the 3D viewer, and the FMEA → defect-spec chain |
+| Benchmark: Hard Capsule (MVTec AD) | benchmark (real photographs) | Engine B on real held-out defects: generation, training, real-defect evaluation, feedback |
 
-Built-in scenarios (reference labels in `data/evaluation/reference/brake_corner_demo/reference.json`):
+A third sample (brake corner module, AIAG-4 templates) shows that a different template family needs no code changes.
 
-| FM | Scenario | Expected |
-|---|---|---|
-| FM-002 | stud seating: fully documented control | Documented coverage |
-| FM-005 | dust-shield clip: **no control at all** | No matching control |
-| FM-003 | bolt torque: torque monitoring exists, **no limits and no reaction plan** | Potentially inadequate |
-| FM-007 | grease quantity: reaction plan missing | Potentially inadequate |
-| FM-001 | bearing seating: reaction plan "Inform as required" | Requires review |
-| FM-008 | mounting face: acceptance criterion "OK" | Requires review |
-| FM-006 | connector latch: control documented at OP70, failure at OP60 | Requires review |
-| FM-004 | "lateral runout" vs "rotor face wobble (TIR)": **different terminology** | Documented coverage |
-| FM-009 | "insufficient tightening force" vs "assembly torque verification" | Documented coverage |
+Prerequisite for the benchmark: `python backend/scripts/fetch_benchmark_data.py capsule`. It downloads MVTec AD
+capsule (CC BY-NC-SA 4.0, non-commercial) into the gitignored cache.
 
-## Script
+## Part 1: engineering knowledge (door handle)
 
-1. **Upload.** On *Projects*, click **Load demo project**. This runs the same upload pipeline as user files.
-   Optionally show *Documents* → *Upload & extract* with the two files.
-2. **Extraction.** On *Documents*, show 9 FMEA and 8 control-plan records. Open *column mapping*, point to the
-   sheet/row and page/row references, and correct a cell to show the tracked correction. With Gemini enabled,
-   the extraction provenance badge reads Gemini when it interpreted unrecognised headers.
-3. **Gaps detected.** The *Dashboard* shows 9 failure modes, 6 potential gaps and 33.3 % documented coverage, with
-   the workflow strip and the audit history.
-4. **Non-obvious finding.** On *Risk Audit*, select **FM-003 "Incorrect caliper bracket bolt torque"**. A
-   control *does* exist (CP-030 "Torque monitoring by DC nutrunner"), so a keyword check would call it
-   covered.
-5. **Evidence.** Show the verbatim FMEA row (`PFMEA › row 9`) beside CP-030 (`p.1 › row 4`), with
-   *Acceptance criteria* and *Reaction plan* highlighted as **Not documented**, the two blocking checks, the
-   explanation, and its provenance. Click the source link to open the original PDF.
-6. **3D.** Click **3D view**. The bracket bolts (BLT-410) are highlighted and the rest of the assembly is
-   dimmed. Read out the disclaimer: *documented risk, not a detected defect*. Select **FM-006** to show the
-   **unmapped** state, then approve `WSS-600 → wheel_speed_sensor` in *Component mapping*.
-7. **Graph.** Click **Graph**. The NetworkX subgraph shows component → OP30 → failure mode → cause / control
-   (dashed amber = weak) → evidence → corrective action. Click **Show full graph**: FM-005 has no control edge.
-8. **Corrective action.** Back on the finding, click **Draft corrective action**. Point out the structured
-   draft, the "requires engineering confirmation" list and the validation banner. Edit the text, and optionally
-   add a torque value to show it being flagged as *not found in source documents*.
-9. **Approve.** Approve it with a comment. The history records who did it and when.
-10. **Revalidate.** Open *Corrective Actions* → *Revalidation*, click **Use sample revision B (demo)**, then
-    **Re-audit & compare**.
-11. **Before/after.** Coverage goes from 33.3 % to 66.7 %. FM-003 is **resolved**, with "Final torque 110-130
-    N·m…" and the reaction plan shown as *newly documented*. FM-005 is resolved by the new CP-055. FM-001,
-    FM-006 and FM-008 **remain** open, which shows the platform doesn't simply rubber-stamp a revision.
-12. **Metrics.** On *Evaluation & Metrics*, click **Run evaluation**. It shows extraction accuracy, gap
-    precision/recall, FP/FN and the confusion data for the hybrid system against the keyword baseline (and the
-    LLM-only and Gemini hybrid systems when Vertex is enabled), on the demo **and the held-out set**. All data
-    is labelled synthetic.
+1. **Projects → Samples & benchmarks → Exterior Door Handle → Load.** Two documents are processed as background
+   jobs, and the audit runs automatically.
+2. **Intake.** Open the PFMEA and show *Column interpretation*:
+   * grouped AIAG-VDA headers ("Failure Analysis (Step 4) › Failure Mode (FM)") were mapped by rules;
+   * "Process Work Element" and "AP" are deliberately not extracted;
+   * the PDF control plan's grouped "Characteristics" / "Methods" headers were combined.
+   Then show the **Visual inspectability** table. DH-01 *crack* is camera-inspectable, with the location quoted
+   from the FMEA ("at the thin mounting joint near the handle base"). DH-06 *resin moisture* is not. Approve DH-01.
+3. **(Optional) Generic templates.** Create a new project and upload a spreadsheet with unfamiliar, for example
+   German, headers. The document stops at **mapping review** with sample values as evidence. Map the columns,
+   confirm, and Foundry re-extracts. Upload the same template again and it is mapped from **template memory**.
+4. **Risk audit.** DH-01 is *Requires review*. The only related control is C-04, a general visual inspection
+   that does not target the high-risk crack location. DH-03 lacks a frequency; DH-08 has no matching control.
+5. **3D.** The mounting joints (MJ-110) are highlighted. The return spring (RS-140) shows the **unmapped** state
+   until an engineer approves a mapping.
+
+## Part 2: from failure knowledge to measured inspection (capsule benchmark)
+
+6. **Load the benchmark.** Its documents go through the same pipeline: CAP-01 crack, CAP-02 imprint, CAP-03
+   poke, CAP-04 scratch, CAP-05 squeeze, and CAP-06 fill weight, which is not camera-inspectable. The 351 real
+   images are imported as a background job.
+   * 219 normal training images are split train/val with a fixed seed.
+   * 23 normal and 109 defective test images are **held out** and read-only.
+7. **Defect Studio.**
+   * The approved regions (capsule shell, imprint zone) were drawn on normal training images only.
+   * Draft a spec for each approved failure mode and approve it.
+   * Generate an *FMEA-guided* batch and a *Random baseline* batch.
+   * In the sample grid, toggle *source / generated / changed px*, show a failing structural check, and reject one
+     sample with a reason.
+   * Apply the documented *structural pass* policy to the rest.
+8. **Model Lab.**
+   * Create the three datasets. Leakage checks are shown as badges, with the manifest hash.
+   * Train a model per dataset as background jobs, then **evaluate on held-out real defects**.
+   * Read out recall with its 95 % interval, false-reject rate, image and pixel AUROC, and per-category recall.
+9. **FMEA feedback.** Each failure mode with real test defects gets measured recall. For a below-target failure
+   mode, click **Draft action**. The draft keeps three claims apart: documentation gap, measured model
+   performance, and physical effectiveness (not established). It never changes the D rating.
+10. **Inspect.** Upload a held-out image. Show the anomaly map, score against threshold, and triage outcome, then
+    record a decision. A confirmed defect creates a **draft** NCR (not issued).
+11. **Graph.** The failure mode now links to its defect spec → dataset → model → real-defect result.
+12. **Evaluation page.** Show the controlled benchmark across seeds (A normal-only, B random synthetic,
+    B2 FMEA types at random locations, C FMEA-guided), as measured by `scripts/run_vision_benchmark.py`. Report
+    the result as it is, including if C does not win.
+
+## Part 3: revalidation (door handle)
+
+13. **Rework → Revalidation → Use the bundled revised control plan → Re-audit & compare.** Rev B adds C-08, a
+    camera and magnifier crack check at the mounting joint, so DH-01 is **resolved in the documentation**. DH-07
+    (control at a different step) remains open. Point out that documentation coverage is not inspection
+    performance: that needs a new real-defect evaluation.
 
 ## Talking points
 
-- Gemini answers *"is this control about this risk?"* and writes explanations. Deterministic rules decide
-  whether the documentation is *complete*, so a confident model can't wave a gap through.
-- Every claim is traceable: verbatim rows, verified citations, provenance badges, and visible fallbacks.
-- Human in the loop: findings and corrective actions are advisory until reviewed. Revalidation verifies the
-  documentation, not physical effectiveness.
+- The platform is generic: three template families, user-defined regions, any product images; samples and
+  benchmarks are just registry folders.
+- Gemini proposes (column mappings, inspectability, specs, sample screening, explanations); deterministic checks
+  and engineers decide.
+- Every result is measured and traceable to stored ids. Synthetic data and experimental models are labelled
+  everywhere.

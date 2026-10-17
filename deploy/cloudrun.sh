@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Deploy Foundry AI 2.0 to Google Cloud Run.
+# Deploy Foundry AI 3.0 to Google Cloud Run.
 #
 # THIS CREATES BILLABLE RESOURCES (Cloud Build, Artifact Registry, Cloud Run, Cloud Storage,
 # Vertex AI usage). Review every step and run it deliberately; nothing here runs automatically.
@@ -45,10 +45,11 @@ gcloud builds submit --tag "$IMAGE" .
 
 echo "== 5. Deploy (authenticated invocations only)"
 # max-instances=1: the local SQLite metadata store lives on the instance (see docs/LIMITATIONS.md).
+# --no-cpu-throttling: background jobs (generation, training, evaluation) keep running after the response.
 gcloud run deploy "$SERVICE" --image "$IMAGE" --region "$REGION" \
   --service-account "$SA" --no-allow-unauthenticated \
-  --memory 2Gi --cpu 2 --timeout 300 --concurrency 20 --min-instances 0 --max-instances 1 \
-  --set-env-vars "FOUNDRY_LLM_PROVIDER=vertex,FOUNDRY_GCP_PROJECT=${PROJECT_ID},FOUNDRY_GCP_LOCATION=${REGION},FOUNDRY_GEMINI_MODEL=${MODEL},FOUNDRY_STORAGE_BACKEND=gcs,FOUNDRY_GCS_BUCKET=${BUCKET},FOUNDRY_MAX_UPLOAD_MB=15"
+  --memory 4Gi --cpu 2 --timeout 900 --concurrency 10 --min-instances 0 --max-instances 1 --no-cpu-throttling \
+  --set-env-vars "FOUNDRY_LLM_PROVIDER=vertex,FOUNDRY_GCP_PROJECT=${PROJECT_ID},FOUNDRY_GCP_LOCATION=${REGION},FOUNDRY_GEMINI_MODEL=${MODEL},FOUNDRY_STORAGE_BACKEND=gcs,FOUNDRY_GCS_BUCKET=${BUCKET},FOUNDRY_MAX_UPLOAD_MB=15,FOUNDRY_IMAGE_PROVIDER=${IMAGE_PROVIDER:-imagen},FOUNDRY_IMAGEN_MODEL=${IMAGEN_MODEL:-imagen-3.0-capability-001}"
 
 URL=$(gcloud run services describe "$SERVICE" --region "$REGION" --format 'value(status.url)')
 echo "Deployed: $URL"

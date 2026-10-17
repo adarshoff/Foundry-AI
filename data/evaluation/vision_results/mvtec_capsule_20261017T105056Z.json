@@ -1,0 +1,1231 @@
+{
+  "generated_at": "20261017T105056Z",
+  "benchmark": "mvtec_capsule",
+  "project_id": "prj_50f5551fe24c",
+  "work_dir": "F:\\Foundry\\data\\evaluation\\vision_runs\\mvtec_capsule_20261017T105056Z",
+  "test_set": {
+    "real_defects": 109,
+    "normals": 23,
+    "dataset_version_id": "ds_eb70043fd6f1",
+    "manifest_sha256": "974d071e00c8f4eaeddcef2668ee9263eaa0982ffad7fc0682181cfe41ee9fe7"
+  },
+  "train": {
+    "normal_train": 175,
+    "normal_val": 44
+  },
+  "seeds": [
+    0
+  ],
+  "per_image": 1,
+  "approval_policy": "structural_pass",
+  "generator": {
+    "provider": "local_rules",
+    "model": "procedural-v1",
+    "fallback_reason": null
+  },
+  "llm": {
+    "provider": "local_rules",
+    "model": null,
+    "detail": "Local development adapter selected (FOUNDRY_LLM_PROVIDER=local)"
+  },
+  "model_config": {
+    "epochs": 3
+  },
+  "threshold_rule": "0.95 quantile of validation-normal image scores (all arms)",
+  "visual_assessments": [
+    {
+      "fmea_key": "CAP-01",
+      "failure_mode": "Crack in the capsule shell",
+      "proposed": "yes",
+      "category": "crack",
+      "provider": "local_rules"
+    },
+    {
+      "fmea_key": "CAP-02",
+      "failure_mode": "Faulty or incomplete imprint of the body marking",
+      "proposed": "yes",
+      "category": "marking",
+      "provider": "local_rules"
+    },
+    {
+      "fmea_key": "CAP-03",
+      "failure_mode": "Poke mark (indentation) in the capsule shell",
+      "proposed": "yes",
+      "category": "deformation",
+      "provider": "local_rules"
+    },
+    {
+      "fmea_key": "CAP-04",
+      "failure_mode": "Scratch on the capsule surface from handling",
+      "proposed": "yes",
+      "category": "scratch",
+      "provider": "local_rules"
+    },
+    {
+      "fmea_key": "CAP-05",
+      "failure_mode": "Squeezed (deformed) capsule after closing",
+      "proposed": "yes",
+      "category": "deformation",
+      "provider": "local_rules"
+    },
+    {
+      "fmea_key": "CAP-06",
+      "failure_mode": "Fill weight below specification",
+      "proposed": "no",
+      "category": null,
+      "provider": "local_rules"
+    }
+  ],
+  "specs": [
+    {
+      "fmea_key": "CAP-01",
+      "category": "crack",
+      "region_id": "reg_762a43e1fd71",
+      "provider": "local_rules"
+    },
+    {
+      "fmea_key": "CAP-02",
+      "category": "marking",
+      "region_id": "reg_9e8179e070fe",
+      "provider": "local_rules"
+    },
+    {
+      "fmea_key": "CAP-03",
+      "category": "deformation",
+      "region_id": "reg_762a43e1fd71",
+      "provider": "local_rules"
+    },
+    {
+      "fmea_key": "CAP-04",
+      "category": "scratch",
+      "region_id": "reg_762a43e1fd71",
+      "provider": "local_rules"
+    },
+    {
+      "fmea_key": "CAP-05",
+      "category": "deformation",
+      "region_id": "reg_762a43e1fd71",
+      "provider": "local_rules"
+    }
+  ],
+  "generation": {
+    "random": [
+      {
+        "seed": 0,
+        "generated": 175,
+        "structural_pass": 149,
+        "failed": 0,
+        "approved": 149,
+        "rejected": 26
+      }
+    ],
+    "fmea_types_random_location": [
+      {
+        "seed": 0,
+        "generated": 175,
+        "structural_pass": 159,
+        "failed": 0,
+        "approved": 159,
+        "rejected": 16
+      }
+    ],
+    "fmea_guided": [
+      {
+        "seed": 0,
+        "generated": 175,
+        "structural_pass": 160,
+        "failed": 0,
+        "approved": 160,
+        "rejected": 15
+      }
+    ]
+  },
+  "summary": {
+    "normal_only": {
+      "n_models": 1,
+      "image_auroc": {
+        "mean": 0.9793,
+        "sd": 0.0,
+        "values": [
+          0.9793
+        ]
+      },
+      "pixel_auroc": {
+        "mean": 0.9883,
+        "sd": 0.0,
+        "values": [
+          0.9883
+        ]
+      },
+      "recall": {
+        "mean": 0.8165,
+        "sd": 0.0,
+        "values": [
+          0.8165
+        ]
+      },
+      "precision": {
+        "mean": 0.9889,
+        "sd": 0.0,
+        "values": [
+          0.9889
+        ]
+      },
+      "false_reject_rate": {
+        "mean": 0.0435,
+        "sd": 0.0,
+        "values": [
+          0.0435
+        ]
+      },
+      "false_negatives": {
+        "mean": 20,
+        "sd": 0.0,
+        "values": [
+          20
+        ]
+      },
+      "latency_ms": {
+        "mean": 122.5,
+        "sd": 0.0,
+        "values": [
+          122.5
+        ]
+      },
+      "per_category_recall": {
+        "crack": {
+          "mean": 0.7826,
+          "sd": 0.0,
+          "values": [
+            0.7826
+          ]
+        },
+        "faulty_imprint": {
+          "mean": 0.7727,
+          "sd": 0.0,
+          "values": [
+            0.7727
+          ]
+        },
+        "poke": {
+          "mean": 0.9048,
+          "sd": 0.0,
+          "values": [
+            0.9048
+          ]
+        },
+        "scratch": {
+          "mean": 0.6522,
+          "sd": 0.0,
+          "values": [
+            0.6522
+          ]
+        },
+        "squeeze": {
+          "mean": 1.0,
+          "sd": 0.0,
+          "values": [
+            1.0
+          ]
+        }
+      },
+      "per_failure_mode_recall": {
+        "CAP-04": {
+          "mean": 0.6522,
+          "sd": 0.0,
+          "values": [
+            0.6522
+          ]
+        },
+        "CAP-05": {
+          "mean": 1.0,
+          "sd": 0.0,
+          "values": [
+            1.0
+          ]
+        },
+        "CAP-03": {
+          "mean": 0.9048,
+          "sd": 0.0,
+          "values": [
+            0.9048
+          ]
+        },
+        "CAP-01": {
+          "mean": 0.7826,
+          "sd": 0.0,
+          "values": [
+            0.7826
+          ]
+        },
+        "CAP-02": {
+          "mean": 0.7727,
+          "sd": 0.0,
+          "values": [
+            0.7727
+          ]
+        }
+      }
+    },
+    "random": {
+      "n_models": 1,
+      "image_auroc": {
+        "mean": 0.5836,
+        "sd": 0.0,
+        "values": [
+          0.5836
+        ]
+      },
+      "pixel_auroc": {
+        "mean": 0.8321,
+        "sd": 0.0,
+        "values": [
+          0.8321
+        ]
+      },
+      "recall": {
+        "mean": 0.0734,
+        "sd": 0.0,
+        "values": [
+          0.0734
+        ]
+      },
+      "precision": {
+        "mean": 1.0,
+        "sd": 0.0,
+        "values": [
+          1.0
+        ]
+      },
+      "false_reject_rate": {
+        "mean": 0.0,
+        "sd": 0.0,
+        "values": [
+          0.0
+        ]
+      },
+      "false_negatives": {
+        "mean": 101,
+        "sd": 0.0,
+        "values": [
+          101
+        ]
+      },
+      "latency_ms": {
+        "mean": 92.3,
+        "sd": 0.0,
+        "values": [
+          92.3
+        ]
+      },
+      "per_category_recall": {
+        "crack": {
+          "mean": 0.1739,
+          "sd": 0.0,
+          "values": [
+            0.1739
+          ]
+        },
+        "faulty_imprint": {
+          "mean": 0.0,
+          "sd": 0.0,
+          "values": [
+            0.0
+          ]
+        },
+        "poke": {
+          "mean": 0.1429,
+          "sd": 0.0,
+          "values": [
+            0.1429
+          ]
+        },
+        "scratch": {
+          "mean": 0.0435,
+          "sd": 0.0,
+          "values": [
+            0.0435
+          ]
+        },
+        "squeeze": {
+          "mean": 0.0,
+          "sd": 0.0,
+          "values": [
+            0.0
+          ]
+        }
+      },
+      "per_failure_mode_recall": {
+        "CAP-04": {
+          "mean": 0.0435,
+          "sd": 0.0,
+          "values": [
+            0.0435
+          ]
+        },
+        "CAP-05": {
+          "mean": 0.0,
+          "sd": 0.0,
+          "values": [
+            0.0
+          ]
+        },
+        "CAP-03": {
+          "mean": 0.1429,
+          "sd": 0.0,
+          "values": [
+            0.1429
+          ]
+        },
+        "CAP-01": {
+          "mean": 0.1739,
+          "sd": 0.0,
+          "values": [
+            0.1739
+          ]
+        },
+        "CAP-02": {
+          "mean": 0.0,
+          "sd": 0.0,
+          "values": [
+            0.0
+          ]
+        }
+      }
+    },
+    "fmea_types_random_location": {
+      "n_models": 1,
+      "image_auroc": {
+        "mean": 0.6051,
+        "sd": 0.0,
+        "values": [
+          0.6051
+        ]
+      },
+      "pixel_auroc": {
+        "mean": 0.8439,
+        "sd": 0.0,
+        "values": [
+          0.8439
+        ]
+      },
+      "recall": {
+        "mean": 0.0459,
+        "sd": 0.0,
+        "values": [
+          0.0459
+        ]
+      },
+      "precision": {
+        "mean": 0.8333,
+        "sd": 0.0,
+        "values": [
+          0.8333
+        ]
+      },
+      "false_reject_rate": {
+        "mean": 0.0435,
+        "sd": 0.0,
+        "values": [
+          0.0435
+        ]
+      },
+      "false_negatives": {
+        "mean": 104,
+        "sd": 0.0,
+        "values": [
+          104
+        ]
+      },
+      "latency_ms": {
+        "mean": 90.4,
+        "sd": 0.0,
+        "values": [
+          90.4
+        ]
+      },
+      "per_category_recall": {
+        "crack": {
+          "mean": 0.1304,
+          "sd": 0.0,
+          "values": [
+            0.1304
+          ]
+        },
+        "faulty_imprint": {
+          "mean": 0.0,
+          "sd": 0.0,
+          "values": [
+            0.0
+          ]
+        },
+        "poke": {
+          "mean": 0.0952,
+          "sd": 0.0,
+          "values": [
+            0.0952
+          ]
+        },
+        "scratch": {
+          "mean": 0.0,
+          "sd": 0.0,
+          "values": [
+            0.0
+          ]
+        },
+        "squeeze": {
+          "mean": 0.0,
+          "sd": 0.0,
+          "values": [
+            0.0
+          ]
+        }
+      },
+      "per_failure_mode_recall": {
+        "CAP-04": {
+          "mean": 0.0,
+          "sd": 0.0,
+          "values": [
+            0.0
+          ]
+        },
+        "CAP-05": {
+          "mean": 0.0,
+          "sd": 0.0,
+          "values": [
+            0.0
+          ]
+        },
+        "CAP-03": {
+          "mean": 0.0952,
+          "sd": 0.0,
+          "values": [
+            0.0952
+          ]
+        },
+        "CAP-01": {
+          "mean": 0.1304,
+          "sd": 0.0,
+          "values": [
+            0.1304
+          ]
+        },
+        "CAP-02": {
+          "mean": 0.0,
+          "sd": 0.0,
+          "values": [
+            0.0
+          ]
+        }
+      }
+    },
+    "fmea_guided": {
+      "n_models": 1,
+      "image_auroc": {
+        "mean": 0.5688,
+        "sd": 0.0,
+        "values": [
+          0.5688
+        ]
+      },
+      "pixel_auroc": {
+        "mean": 0.9091,
+        "sd": 0.0,
+        "values": [
+          0.9091
+        ]
+      },
+      "recall": {
+        "mean": 0.1101,
+        "sd": 0.0,
+        "values": [
+          0.1101
+        ]
+      },
+      "precision": {
+        "mean": 0.8571,
+        "sd": 0.0,
+        "values": [
+          0.8571
+        ]
+      },
+      "false_reject_rate": {
+        "mean": 0.087,
+        "sd": 0.0,
+        "values": [
+          0.087
+        ]
+      },
+      "false_negatives": {
+        "mean": 97,
+        "sd": 0.0,
+        "values": [
+          97
+        ]
+      },
+      "latency_ms": {
+        "mean": 84.0,
+        "sd": 0.0,
+        "values": [
+          84.0
+        ]
+      },
+      "per_category_recall": {
+        "crack": {
+          "mean": 0.2609,
+          "sd": 0.0,
+          "values": [
+            0.2609
+          ]
+        },
+        "faulty_imprint": {
+          "mean": 0.0455,
+          "sd": 0.0,
+          "values": [
+            0.0455
+          ]
+        },
+        "poke": {
+          "mean": 0.1429,
+          "sd": 0.0,
+          "values": [
+            0.1429
+          ]
+        },
+        "scratch": {
+          "mean": 0.0435,
+          "sd": 0.0,
+          "values": [
+            0.0435
+          ]
+        },
+        "squeeze": {
+          "mean": 0.05,
+          "sd": 0.0,
+          "values": [
+            0.05
+          ]
+        }
+      },
+      "per_failure_mode_recall": {
+        "CAP-04": {
+          "mean": 0.0435,
+          "sd": 0.0,
+          "values": [
+            0.0435
+          ]
+        },
+        "CAP-05": {
+          "mean": 0.05,
+          "sd": 0.0,
+          "values": [
+            0.05
+          ]
+        },
+        "CAP-03": {
+          "mean": 0.1429,
+          "sd": 0.0,
+          "values": [
+            0.1429
+          ]
+        },
+        "CAP-01": {
+          "mean": 0.2609,
+          "sd": 0.0,
+          "values": [
+            0.2609
+          ]
+        },
+        "CAP-02": {
+          "mean": 0.0455,
+          "sd": 0.0,
+          "values": [
+            0.0455
+          ]
+        }
+      }
+    }
+  },
+  "evaluation_run_id": "eval_60608a3bb65a",
+  "per_model": {
+    "mdl_7e50bd8cab0d": {
+      "model": "A normal-only (seed 0)",
+      "approach": "normal_only",
+      "seed": 0,
+      "dataset_version_id": "ds_a6004a7fbfcd",
+      "threshold": 1.448455810546875,
+      "metrics": {
+        "n_defect": 109,
+        "n_normal": 23,
+        "tp": 89,
+        "fn": 20,
+        "fp": 1,
+        "tn": 22,
+        "recall": 0.8165,
+        "recall_ci95": [
+          0.7335,
+          0.878
+        ],
+        "precision": 0.9889,
+        "precision_ci95": [
+          0.9397,
+          0.998
+        ],
+        "false_reject_rate": 0.0435,
+        "false_reject_ci95": [
+          0.0077,
+          0.2099
+        ],
+        "false_negatives": 20,
+        "image_auroc": 0.9793,
+        "image_auroc_ci95": [
+          0.9536,
+          0.9967
+        ],
+        "per_category": {
+          "crack": {
+            "n": 23,
+            "detected": 18,
+            "recall": 0.7826,
+            "recall_ci95": [
+              0.581,
+              0.9034
+            ],
+            "false_negatives": 5
+          },
+          "faulty_imprint": {
+            "n": 22,
+            "detected": 17,
+            "recall": 0.7727,
+            "recall_ci95": [
+              0.5656,
+              0.8988
+            ],
+            "false_negatives": 5
+          },
+          "poke": {
+            "n": 21,
+            "detected": 19,
+            "recall": 0.9048,
+            "recall_ci95": [
+              0.7109,
+              0.9735
+            ],
+            "false_negatives": 2
+          },
+          "scratch": {
+            "n": 23,
+            "detected": 15,
+            "recall": 0.6522,
+            "recall_ci95": [
+              0.4489,
+              0.8119
+            ],
+            "false_negatives": 8
+          },
+          "squeeze": {
+            "n": 20,
+            "detected": 20,
+            "recall": 1.0,
+            "recall_ci95": [
+              0.8389,
+              1.0
+            ],
+            "false_negatives": 0
+          }
+        },
+        "pixel_auroc": 0.9883,
+        "latency_ms_per_image": 122.5,
+        "per_failure_mode": {
+          "fm_036c4a035ea8": {
+            "n": 23,
+            "detected": 15,
+            "recall": 0.6522,
+            "recall_ci95": [
+              0.4489,
+              0.8119
+            ],
+            "false_negatives": 8
+          },
+          "fm_19620c52a766": {
+            "n": 20,
+            "detected": 20,
+            "recall": 1.0,
+            "recall_ci95": [
+              0.8389,
+              1.0
+            ],
+            "false_negatives": 0
+          },
+          "fm_296c6e93fae3": {
+            "n": 21,
+            "detected": 19,
+            "recall": 0.9048,
+            "recall_ci95": [
+              0.7109,
+              0.9735
+            ],
+            "false_negatives": 2
+          },
+          "fm_3309a350d585": {
+            "n": 23,
+            "detected": 18,
+            "recall": 0.7826,
+            "recall_ci95": [
+              0.581,
+              0.9034
+            ],
+            "false_negatives": 5
+          },
+          "fm_d070375f7261": {
+            "n": 22,
+            "detected": 17,
+            "recall": 0.7727,
+            "recall_ci95": [
+              0.5656,
+              0.8988
+            ],
+            "false_negatives": 5
+          }
+        }
+      }
+    },
+    "mdl_74041afcba8c": {
+      "model": "random (seed 0)",
+      "approach": "random",
+      "seed": 0,
+      "dataset_version_id": "ds_0979c4348571",
+      "threshold": 0.9574185758829117,
+      "metrics": {
+        "n_defect": 109,
+        "n_normal": 23,
+        "tp": 8,
+        "fn": 101,
+        "fp": 0,
+        "tn": 23,
+        "recall": 0.0734,
+        "recall_ci95": [
+          0.0377,
+          0.1382
+        ],
+        "precision": 1.0,
+        "precision_ci95": [
+          0.6756,
+          1.0
+        ],
+        "false_reject_rate": 0.0,
+        "false_reject_ci95": [
+          0.0,
+          0.1431
+        ],
+        "false_negatives": 101,
+        "image_auroc": 0.5836,
+        "image_auroc_ci95": [
+          0.4517,
+          0.7
+        ],
+        "per_category": {
+          "crack": {
+            "n": 23,
+            "detected": 4,
+            "recall": 0.1739,
+            "recall_ci95": [
+              0.0698,
+              0.3714
+            ],
+            "false_negatives": 19
+          },
+          "faulty_imprint": {
+            "n": 22,
+            "detected": 0,
+            "recall": 0.0,
+            "recall_ci95": [
+              0.0,
+              0.1487
+            ],
+            "false_negatives": 22
+          },
+          "poke": {
+            "n": 21,
+            "detected": 3,
+            "recall": 0.1429,
+            "recall_ci95": [
+              0.0498,
+              0.3464
+            ],
+            "false_negatives": 18
+          },
+          "scratch": {
+            "n": 23,
+            "detected": 1,
+            "recall": 0.0435,
+            "recall_ci95": [
+              0.0077,
+              0.2099
+            ],
+            "false_negatives": 22
+          },
+          "squeeze": {
+            "n": 20,
+            "detected": 0,
+            "recall": 0.0,
+            "recall_ci95": [
+              0.0,
+              0.1611
+            ],
+            "false_negatives": 20
+          }
+        },
+        "pixel_auroc": 0.8321,
+        "latency_ms_per_image": 92.3,
+        "per_failure_mode": {
+          "fm_036c4a035ea8": {
+            "n": 23,
+            "detected": 1,
+            "recall": 0.0435,
+            "recall_ci95": [
+              0.0077,
+              0.2099
+            ],
+            "false_negatives": 22
+          },
+          "fm_19620c52a766": {
+            "n": 20,
+            "detected": 0,
+            "recall": 0.0,
+            "recall_ci95": [
+              0.0,
+              0.1611
+            ],
+            "false_negatives": 20
+          },
+          "fm_296c6e93fae3": {
+            "n": 21,
+            "detected": 3,
+            "recall": 0.1429,
+            "recall_ci95": [
+              0.0498,
+              0.3464
+            ],
+            "false_negatives": 18
+          },
+          "fm_3309a350d585": {
+            "n": 23,
+            "detected": 4,
+            "recall": 0.1739,
+            "recall_ci95": [
+              0.0698,
+              0.3714
+            ],
+            "false_negatives": 19
+          },
+          "fm_d070375f7261": {
+            "n": 22,
+            "detected": 0,
+            "recall": 0.0,
+            "recall_ci95": [
+              0.0,
+              0.1487
+            ],
+            "false_negatives": 22
+          }
+        }
+      }
+    },
+    "mdl_24c1f4f9dcc2": {
+      "model": "fmea_types_random_location (seed 0)",
+      "approach": "fmea_types_random_location",
+      "seed": 0,
+      "dataset_version_id": "ds_c7d752c72c44",
+      "threshold": 0.9111107736825944,
+      "metrics": {
+        "n_defect": 109,
+        "n_normal": 23,
+        "tp": 5,
+        "fn": 104,
+        "fp": 1,
+        "tn": 22,
+        "recall": 0.0459,
+        "recall_ci95": [
+          0.0198,
+          0.1029
+        ],
+        "precision": 0.8333,
+        "precision_ci95": [
+          0.4365,
+          0.9699
+        ],
+        "false_reject_rate": 0.0435,
+        "false_reject_ci95": [
+          0.0077,
+          0.2099
+        ],
+        "false_negatives": 104,
+        "image_auroc": 0.6051,
+        "image_auroc_ci95": [
+          0.4688,
+          0.7308
+        ],
+        "per_category": {
+          "crack": {
+            "n": 23,
+            "detected": 3,
+            "recall": 0.1304,
+            "recall_ci95": [
+              0.0454,
+              0.3213
+            ],
+            "false_negatives": 20
+          },
+          "faulty_imprint": {
+            "n": 22,
+            "detected": 0,
+            "recall": 0.0,
+            "recall_ci95": [
+              0.0,
+              0.1487
+            ],
+            "false_negatives": 22
+          },
+          "poke": {
+            "n": 21,
+            "detected": 2,
+            "recall": 0.0952,
+            "recall_ci95": [
+              0.0265,
+              0.2891
+            ],
+            "false_negatives": 19
+          },
+          "scratch": {
+            "n": 23,
+            "detected": 0,
+            "recall": 0.0,
+            "recall_ci95": [
+              0.0,
+              0.1431
+            ],
+            "false_negatives": 23
+          },
+          "squeeze": {
+            "n": 20,
+            "detected": 0,
+            "recall": 0.0,
+            "recall_ci95": [
+              0.0,
+              0.1611
+            ],
+            "false_negatives": 20
+          }
+        },
+        "pixel_auroc": 0.8439,
+        "latency_ms_per_image": 90.4,
+        "per_failure_mode": {
+          "fm_036c4a035ea8": {
+            "n": 23,
+            "detected": 0,
+            "recall": 0.0,
+            "recall_ci95": [
+              0.0,
+              0.1431
+            ],
+            "false_negatives": 23
+          },
+          "fm_19620c52a766": {
+            "n": 20,
+            "detected": 0,
+            "recall": 0.0,
+            "recall_ci95": [
+              0.0,
+              0.1611
+            ],
+            "false_negatives": 20
+          },
+          "fm_296c6e93fae3": {
+            "n": 21,
+            "detected": 2,
+            "recall": 0.0952,
+            "recall_ci95": [
+              0.0265,
+              0.2891
+            ],
+            "false_negatives": 19
+          },
+          "fm_3309a350d585": {
+            "n": 23,
+            "detected": 3,
+            "recall": 0.1304,
+            "recall_ci95": [
+              0.0454,
+              0.3213
+            ],
+            "false_negatives": 20
+          },
+          "fm_d070375f7261": {
+            "n": 22,
+            "detected": 0,
+            "recall": 0.0,
+            "recall_ci95": [
+              0.0,
+              0.1487
+            ],
+            "false_negatives": 22
+          }
+        }
+      }
+    },
+    "mdl_e8ab237d09c2": {
+      "model": "fmea_guided (seed 0)",
+      "approach": "fmea_guided",
+      "seed": 0,
+      "dataset_version_id": "ds_b5a370e2d68b",
+      "threshold": 0.9539783746004105,
+      "metrics": {
+        "n_defect": 109,
+        "n_normal": 23,
+        "tp": 12,
+        "fn": 97,
+        "fp": 2,
+        "tn": 21,
+        "recall": 0.1101,
+        "recall_ci95": [
+          0.0641,
+          0.1826
+        ],
+        "precision": 0.8571,
+        "precision_ci95": [
+          0.6006,
+          0.9599
+        ],
+        "false_reject_rate": 0.087,
+        "false_reject_ci95": [
+          0.0242,
+          0.268
+        ],
+        "false_negatives": 97,
+        "image_auroc": 0.5688,
+        "image_auroc_ci95": [
+          0.4278,
+          0.7075
+        ],
+        "per_category": {
+          "crack": {
+            "n": 23,
+            "detected": 6,
+            "recall": 0.2609,
+            "recall_ci95": [
+              0.1255,
+              0.4647
+            ],
+            "false_negatives": 17
+          },
+          "faulty_imprint": {
+            "n": 22,
+            "detected": 1,
+            "recall": 0.0455,
+            "recall_ci95": [
+              0.0081,
+              0.218
+            ],
+            "false_negatives": 21
+          },
+          "poke": {
+            "n": 21,
+            "detected": 3,
+            "recall": 0.1429,
+            "recall_ci95": [
+              0.0498,
+              0.3464
+            ],
+            "false_negatives": 18
+          },
+          "scratch": {
+            "n": 23,
+            "detected": 1,
+            "recall": 0.0435,
+            "recall_ci95": [
+              0.0077,
+              0.2099
+            ],
+            "false_negatives": 22
+          },
+          "squeeze": {
+            "n": 20,
+            "detected": 1,
+            "recall": 0.05,
+            "recall_ci95": [
+              0.0089,
+              0.2361
+            ],
+            "false_negatives": 19
+          }
+        },
+        "pixel_auroc": 0.9091,
+        "latency_ms_per_image": 84.0,
+        "per_failure_mode": {
+          "fm_036c4a035ea8": {
+            "n": 23,
+            "detected": 1,
+            "recall": 0.0435,
+            "recall_ci95": [
+              0.0077,
+              0.2099
+            ],
+            "false_negatives": 22
+          },
+          "fm_19620c52a766": {
+            "n": 20,
+            "detected": 1,
+            "recall": 0.05,
+            "recall_ci95": [
+              0.0089,
+              0.2361
+            ],
+            "false_negatives": 19
+          },
+          "fm_296c6e93fae3": {
+            "n": 21,
+            "detected": 3,
+            "recall": 0.1429,
+            "recall_ci95": [
+              0.0498,
+              0.3464
+            ],
+            "false_negatives": 18
+          },
+          "fm_3309a350d585": {
+            "n": 23,
+            "detected": 6,
+            "recall": 0.2609,
+            "recall_ci95": [
+              0.1255,
+              0.4647
+            ],
+            "false_negatives": 17
+          },
+          "fm_d070375f7261": {
+            "n": 22,
+            "detected": 1,
+            "recall": 0.0455,
+            "recall_ci95": [
+              0.0081,
+              0.218
+            ],
+            "false_negatives": 21
+          }
+        }
+      }
+    }
+  },
+  "environment": {
+    "python": "3.12.3",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "runtime_s": 940.1
+  },
+  "notes": [
+    "All metrics measured on held-out REAL defect images never used for generation, training or thresholds.",
+    "Synthetic samples were admitted by the documented policy shown above, not by individual human review.",
+    "Generator: local_rules / procedural-v1.",
+    "Image regions were drawn on normal training images only."
+  ]
+}

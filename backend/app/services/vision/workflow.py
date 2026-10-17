@@ -455,12 +455,29 @@ def train_model(db: Database, storage: Storage, model_rec: InspectionModel, ctx:
     val = [i for i in ds.items if i.split == "val" and i.label == 0]
     if progress:
         progress("Loading training images", 0.02)
-    imgs = [_item_image(db, storage, i) for i in train]
     started = time.perf_counter()
-    if model_rec.approach == "normal_only":
+    if model_rec.method == "fused_patchcore_classifier":
+        from .model import FusedModel
+
+        parts = model_rec.config.get("fusion_of") or {}
+        pc_rec = db.get(InspectionModel, parts.get("patchcore", ""))
+        cl_rec = db.get(InspectionModel, parts.get("classifier", ""))
+        if not (pc_rec and cl_rec and pc_rec.project_id == cl_rec.project_id == model_rec.project_id):
+            raise ValueError("fusion_of must name a ready PatchCore model and a ready classifier of this project")
+        if pc_rec.approach != "normal_only" or cl_rec.dataset_version_id != model_rec.dataset_version_id:
+            raise ValueError("Fusion needs a normal-only PatchCore model and a classifier trained on this dataset")
+        model = FusedModel(cfg, _extractor(cfg))
+        if progress:
+            progress("Standardising component scores on validation normals", 0.5)
+        info = model.fit_from(get_model(db, storage, pc_rec.id), get_model(db, storage, cl_rec.id),
+                              [_item_image(db, storage, i) for i in val])
+        info |= {"fusion_of": {"patchcore": pc_rec.id, "classifier": cl_rec.id}}
+    elif model_rec.approach == "normal_only":
+        imgs = [_item_image(db, storage, i) for i in train]
         model = PatchCoreModel(cfg, _extractor(cfg))
         info = model.fit([im for im, it in zip(imgs, train) if it.label == 0], seed=model_rec.seed, progress=progress)
     else:
+        imgs = [_item_image(db, storage, i) for i in train]
         masks = [decode_mask(storage.load(i.mask_uri), im.shape[:2]) if i.label == 1 and i.mask_uri else None
                  for i, im in zip(train, imgs)]
         model = PatchClassifierModel(cfg, _extractor(cfg))
@@ -528,7 +545,8 @@ def evaluate(db: Database, storage: Storage, run: EvaluationRun, ctx: JobContext
                              "recall_ci95": M.wilson(det, len(idx)), "false_negatives": len(idx) - det}
         met["per_failure_mode"] = per_fm
         met["scores"] = [round(float(x), 5) for x in scores]
-        results[mid] = {"model": rec.name, "approach": rec.approach, "seed": rec.seed,  # type: ignore[union-attr]
+        results[mid] = {"model": rec.name, "approach": rec.approach, "method": rec.method,  # type: ignore[union-attr]
+                        "seed": rec.seed,  # type: ignore[union-attr]
                         "dataset_version_id": rec.dataset_version_id, "threshold": rec.threshold,  # type: ignore[union-attr]
                         "metrics": met}
         for fm_id, r in per_fm.items():

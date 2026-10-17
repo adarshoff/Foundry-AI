@@ -298,9 +298,27 @@ def test_end_to_end_fmea_to_inspection_feedback():
         assert "quantile 0.95" in models[approach]["threshold_rule"]
     assert models["normal_only"]["method"] == "patchcore_resnet18"
     assert models["fmea_guided"]["method"] == "patch_classifier_resnet18"
+    # Fused variant: the normal-only detector adapted with the FMEA-guided classifier.
+    bad = client.post(f"/api/projects/{pid}/models", headers=H, json={
+        "dataset_version_id": datasets["normal_only"]["id"],
+        "config": TINY | {"fusion_of": {"patchcore": models["normal_only"]["id"], "classifier": models["fmea_guided"]["id"]}}})
+    assert bad.status_code == 400
+    f = client.post(f"/api/projects/{pid}/models", headers=H, json={
+        "dataset_version_id": datasets["fmea_guided"]["id"],
+        "config": TINY | {"fusion_of": {"patchcore": models["normal_only"]["id"], "classifier": models["fmea_guided"]["id"]}}}).json()
+    _job_ok(pid, f["job_id"])
+    f = next(x for x in client.get(f"/api/projects/{pid}/models").json() if x["id"] == f["id"])
+    assert f["method"] == "fused_patchcore_classifier" and f["status"] == "ready"
+    assert f["training_metrics"]["fusion_of"]["classifier"] == models["fmea_guided"]["id"]
+    models["fused"] = f
+    wrong = client.post(f"/api/projects/{pid}/models", headers=H, json={
+        "dataset_version_id": datasets["random"]["id"],
+        "config": TINY | {"fusion_of": {"patchcore": models["normal_only"]["id"], "classifier": models["fmea_guided"]["id"]}}}).json()
+    assert client.get(f"/api/projects/{pid}/jobs/{wrong['job_id']}").json()["status"] == "failed"  # dataset mismatch
 
     ev = client.post(f"/api/projects/{pid}/evaluations", headers=H,
                      json={"model_ids": [m["id"] for m in models.values()], "recall_target": 0.99}).json()
+    assert len(ev["model_ids"]) == 4
     _job_ok(pid, ev["job_id"])
     ev = client.get(f"/api/projects/{pid}/evaluations").json()[0]
     assert ev["status"] == "completed"
@@ -398,3 +416,23 @@ def test_real_test_set_cannot_train_and_missing_real_defects_are_reported():
     bad = client.post(f"/api/projects/{pid}/images", headers=H, data={"view_id": view},
                       files={"file": ("x.gif", b"GIF89a", "image/gif")})
     assert bad.status_code == 415
+
+
+def test_gemini_sample_review_sends_three_images_and_is_only_a_signal():
+    from app.services.vision.quality import gemini_review, review_passes
+    from conftest import FakeGemini
+
+    seen = {}
+
+    def respond(prompt):
+        seen["parts"] = prompt
+        return {"matches_category": True, "in_intended_region": True, "plausible_for_material": False,
+                "unintended_changes": False, "rationale": "thin dark line inside the region"}
+
+    img, _ = product(9)
+    r = gemini_review(FakeGemini({"sample_review": respond}), png(img), png(img), png(img[..., 0]), "crack",
+                      "narrow fracture", "PA6")
+    images = [p for p in seen["parts"] if getattr(p, "inline_data", None) is not None]
+    assert len(images) == 3 and all(p.inline_data.mime_type == "image/png" for p in images)
+    assert r.provenance.provider == "gemini" and review_passes(r) is True
+    assert review_passes(None) is None  # not performed is not a pass

@@ -64,6 +64,34 @@ function DatasetsPanel({ pid }: { pid: string }) {
   )
 }
 
+/** Adapt a normal-only detector with a synthetic-data classifier: z(PatchCore) + z(logit) on validation normals. */
+function FusionForm({ pid }: { pid: string }) {
+  const qc = useQueryClient()
+  const models = useQuery({ queryKey: ['models', pid], queryFn: () => visionApi.models(pid) })
+  const ready = (models.data ?? []).filter(m => m.status === 'ready')
+  const pcs = ready.filter(m => m.method === 'patchcore_resnet18')
+  const heads = ready.filter(m => m.method === 'patch_classifier_resnet18')
+  const [pc, setPc] = useState('')
+  const [head, setHead] = useState('')
+  const pcId = pc || pcs[0]?.id || ''
+  const headModel = heads.find(m => m.id === (head || heads[0]?.id))
+  const fuse = useMutation({
+    mutationFn: () => visionApi.createModel(pid, headModel!.dataset_version_id, `${headModel!.name} + PatchCore`, headModel!.seed,
+      { ...headModel!.config, fusion_of: { patchcore: pcId, classifier: headModel!.id } }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['models', pid] }),
+  })
+  if (!pcs.length || !heads.length) return null
+  return (
+    <div className="flex flex-wrap items-end gap-2 rounded-lg border border-dashed border-border p-2 text-xs">
+      <span className="w-full text-muted">Adapt a normal-only detector with a synthetic-defect classifier (scores standardised on validation normals, equal weights).</span>
+      <Select className="w-64" value={pcId} onChange={e => setPc(e.target.value)} aria-label="Normal-only model">{pcs.map(m => <option key={m.id} value={m.id}>{m.name}</option>)}</Select>
+      <Select className="w-64" value={headModel?.id ?? ''} onChange={e => setHead(e.target.value)} aria-label="Classifier model">{heads.map(m => <option key={m.id} value={m.id}>{m.name}</option>)}</Select>
+      <Button size="sm" loading={fuse.isPending} onClick={() => fuse.mutate()}>Create adapted model</Button>
+      <ErrorNote error={fuse.error} />
+    </div>
+  )
+}
+
 function ModelsPanel({ pid }: { pid: string }) {
   const qc = useQueryClient()
   const datasets = useQuery({ queryKey: ['datasets', pid], queryFn: () => visionApi.datasets(pid) })
@@ -95,6 +123,7 @@ function ModelsPanel({ pid }: { pid: string }) {
           <label className="text-muted">Epochs<Input type="number" min={1} max={200} className="mt-0.5 w-20" value={epochs} onChange={e => setEpochs(Number(e.target.value))} /></label>
           <Button size="sm" variant="primary" disabled={!dsId} loading={train.isPending} onClick={() => train.mutate()}><BrainCircuit className="h-3.5 w-3.5" /> Train (background job)</Button>
         </div>
+        <FusionForm pid={pid} />
         <ErrorNote error={train.error ?? evaluate.error} />
         {models.isLoading ? <Spinner /> : !models.data?.length ? <p className="text-xs text-subtle">No models yet.</p> : (
           <table className="w-full text-xs">

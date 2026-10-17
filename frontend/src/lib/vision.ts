@@ -101,12 +101,19 @@ export interface BenchmarkReport {
   generated_at: string; benchmark: string; test_set: { real_defects: number; normals: number }
   train: { normal_train: number; normal_val: number }; seeds: number[]; approval_policy: string
   generator: Provenance; threshold_rule: string; notes: string[]
-  summary: Record<Approach, {
+  summary: Record<string, {
     n_models: number; image_auroc: BenchmarkStat | null; pixel_auroc: BenchmarkStat | null; recall: BenchmarkStat | null
     precision: BenchmarkStat | null; false_reject_rate: BenchmarkStat | null; false_negatives: BenchmarkStat | null
     latency_ms: BenchmarkStat | null; per_category_recall: Record<string, BenchmarkStat | null>
     per_failure_mode_recall: Record<string, BenchmarkStat | null>
   }>
+}
+
+/** Label for benchmark summary keys such as 'fmea_guided:fused'. */
+export function variantLabel(key: string): string {
+  const [approach, variant] = key.split(':') as [Approach, string | undefined]
+  const base = APPROACH_LABEL[approach] ?? approach
+  return variant ? `${base} (${variant === 'fused' ? 'adapted PatchCore' : 'head only'})` : base
 }
 
 const json = (b: unknown) => JSON.stringify(b)
