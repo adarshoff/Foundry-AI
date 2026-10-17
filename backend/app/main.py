@@ -8,7 +8,7 @@ from fastapi import Depends, FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
-from .api import actions, audits, documents, insights, jobs, projects, vision
+from .api import actions, agents, audits, documents, insights, jobs, projects, vision
 from .config import get_settings
 from .llm import llm_status
 from .security import require_api_key
@@ -41,7 +41,7 @@ app.add_middleware(
 )
 
 guard = [Depends(require_api_key)]
-for module in (projects, documents, audits, actions, insights, jobs, vision):
+for module in (projects, documents, audits, actions, insights, jobs, vision, agents):
     app.include_router(module.router, prefix="/api", dependencies=guard)
 
 

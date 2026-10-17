@@ -35,7 +35,7 @@ from ..llm import GeminiClient
 from ..schemas import ComponentMapping, Document, DocumentKind, Job, ModelAsset, Project, utcnow
 from ..security import DOCUMENT_TYPES, validate_upload
 from ..storage import Storage
-from .workflow import execute_audit, ingest_document, record_event, require_project
+from .workflow import ingest_document, record_event, require_project
 
 RegistryKind = Literal["sample", "benchmark"]
 
@@ -110,7 +110,9 @@ def load_entry(db: Database, storage: Storage, llm: GeminiClient | None, kind: R
         fmea, cp = (db.get(Document, loaded[k].id) if k in loaded else None for k in ("fmea", "control_plan"))
         if fmea and cp and fmea.status in ("extracted", "mapping_review") and cp.status in ("extracted",
                                                                                               "mapping_review"):
-            execute_audit(db, llm, project.id, fmea.id, cp.id, actor=actor)
+            from .agents.document_workflow import run_document_to_findings
+
+            run_document_to_findings(db, storage, project.id, fmea.id, cp.id, actor=actor)
     if manifest.get("vision"):
         from .vision.importer import import_vision
 

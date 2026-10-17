@@ -15,7 +15,7 @@ from typing import Iterable, TypeVar
 from pydantic import BaseModel
 
 from .schemas import (
-    AuditEvent, AuditRun, ComponentMapping, ControlPlanRecord, CorrectiveAction, Document,
+    AgentRun, AuditEvent, AuditRun, ComponentMapping, ControlPlanRecord, CorrectiveAction, Document,
     DatasetVersion, DefectLabelMapping, DefectSpec, EvaluationRun, Finding, FMEARecord, GenerationBatch,
     ImageAsset, ImageRegion, ImageView, InspectionFeedback, InspectionModel, InspectionResult, Job, MappingMemory,
     ModelAsset, Project, SyntheticImage, VisualAssessment,
@@ -50,6 +50,7 @@ COLLECTIONS: dict[str, tuple[type[BaseModel], str | None]] = {
     "evaluation_runs": (EvaluationRun, None),
     "inspection_results": (InspectionResult, "model_id"),
     "inspection_feedback": (InspectionFeedback, "evaluation_run_id"),
+    "agent_runs": (AgentRun, None),
 }
 _MODEL_TO_COLLECTION = {model: name for name, (model, _) in COLLECTIONS.items()}
 

@@ -749,3 +749,47 @@ class InspectionFeedback(BaseModel):
     reviewed_by: str | None = None
     review_note: str | None = None
     created_at: datetime = Field(default_factory=utcnow)
+
+
+# ---------------------------------------------------------------------------
+# ADK multi-agent layer: persisted execution records
+# ---------------------------------------------------------------------------
+
+
+class AgentToolCall(BaseModel):
+    """One tool invocation by an ADK agent, with the deterministic validation outcome."""
+
+    agent: str
+    tool: str
+    args: dict[str, Any] = Field(default_factory=dict)
+    accepted: bool = True
+    reason: str = ""
+    source_refs: list[str] = Field(default_factory=list)  # stored record ids the call referred to
+    at: datetime = Field(default_factory=utcnow)
+
+
+class AgentStep(BaseModel):
+    node: str
+    kind: Literal["function", "agent", "gate"]
+    status: Literal["started", "completed", "skipped", "failed"] = "completed"
+    detail: str = ""
+    at: datetime = Field(default_factory=utcnow)
+
+
+class AgentRun(BaseModel):
+    id: str = Field(default_factory=lambda: new_id("agt"))
+    project_id: str
+    workflow: str
+    status: Literal["running", "completed", "awaiting_review", "failed"] = "running"
+    inputs: dict[str, Any] = Field(default_factory=dict)
+    provider: Provenance
+    adk_version: str = ""
+    steps: list[AgentStep] = Field(default_factory=list)
+    tool_calls: list[AgentToolCall] = Field(default_factory=list)
+    outputs: dict[str, Any] = Field(default_factory=dict)
+    llm_calls: int = 0
+    loop_rounds: int = 0
+    error: str | None = None
+    created_by: str = "engineer"
+    created_at: datetime = Field(default_factory=utcnow)
+    finished_at: datetime | None = None

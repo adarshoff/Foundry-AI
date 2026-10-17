@@ -270,10 +270,28 @@ def _column_samples(table: RawTable, col: int, n: int = 3) -> list[str]:
     return out
 
 
+AgentProposals = dict[tuple[str, int], tuple[str | None, float, str]]  # (table, column) -> (field, confidence, reason)
+
+
+def _apply_proposal(c: ColumnMapping, field: str | None, conf: float, reason: str, source: str) -> None:
+    """Confidence gate shared by the ADK agent and the direct Gemini path: below the threshold, the proposal is
+    kept for the reviewer but not applied."""
+    c.method, c.confidence, c.field = "gemini", round(conf, 2), field
+    if field is None and conf >= GEMINI_ACCEPT_CONFIDENCE:
+        c.status, c.reason = "ignored", f"{source}: not a schema field. {reason}"
+    elif field is not None and conf >= GEMINI_ACCEPT_CONFIDENCE:
+        c.status, c.reason = "accepted", f"{source}: {reason}"
+    else:
+        c.reason = f"{source} was not confident ({conf:.2f}). {reason}"
+
+
 def propose_mapping(kind: DocumentKind, table: RawTable, llm: GeminiClient | None,
                     memory: dict[str, str | None] | None = None,
-                    overrides: dict[int, ColumnMapping] | None = None) -> tuple[list[ColumnMapping], str | None]:
-    """Interpret every column of ``table``. Returns (mappings, Gemini fallback reason)."""
+                    overrides: dict[int, ColumnMapping] | None = None,
+                    agent_proposals: AgentProposals | None = None) -> tuple[list[ColumnMapping], str | None]:
+    """Interpret every column of ``table``. Returns (mappings, Gemini fallback reason).
+
+    ``agent_proposals`` (from the ADK schema_mapper agent) take the place of the direct Gemini call."""
     memory = memory or {}
     overrides = overrides or {}
     cols: list[ColumnMapping] = []
@@ -308,7 +326,15 @@ def propose_mapping(kind: DocumentKind, table: RawTable, llm: GeminiClient | Non
 
     fallback: str | None = None
     pending = [c for c in cols if c.status == "needs_review" and c.header]
-    if pending and llm is not None:
+    if pending and agent_proposals is not None:
+        # Proposals recorded by the ADK schema_mapper agent through its validated tool (see services/agents).
+        for c in pending:
+            prop = agent_proposals.get((table.key, c.column))
+            if prop is None:
+                c.reason += "; the schema-mapping agent made no proposal"
+                continue
+            _apply_proposal(c, *prop, source="Gemini agent")
+    elif pending and llm is not None:
         try:
             proposals = gemini_map_headers(llm, table, [c.header for c in pending], kind,
                                            {c.header: c.field for c in cols if c.field})
@@ -316,15 +342,7 @@ def propose_mapping(kind: DocumentKind, table: RawTable, llm: GeminiClient | Non
                 if c.header not in proposals:
                     c.reason = "Gemini did not propose a mapping for this header"
                     continue
-                field, conf, reason = proposals[c.header]
-                c.method, c.confidence = "gemini", round(conf, 2)
-                c.field = field
-                if field is None and conf >= GEMINI_ACCEPT_CONFIDENCE:
-                    c.status, c.reason = "ignored", f"Gemini: not a schema field. {reason}"
-                elif field is not None and conf >= GEMINI_ACCEPT_CONFIDENCE:
-                    c.status, c.reason = "accepted", f"Gemini: {reason}"
-                else:
-                    c.reason = f"Gemini was not confident ({conf:.2f}). {reason}"
+                _apply_proposal(c, *proposals[c.header], source="Gemini")
         except LLMError as exc:
             fallback = str(exc)
             for c in pending:
@@ -391,7 +409,8 @@ def _table_method(cols: list[ColumnMapping]) -> str:
 
 def extract_document(doc: Document, data: bytes, file_type: str, llm: GeminiClient | None,
                      memory: dict[str, str | None] | None = None,
-                     overrides: list[ColumnMapping] | None = None):
+                     overrides: list[ColumnMapping] | None = None,
+                     agent_proposals: AgentProposals | None = None, agent_provenance: Provenance | None = None):
     """Parse + interpret + extract. Returns (records, ExtractionSummary, column mappings)."""
     started = time.perf_counter()
     kind = doc.kind
@@ -413,7 +432,7 @@ def extract_document(doc: Document, data: bytes, file_type: str, llm: GeminiClie
             # Same header as an earlier table (continuation page): reuse that interpretation, reviewed once.
             cols = seen_headers[signature]
         else:
-            cols, fb = propose_mapping(kind, table, llm, memory, by_table.get(table.key))
+            cols, fb = propose_mapping(kind, table, llm, memory, by_table.get(table.key), agent_proposals)
             fallback = fallback or fb
             all_cols.extend(cols)
             seen_headers[signature] = cols
@@ -475,7 +494,9 @@ def extract_document(doc: Document, data: bytes, file_type: str, llm: GeminiClie
     summary.record_count = len(records)
     summary.method = ",".join(sorted(methods)) or "none"
     uses_gemini = any(m in methods for m in ("table_gemini_mapping", "gemini_text"))
-    if uses_gemini and llm is not None:
+    if uses_gemini and agent_provenance is not None:
+        summary.provenance = agent_provenance
+    elif uses_gemini and llm is not None:
         summary.provenance = llm.provenance()
     else:
         summary.provenance = Provenance(provider="deterministic", fallback_reason=fallback)

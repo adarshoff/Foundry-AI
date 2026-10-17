@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { AlertTriangle, Camera, CheckCircle2, Columns3, FileSpreadsheet, FileText, Pencil, Play, Upload, XCircle } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { AgentPanel } from '@/components/AgentPanel'
 import { ProvenanceTag, SourceLink } from '@/components/domain'
 import { Badge, Button, Card, CardHeader, Empty, ErrorNote, Input, PageHeader, Select, Spinner } from '@/components/ui'
 import { api } from '@/lib/api'
@@ -258,7 +259,7 @@ function RunAuditPanel({ pid, docs }: { pid: string; docs: DocumentInfo[] }) {
   })
   return (
     <Card>
-      <CardHeader title="Run risk coverage audit" description="Match every failure mode to prevention/detection controls, check documentation completeness and classify coverage." />
+      <CardHeader title="Baselines and direct audit" description="Keyword and LLM-only baselines for comparison with the agent workflow (the hybrid option runs the same deterministic checks without agents)." />
       <div className="grid gap-3 p-4 md:grid-cols-[1fr_1fr_14rem_auto]">
         <Select value={fmea} onChange={e => setFmea(e.target.value)} aria-label="FMEA document">
           {!fmeas.length && <option value="">No extracted FMEA</option>}
@@ -370,6 +371,7 @@ export default function DocumentsPage() {
       <PageHeader eyebrow="OP20 · Intake"
         title="Document workspace" description="Upload FMEAs and control plans in your own templates, review how their columns were interpreted, inspect the extracted records with their source references, and correct extraction errors before auditing." />
       <UploadPanel pid={pid} docs={docs ?? []} />
+      <AgentPanel pid={pid} docs={docs ?? []} />
       <RunAuditPanel pid={pid} docs={docs ?? []} />
       {isLoading ? <Spinner /> : error ? <ErrorNote error={error} /> : !docs?.length ? (
         <Card><Empty icon={<FileText className="h-8 w-8" />} title="No documents yet">Upload a Process FMEA and a control plan to start.</Empty></Card>

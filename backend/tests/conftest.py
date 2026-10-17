@@ -15,6 +15,7 @@ from app import llm as llm_module  # noqa: E402
 from app.config import get_settings  # noqa: E402
 from app.db import Database, set_db  # noqa: E402
 from app.jobs import JobRunner, set_runner  # noqa: E402
+from app.services.agents.runtime import reset_agent_model, set_agent_model  # noqa: E402
 from app.schemas import ControlPlanRecord, FMEARecord, SourceRef  # noqa: E402
 from app.storage import LocalStorage, set_storage  # noqa: E402
 
@@ -36,12 +37,14 @@ def isolated(tmp_path, monkeypatch):
     set_storage(LocalStorage(tmp_path / "storage"))
     llm_module.set_llm(None)
     set_runner(JobRunner("inline"))  # jobs complete before the request returns: deterministic tests
+    set_agent_model(None)  # ADK workflows run with deterministic nodes unless a test injects a scripted model
     yield db
     db.close()
     set_db(None)
     set_storage(None)
     llm_module.reset_llm()
     set_runner(None)
+    reset_agent_model()
 
 
 # ---------------------------------------------------------------------------

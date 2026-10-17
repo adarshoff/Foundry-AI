@@ -113,14 +113,21 @@ def main() -> None:
     model_ids: list[str] = []
     gen_stats: dict[str, list] = {a: [] for a in arms}
     cfg = {"epochs": args.epochs}
+    test_ds = vw.build_test_dataset(db, project.id, actor)
+    all_results: dict = {}
+    eval_ids: list[str] = []
+    out = ROOT / "data" / "evaluation" / "vision_results"
+    out.mkdir(parents=True, exist_ok=True)
 
     for seed in args.seeds:
+        seed_models: list[str] = []
         ds = vw.build_training_dataset(db, storage, project.id, "normal_only", [], f"normal-only s{seed}", actor)
         m = InspectionModel(project_id=project.id, name=f"A normal-only (seed {seed})", approach="normal_only",
                             method="patchcore_resnet18", dataset_version_id=ds.id, config=cfg, seed=seed)
         db.put(m)
         vw.train_model(db, storage, m)
         model_ids.append(m.id)
+        seed_models.append(m.id)
         a_model = m
         log("trained", m.name, "thr", round(m.threshold or 0, 4))
         for arm in arms:
@@ -139,6 +146,7 @@ def main() -> None:
             db.put(m)
             vw.train_model(db, storage, m)
             model_ids.append(m.id)
+            seed_models.append(m.id)
             log("trained", m.name, "synthetic approved", policy["approved"], "thr", round(m.threshold or 0, 4))
             fused = InspectionModel(project_id=project.id, name=f"{arm} fused (seed {seed})", approach=arm,
                                     method="fused_patchcore_classifier", dataset_version_id=ds.id, seed=seed,
@@ -146,13 +154,28 @@ def main() -> None:
             db.put(fused)
             vw.train_model(db, storage, fused)
             model_ids.append(fused.id)
+            seed_models.append(fused.id)
             log("trained", fused.name, "thr", round(fused.threshold or 0, 4))
 
-    test_ds = vw.build_test_dataset(db, project.id, actor)
-    run = EvaluationRun(project_id=project.id, model_ids=model_ids, test_dataset_version_id=test_ds.id)
-    db.put(run)
-    vw.evaluate(db, storage, run)
-    log("evaluated", len(model_ids), "models on", len(test_ds.items), "held-out images")
+        # Evaluate this seed immediately and checkpoint, so a crash loses at most one seed.
+        seed_run = EvaluationRun(project_id=project.id, model_ids=seed_models, test_dataset_version_id=test_ds.id)
+        db.put(seed_run)
+        vw.evaluate(db, storage, seed_run)
+        all_results.update(seed_run.results)
+        eval_ids.append(seed_run.id)
+        vw._model_cache.clear()
+        (out / f"{args.benchmark}_{stamp}_partial.json").write_text(json.dumps(
+            {"seeds_done": args.seeds[: args.seeds.index(seed) + 1], "per_model": {
+                k: {kk: vv for kk, vv in v.items() if kk != "metrics"} | {
+                    "metrics": {mk: mv for mk, mv in v["metrics"].items() if mk != "scores"}}
+                for k, v in all_results.items()}}, indent=2), encoding="utf-8")
+        log("evaluated seed", seed, len(seed_models), "models on", len(test_ds.items), "held-out images")
+
+    class _Run:  # aggregate view over the per-seed evaluation runs
+        results = all_results
+        id = ",".join(eval_ids)
+
+    run = _Run()
 
     # Aggregate per arm across seeds
     def agg(values):
@@ -216,8 +239,6 @@ def main() -> None:
             "Image regions were drawn on normal training images only.",
         ],
     }
-    out = ROOT / "data" / "evaluation" / "vision_results"
-    out.mkdir(parents=True, exist_ok=True)
     (out / f"{args.benchmark}_{stamp}.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
     (out / "latest.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
     (out / f"{args.benchmark}_{stamp}.md").write_text(markdown(report), encoding="utf-8")

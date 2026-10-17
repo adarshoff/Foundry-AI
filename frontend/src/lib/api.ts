@@ -1,5 +1,5 @@
 import type {
-  AnyRecord, AuditEvent, AuditMode, AuditRun, ComponentMapping, ComponentsResponse, CorrectiveAction,
+  AgentRun, AnyRecord, AuditEvent, AuditMode, AuditRun, ComponentMapping, ComponentsResponse, CorrectiveAction,
   CorrectiveActionDraft, DocumentInfo, DocumentKind, EvalReport, Finding, FindingView, GraphPayload, Job, Project,
   ProjectSummary, RegistryEntry, RevalidationReport, ReviewStatus, SchemaMappingView, SystemStatus, VisualAssessment,
 } from './types'
@@ -125,6 +125,11 @@ export const api = {
     fd.append('file', file)
     return apiRequest(`/projects/${pid}/model`, { method: 'POST', body: fd })
   },
+
+  agentRuns: (pid: string) => apiRequest<AgentRun[]>(`/projects/${pid}/agent-runs`),
+  startAgentRun: (pid: string, fmea: string, cp: string) =>
+    apiRequest<AgentRun>(`/projects/${pid}/agent-runs`, { method: 'POST', body: json({ workflow: 'document_to_findings', fmea_document_id: fmea, control_plan_document_id: cp }) }),
+  agentCatalog: () => apiRequest<{ adk_version: string; model: { provider: string; model?: string | null }; workflows: { workflow: string; status: string; agents: string[]; description: string }[] }>('/agents/catalog'),
 
   evaluationLatest: () => apiRequest<EvalReport | null>('/evaluation/latest'),
   runEvaluation: () => apiRequest<EvalReport>('/evaluation/run', { method: 'POST' }),

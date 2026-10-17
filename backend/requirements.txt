@@ -1,5 +1,5 @@
 # Runtime dependencies (pinned versions verified with the test suite)
-fastapi==0.143.2
+fastapi==0.141.1  # version resolved by pip together with google-adk 2.12.0 (tests pass)
 uvicorn[standard]==0.54.0
 pydantic==2.14.1
 pydantic-settings==2.16.0
@@ -19,3 +19,7 @@ pillow==12.3.0
 opencv-python-headless==5.0.0.93
 scikit-learn==1.9.1
 scipy==1.18.1
+# Multi-agent orchestration (Google Agent Development Kit). ADK caps opentelemetry at 1.42.1, which needs
+# google-api-core <= 2.34 (verified with `pip check`).
+google-adk==2.12.0
+google-api-core==2.34.0

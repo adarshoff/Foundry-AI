@@ -68,7 +68,8 @@ def project_memory(db: Database, project_id: str, kind: DocumentKind) -> dict[st
 
 def process_document(db: Database, storage: Storage, llm: GeminiClient | None, document_id: str,
                      overrides: list[ColumnMapping] | None = None, ctx: JobContext | None = None,
-                     actor: str = "system") -> Document:
+                     actor: str = "system", agent_proposals=None, agent_provenance: Provenance | None = None,
+                     assess: bool = True) -> Document:
     """Parse, interpret columns, extract records and assess visual inspectability for a stored document.
 
     Re-running it (e.g. after an engineer corrected the column mapping) keeps the ids of records that come
@@ -87,7 +88,8 @@ def process_document(db: Database, storage: Storage, llm: GeminiClient | None, d
     stage("Parsing tables and interpreting columns", 0.2)
     try:
         records, summary, cols = extract_document(doc, data, _file_type(doc), llm,
-                                                  project_memory(db, doc.project_id, doc.kind), overrides)
+                                                  project_memory(db, doc.project_id, doc.kind), overrides,
+                                                  agent_proposals, agent_provenance)
     except ParseError as exc:
         doc.status, doc.error = "failed", str(exc)
         db.put(doc)
@@ -118,7 +120,7 @@ def process_document(db: Database, storage: Storage, llm: GeminiClient | None, d
     db.put(doc)
     db.put_many(records)
 
-    if doc.kind == DocumentKind.fmea:
+    if doc.kind == DocumentKind.fmea and assess:
         stage("Assessing visual inspectability of failure modes", 0.75)
         existing = {a.fmea_record_id: a for a in db.list(VisualAssessment, parent_id=doc.id)}
         reviewed = {k for k, a in existing.items() if a.status != "proposed"}
@@ -164,7 +166,9 @@ def ingest_document(db: Database, storage: Storage, llm: GeminiClient | None, pr
                  f"'{doc.filename}' uploaded; processing started", actor=actor, document_id=doc.id, job_id=job.id)
 
     def run(ctx: JobContext):
-        result = process_document(db, storage, llm, doc.id, ctx=ctx, actor=actor)
+        # Deterministic processing only (rules, template memory, keyword assessment). Gemini interpretation of
+        # unresolved columns and inspectability is done by the ADK agents of workflow document_to_findings.
+        result = process_document(db, storage, None, doc.id, ctx=ctx, actor=actor)
         return {"document_status": result.status, "records": result.extraction.record_count if result.extraction else 0}
 
     def guarded(ctx: JobContext):
@@ -229,7 +233,7 @@ def confirm_mapping(db: Database, storage: Storage, llm: GeminiClient | None, pr
                  f"'{doc.filename}': column mapping reviewed ({len(decisions)} change(s)); re-extracting",
                  actor=actor, document_id=doc.id)
     get_runner().submit(db, job, lambda ctx: {"document_status": process_document(
-        db, storage, llm, doc.id, overrides=overrides, ctx=ctx, actor=actor).status})
+        db, storage, None, doc.id, overrides=overrides, ctx=ctx, actor=actor).status})
     return db.get(Document, doc.id) or doc
 
 

@@ -427,3 +427,40 @@ export interface EvalReport {
     systems: EvalSystem[]
   }[]
 }
+
+export interface AgentToolCall {
+  agent: string
+  tool: string
+  args: Record<string, unknown>
+  accepted: boolean
+  reason: string
+  source_refs: string[]
+  at: string
+}
+
+export interface AgentStep {
+  node: string
+  kind: 'function' | 'agent' | 'gate'
+  status: 'started' | 'completed' | 'skipped' | 'failed'
+  detail: string
+  at: string
+}
+
+export interface AgentRun {
+  id: string
+  project_id: string
+  workflow: string
+  status: 'running' | 'completed' | 'awaiting_review' | 'failed'
+  inputs: Record<string, unknown>
+  provider: Provenance
+  adk_version: string
+  steps: AgentStep[]
+  tool_calls: AgentToolCall[]
+  outputs: Record<string, unknown>
+  llm_calls: number
+  loop_rounds: number
+  error?: string | null
+  created_by: string
+  created_at: string
+  finished_at?: string | null
+}
