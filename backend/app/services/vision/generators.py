@@ -267,6 +267,10 @@ IMAGEN_PROMPT = ("Photorealistic close-up of a manufactured part. Inside the mas
 class ImagenInpaintGenerator:
     """Imagen mask-based inpainting (EDIT_MODE_INPAINT_INSERTION with a user-provided mask).
 
+    Note (verified 2026-10-17): ``edit_image`` is deprecated in google-genai 2.31 in favour of Gemini image
+    models, and Imagen capability models were not available to the project used. ``GeminiImageEditGenerator``
+    is the default Google adapter; this one remains for projects that still have Imagen access.
+
     The intended mask is an ellipse / stroke region placed inside the approved region with the spec's size
     bounds. The model may change pixels outside it or produce a defect of a different shape; that is measured
     by the quality gate, never assumed away.
@@ -337,6 +341,100 @@ class ImagenInpaintGenerator:
                     break
                 time.sleep(min(2 ** attempt, 8))
         raise GenerationError(f"Imagen edit failed: {type(last).__name__}: {str(last)[:200]}")
+
+
+# ---------------------------------------------------------------------------
+# Google Cloud adapter: Gemini image models on Vertex AI (generate_content with image input)
+# ---------------------------------------------------------------------------
+
+
+GEMINI_EDIT_PROMPT = (
+    "You are editing a product inspection photograph of a manufactured part for a defect-detection training set. "
+    "Image 1 is the photograph. Image 2 is a mask of the same size: white marks the area to edit. Add one clearly "
+    "visible, realistic {category} defect ({description}) on the part surface, located {where}. Material: "
+    "{material}. The defect must be noticeable to an inspector at full resolution. Keep the camera framing, "
+    "lighting, colours, background and everything outside that area unchanged. Do not add text, labels, arrows or "
+    "markers. Return only the edited photograph at the same framing.")
+
+
+def describe_region(mask: np.ndarray) -> str:
+    """Plain-language location of a mask (image models follow written locations better than a mask image)."""
+    ys, xs = np.nonzero(mask)
+    h, w = mask.shape
+    cx, cy = xs.mean() / w, ys.mean() / h
+    horiz = "left" if cx < 0.33 else "right" if cx > 0.67 else "centre"
+    vert = "upper" if cy < 0.33 else "lower" if cy > 0.67 else "middle"
+    return (f"in the {vert} {horiz} of the image, centred at about {cx:.0%} from the left edge and {cy:.0%} from the "
+            f"top edge, spanning about {(xs.max() - xs.min()) / w:.0%} of the image width")
+
+
+class GeminiImageEditGenerator:
+    """Synthetic defect editing with a Gemini image model (e.g. gemini-2.5-flash-image) on Vertex AI.
+
+    Gemini image models take the photograph, a region image and an instruction, but have no hard mask parameter.
+    Foundry therefore (1) measures how much the model changed OUTSIDE the requested region and records it, then
+    (2) composites the edit into the source inside the dilated, feathered intended region only. The measured
+    pre-composite leakage is a quality signal; the quality gate still measures the final changed pixels.
+    """
+
+    def __init__(self, client: Any, model: str, timeout_s: float = 120.0, max_retries: int = 2):
+        self.client = client
+        self.model = model
+        self.timeout_s = timeout_s
+        self.max_retries = max_retries
+        self._imagen_mask = ImagenInpaintGenerator(client, model)  # reuse the region-shaped mask construction
+
+    def provenance(self) -> Provenance:
+        return Provenance(provider="gemini", model=self.model)
+
+    def generate(self, image: np.ndarray, request: GenerationRequest, rng: np.random.Generator) -> GenerationOutput:
+        from google.genai import types
+
+        mask, params = self._imagen_mask._mask(image.shape[:2], request, rng)
+        prompt = GEMINI_EDIT_PROMPT.format(category=request.category.replace("_", " "),
+                                           description=request.description or request.category,
+                                           material=request.material or "as shown", where=describe_region(mask))
+        seed = int(rng.integers(1, 2**31 - 1))
+        contents = [types.Part.from_text(text=prompt),
+                    types.Part.from_bytes(data=encode_png(image), mime_type="image/png"),
+                    types.Part.from_bytes(data=encode_mask(mask), mime_type="image/png")]
+        config = types.GenerateContentConfig(response_modalities=["TEXT", "IMAGE"], seed=seed, temperature=0.4)
+        last: Exception | None = None
+        for attempt in range(self.max_retries + 1):
+            try:
+                started = time.perf_counter()
+                resp = self.client.models.generate_content(model=self.model, contents=contents, config=config)
+                data = None
+                for cand in resp.candidates or []:
+                    for part in (cand.content.parts if cand.content else None) or []:
+                        if part.inline_data is not None and (part.inline_data.mime_type or "").startswith("image/"):
+                            data = part.inline_data.data
+                if data is None:
+                    raise GenerationError("Gemini returned no image (possibly filtered)")
+                raw = decode(data)
+                resized = raw.shape[:2] != image.shape[:2]
+                if resized:
+                    raw = cv2.resize(raw, (image.shape[1], image.shape[0]), interpolation=cv2.INTER_AREA)
+                region = cv2.dilate(mask, np.ones((9, 9), np.uint8))
+                diff = np.abs(raw.astype(np.int16) - image.astype(np.int16)).max(axis=2) > 18
+                outside = float((diff & (region == 0)).sum()) / max(1, int((region == 0).sum()))
+                alpha = cv2.GaussianBlur(region.astype(np.float32), (7, 7), 2)[..., None]
+                out = np.clip(image * (1 - alpha) + raw * alpha, 0, 255).astype(np.uint8)
+                params.update({"prompt": prompt, "seed": seed, "resized_to_source": resized,
+                               "composited_to_region": True, "pre_composite_outside_change": round(outside, 4),
+                               "latency_ms": int((time.perf_counter() - started) * 1000),
+                               "usage_tokens": getattr(resp.usage_metadata, "total_token_count", None)})
+                return GenerationOutput(out, mask, params)
+            except (GenerationError, ImageError) as exc:
+                last = exc
+                break
+            except Exception as exc:  # network / quota / permission
+                last = exc
+                code = getattr(exc, "code", None) or getattr(exc, "status_code", None)
+                if code in (400, 401, 403, 404):
+                    break
+                time.sleep(min(2 ** attempt, 8))
+        raise GenerationError(f"Gemini image edit failed: {type(last).__name__}: {str(last)[:200]}")
 
 
 def decode_mask_bytes(data: bytes, shape: tuple[int, int]) -> np.ndarray:

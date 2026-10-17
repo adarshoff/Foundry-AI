@@ -200,6 +200,15 @@ def approve_spec(db: Database, spec: DefectSpec, actor: str) -> DefectSpec:
 def get_generator(name: str = "auto") -> DefectGenerator:
     """Imagen when configured and requested; otherwise the local procedural adapter (labelled as such)."""
     s = get_settings()
+    if name in ("gemini_image", "auto") and s.image_provider == "gemini_image" and s.gcp_project:
+        from google import genai
+        from google.genai import types
+
+        from .generators import GeminiImageEditGenerator
+
+        client = genai.Client(vertexai=True, project=s.gcp_project, location=s.gemini_image_location,
+                              http_options=types.HttpOptions(timeout=int(s.image_timeout_s * 1000)))
+        return GeminiImageEditGenerator(client, s.gemini_image_model, timeout_s=s.image_timeout_s)
     if name in ("imagen", "auto") and s.image_provider == "imagen" and s.gcp_project:
         from google import genai
         from google.genai import types
@@ -209,8 +218,8 @@ def get_generator(name: str = "auto") -> DefectGenerator:
         client = genai.Client(vertexai=True, project=s.gcp_project, location=s.gcp_location,
                               http_options=types.HttpOptions(timeout=int(s.image_timeout_s * 1000)))
         return ImagenInpaintGenerator(client, s.imagen_model, timeout_s=s.image_timeout_s)
-    if name == "imagen":
-        raise HTTPException(503, "Imagen is not configured (FOUNDRY_IMAGE_PROVIDER=imagen and a GCP project)")
+    if name in ("imagen", "gemini_image"):
+        raise HTTPException(503, f"{name} is not configured (FOUNDRY_IMAGE_PROVIDER={name} and a GCP project)")
     return ProceduralDefectGenerator()
 
 

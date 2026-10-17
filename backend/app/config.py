@@ -56,8 +56,13 @@ class Settings(BaseSettings):
     llm_max_concurrency: int = 4
 
     # --- Synthetic defect generation ----------------------------------------
-    # "local" = procedural adapter; "imagen" = Imagen editing on Vertex AI (needs a GCP project with billing)
-    image_provider: Literal["local", "imagen"] = "local"
+    # "local" = procedural adapter; "gemini_image" = Gemini image model on Vertex AI (default Google adapter);
+    # "imagen" = Imagen mask editing (deprecated API; only for projects with Imagen access)
+    image_provider: Literal["local", "gemini_image", "imagen"] = "local"
+    # Verified 2026-10-17: gemini-3.1-flash-image (served from the "global" endpoint) produced a plausible hairline
+    # crack; gemini-2.5-flash-image produced a marker-like stroke. Imagen capability models were not available.
+    gemini_image_model: str = "gemini-3.1-flash-image"
+    gemini_image_location: str = "global"
     model_cache_dir: Path = REPO_DIR / "data" / "model_cache"  # pretrained backbone weights (downloaded once)
     imagen_model: str = "imagen-3.0-capability-001"
     image_timeout_s: float = 90.0

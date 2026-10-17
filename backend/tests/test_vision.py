@@ -436,3 +436,42 @@ def test_gemini_sample_review_sends_three_images_and_is_only_a_signal():
     assert len(images) == 3 and all(p.inline_data.mime_type == "image/png" for p in images)
     assert r.provenance.provider == "gemini" and review_passes(r) is True
     assert review_passes(None) is None  # not performed is not a pass
+
+
+def test_gemini_image_adapter_composites_into_region_and_measures_leakage():
+    from app.services.vision.generators import GeminiImageEditGenerator
+
+    img, _ = product(4)
+    edited = img.copy()
+    edited[:, :] = (edited * 0.6).astype(np.uint8)  # the model changes the WHOLE image (worst case)
+
+    class Part:
+        def __init__(self, data):
+            self.inline_data = type("D", (), {"mime_type": "image/png", "data": data})()
+
+    class Resp:
+        candidates = [type("C", (), {"content": type("K", (), {"parts": [Part(png(edited))]})()})()]
+        usage_metadata = type("U", (), {"total_token_count": 1234})()
+
+    class Models:
+        def __init__(self):
+            self.calls = []
+
+        def generate_content(self, *, model, contents, config):
+            self.calls.append((model, contents, config))
+            return Resp()
+
+    client_ = type("Client", (), {"models": Models()})()
+    gen = GeminiImageEditGenerator(client_, "gemini-3.1-flash-image", max_retries=0)
+    req = GenerationRequest("crack", polygon_mask(PART, img.shape[:2]), DefectVariation(size_min=0.15, size_max=0.2),
+                            description="hairline crack")
+    out = gen.generate(img, req, np.random.default_rng(1))
+    model, contents, config = client_.models.calls[0]
+    assert model == "gemini-3.1-flash-image" and "IMAGE" in config.response_modalities
+    assert "from the left edge" in contents[0].text and len(contents) == 3  # prompt + photo + mask
+    assert out.params["pre_composite_outside_change"] > 0.9  # leakage measured before compositing
+    import cv2
+
+    outside = diff_mask(img, out.image) & (1 - cv2.dilate(out.intended_mask, np.ones((25, 25), np.uint8)))
+    assert outside.sum() == 0  # composited result only changes the requested region
+    assert gen.provenance() .provider == "gemini" and out.params["usage_tokens"] == 1234

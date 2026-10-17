@@ -275,7 +275,7 @@ class BatchCreate(BaseModel):
     base_image_ids: list[str] = []  # default: all normal training images
     per_image: int = 1
     seed: int = 0
-    generator: Literal["auto", "local", "imagen"] = "auto"
+    generator: Literal["auto", "local", "gemini_image", "imagen"] = "auto"
     gemini_screen: bool = True
 
 
