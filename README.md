@@ -34,8 +34,8 @@ redistributed):
 * **Held-out test:** 109 real defects and 23 normals, never used for generation, training or thresholds.
 * **Benchmark documents:** the FMEA and control plan are written for this product and go through the normal
   pipeline. Real defect labels map to FMEA failure modes CAP-01 to CAP-05.
-* **Synthetic defects:** made by the **local procedural generator**, because Imagen could not be run without
-  billing.
+* **Synthetic defects:** made by the **local procedural generator**. The run predates live GCP access; a benchmark
+  run with the Gemini Image generator is pending.
 * **Runs:** 3 seeds, 25 epochs, one synthetic sample per training image. The threshold is the 0.95 quantile of
   validation-normal scores, the same rule for every model.
 
@@ -80,24 +80,42 @@ Recall per FMEA failure mode (real defects, about 20 per mode):
   standardised on validation normals) was added **after** a smoke run on the same test set showed that
   classifier-only models fail. Both variants are reported; the design change is documented in
   [docs/VISION_METHOD.md](docs/VISION_METHOD.md).
-* Defects come from a procedural generator, not Imagen.
+* Defects come from the procedural generator, not the Gemini Image generator.
 * About 20 real defects per category gives wide intervals: a single-model recall CI is about ±8 points.
 * The regions and the label → failure-mode mapping were configured by the developers.
 * There are no real door-handle defect images, so the door-handle sample's real-defect validation is
   **incomplete**.
 
-### Risk-coverage audit and extraction
+### Risk-coverage audit: Google ADK agents with live Gemini
 
-Produced by `backend/scripts/evaluate.py`, with the local rules adapter.
+The **ADK Workflow 1 agents run live on Gemini 2.5 Flash (Vertex AI)**, compared with the deterministic
+rules-only path on the same documents. Agent numbers: `data/evaluation/agent_results/latest.json`
+(`POST /api/agents/evaluate`). Rules-only numbers: `backend/scripts/evaluate.py`. Extraction field accuracy is
+100 % on every set.
 
-| Reference set | Extraction field accuracy | Hybrid 4-class accuracy | Gap precision / recall |
+| Reference set | Agents (live Gemini) 4-class accuracy | Rules only | Agents: gap precision / recall |
 |---|---|---|---|
-| Brake corner (AIAG-4 Excel + company PDF), rev A | 100 % | 88.9 % | 85.7 % / 100 % |
-| Door handle (AIAG-VDA grouped Excel + AIAG grouped PDF), rev A | 100 % | 87.5 % | 100 % / 100 % |
-| Coolant pump, **held-out** (FMEA as PDF, CP as Excel) | 100 % | 57.1 % | 85.7 % / 75.0 % |
+| Brake corner (AIAG-4), rev A | **100 %** | 88.9 % | 100 % / 100 % |
+| Brake corner, rev B | **100 %** | 88.9 % | 100 % / 100 % |
+| Coolant pump, **held-out** (FMEA as PDF, CP as Excel) | **85.7 %** | 57.1 % | 100 % / 87.5 % |
+| Door handle (AIAG-VDA + AIAG grouped headers), rev A | 87.5 % | 87.5 % | 100 % / 100 % |
+| Door handle, rev B | 100 % | 100 % | 100 % / 100 % |
 
-The brake and door-handle sets were used during development. Only the coolant-pump set is held out. Gemini rows
-are not reported: the GCP project has billing disabled, so no live Gemini metrics exist yet.
+**Tool use (all sets):**
+* 0 tool-order violations;
+* 97–100 % of agent quotes verified against the source;
+* every failure mode judged within 1 review round;
+* 1–2 tool calls per run rejected by validation, and recorded.
+
+**Caveats:**
+* **Variance.** The first live run at default temperature scored 75 % on door handle rev A, and a re-run 37.5 %.
+  The agents now run at temperature 0.
+* **A prompt change after development data.** After inspecting door-handle errors, the relation judge gained a
+  generic rule: a general visual check is at most *partial* coverage of a specific failure mode. The **held-out**
+  coolant-pump result was 85.7 % both before and after the change.
+* **Weakness:** control-link precision is low on the door-handle sets (about 47 %). The agent links extra, loosely
+  related controls, although the final classifications are correct.
+* Only the coolant-pump set is held out; the others were used during development.
 
 ---
 
@@ -110,11 +128,11 @@ FastAPI (Cloud Run) ── background jobs (document processing, generation, tra
    ├─ Engine A  parsing → schema mapping (rules · template memory · ADK agent · engineer) → extraction
    │            → ADK Workflow: coverage relations + explanations → deterministic classification → findings
    │            → corrective actions → revalidation
-   ├─ Engine B  images · approved regions · defect specs → generation (Imagen | procedural) → quality gate
+   ├─ Engine B  images · approved regions · defect specs → generation (Gemini Image | procedural) → quality gate
    │            → dataset versions (leakage checks) → models (PatchCore / classifier / adapted)
    │            → real-defect evaluation → per-failure-mode feedback → corrective actions
    ├─ ADK layer google.adk.workflow.Workflow + LlmAgents with validated FunctionTools, persisted AgentRuns
-   └─ Storage   SQLite JSON store (local) · local disk | private Cloud Storage bucket
+   └─ State     Firestore (Cloud Run) | SQLite (local) · private Cloud Storage bucket | local disk
 ```
 
 * **Generic by design.**
@@ -123,12 +141,18 @@ FastAPI (Cloud Run) ── background jobs (document processing, generation, tra
   * No product, template or dataset is referenced in platform code.
   * Verified on four document-schema families, including an unfamiliar German template that goes through
     engineer review and template memory.
-* **ADK agents** (Workflow 1, implemented): schema_mapper, inspectability_assessor, relation_judge (bounded review
-  loop), finding_explainer.
-  * A human gate stops the workflow on unreviewed column mappings.
+* **ADK agents** on `google.adk.workflow.Workflow` (ADK 2.12). See [docs/ADK_MIGRATION.md](docs/ADK_MIGRATION.md).
+
+  | Workflow | Agents | Human gate |
+  |---|---|---|
+  | W1 documents → findings | schema_mapper, inspectability_assessor, relation_judge (bounded loop), finding_explainer | unreviewed column mapping |
+  | W3 defect specification | defect_spec_agent | specs stay draft until approved |
+  | W4 plausibility review | plausibility_reviewer (sees source, generated and region images) | Stage C engineer review |
+  | W5 performance feedback | performance_interpreter (grounded on measured metrics) | engineer review of the feedback |
+  | W6 corrective action | corrective_action_agent (validated drafts, bounded retries) | engineer approval |
+
   * Live-model failures rerun deterministically, with the reason recorded.
-  * Defect-spec, plausibility-review, performance-interpretation and corrective-action agents are next. See
-    [docs/ADK_MIGRATION.md](docs/ADK_MIGRATION.md).
+  * Revalidation re-runs W1 on the revised control plan.
 * **Traceability.** Every artefact carries the FMEA record id. The knowledge graph links:
   * failure mode → control → evidence → corrective action;
   * failure mode → defect spec → dataset → model → real-defect result.
@@ -139,16 +163,18 @@ FastAPI (Cloud Run) ── background jobs (document processing, generation, tra
 |---|---|
 | Upload & extraction of user templates (PDF/Excel, grouped headers, engineer mapping review, template memory) | ✅ tested |
 | Risk-to-control coverage audit, evidence links, corrective actions, revalidation | ✅ tested |
-| Google ADK Workflow 1 (documents → findings) with tool validation, human gate, bounded loop, persisted runs, agent evaluation | ✅ tested with a scripted model; **live Gemini not measured** |
+| Google ADK Workflows W1, W3, W4, W5, W6 with tool validation, human gates, bounded loops, persisted runs | ✅ tested (scripted model); **W1 measured live on Gemini** (above) |
 | Visual inspectability, approved regions, defect specs | ✅ tested |
 | Synthetic generation: local procedural adapter | ✅ tested and measured |
-| Synthetic generation: Imagen inpainting adapter | 🟡 implemented, tested with a fake client; **not run live** (billing) |
+| Synthetic generation: Gemini Image adapter (`gemini-3.1-flash-image`) | ✅ verified live: plausible hairline crack, edit composited into the approved region; benchmark run with it pending |
+| Synthetic generation: Imagen inpainting adapter | ⚪ kept for projects with Imagen access: `edit_image` is deprecated and Imagen capability models were unavailable |
 | Quality gate (structural, Gemini screening, engineer / documented policy) | ✅ (Gemini screening tested with a scripted client) |
 | Dataset versions with leakage checks; training; real-defect evaluation; feedback → corrective action | ✅ tested and measured |
 | Inspection workspace (real-time inference, heatmap, human decision, draft NCR) | ✅ tested |
 | Knowledge graph, 3D viewer with approved mappings | ✅ |
-| Cloud Run / GCS deployment | 🟡 configured (`Dockerfile`, `deploy/cloudrun.sh`), **not deployed** |
-| Durable multi-instance persistence (Firestore) | ⬜ planned; SQLite with `--max-instances 1` |
+| Cloud Run deployment (private, IAM-authenticated) | ✅ **deployed** via Cloud Build + Artifact Registry |
+| Cloud Storage (private bucket, public access prevention enforced) | ✅ live; documents, images, models, benchmark data |
+| Firestore persistence | ✅ live; opt-in integration tests pass against real Firestore + GCS |
 
 ## Quick start
 
@@ -161,8 +187,10 @@ cd ../frontend && npm install && npm run dev                       # http://loca
 ```
 
 Load a sample or the benchmark from the Projects page, or create a project and upload your own documents and
-images. Gemini and Imagen are enabled with `FOUNDRY_GCP_PROJECT` (a project with billing),
-`FOUNDRY_IMAGE_PROVIDER=imagen` and Application Default Credentials. See `.env.example`.
+images. Google Cloud is enabled with Application Default Credentials and these settings (see `.env.example`):
+`FOUNDRY_GCP_PROJECT` (a project with billing), `FOUNDRY_IMAGE_PROVIDER=gemini_image`, and optionally
+`FOUNDRY_DATABASE_BACKEND=firestore`, `FOUNDRY_STORAGE_BACKEND=gcs` and `FOUNDRY_GCS_BUCKET`. Deploy with
+`deploy/cloudrun.sh`, which sets all of these on Cloud Run.
 
 Reproduce the measurements:
 

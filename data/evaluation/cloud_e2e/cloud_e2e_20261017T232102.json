@@ -1,0 +1,212 @@
+{
+  "w1": {
+    "status": "completed",
+    "provider": {
+      "provider": "gemini",
+      "model": "gemini-2.5-flash",
+      "fallback_reason": null
+    },
+    "llm_calls": 33,
+    "tool_calls": 58,
+    "rejected": 2,
+    "classes": {
+      "DH-03": "potentially_inadequate",
+      "DH-01": "requires_review",
+      "DH-04": "requires_review",
+      "DH-07": "requires_review",
+      "DH-08": "requires_review",
+      "DH-05": "documented_coverage",
+      "DH-06": "documented_coverage",
+      "DH-02": "documented_coverage"
+    }
+  },
+  "benchmark_images": {
+    "normal:val": 44,
+    "normal:train": 175,
+    "real_defect:test": 109,
+    "normal:test": 23
+  },
+  "w1_inspectability": {
+    "CAP-01": [
+      "yes",
+      "crack",
+      "gemini"
+    ],
+    "CAP-02": [
+      "yes",
+      "marking",
+      "gemini"
+    ],
+    "CAP-03": [
+      "yes",
+      "deformation",
+      "gemini"
+    ],
+    "CAP-04": [
+      "yes",
+      "scratch",
+      "gemini"
+    ],
+    "CAP-05": [
+      "yes",
+      "deformation",
+      "gemini"
+    ],
+    "CAP-06": [
+      "no",
+      null,
+      "gemini"
+    ]
+  },
+  "w3": {
+    "provider": {
+      "provider": "gemini",
+      "model": "gemini-2.5-flash",
+      "fallback_reason": null
+    },
+    "appearance": "Linear discontinuity on the capsule shell"
+  },
+  "generation": {
+    "result": {
+      "generated": 2,
+      "structural_pass": 2,
+      "failed": 2,
+      "agent_review_run": "agt_7f7ee10c1568"
+    },
+    "samples": [
+      {
+        "id": "syn_f59b65bad911",
+        "provider": {
+          "provider": "gemini",
+          "model": "gemini-3.1-flash-image",
+          "fallback_reason": null
+        },
+        "structural_passed": true,
+        "pre_composite_outside_change": 0.0039,
+        "gemini_review": {
+          "matches_category": false,
+          "in_intended_region": true,
+          "plausible_for_material": true,
+          "unintended_changes": false,
+          "rationale": "A very faint, subtle line is present in the generated image, but it is not clearly visible as a distinct crack or linear discontinuity as described. It appears more like a minor surface imperfection or smudge.",
+          "provenance": {
+            "provider": "gemini",
+            "model": "gemini-2.5-flash",
+            "fallback_reason": null
+          }
+        }
+      },
+      {
+        "id": "syn_c3250a960736",
+        "provider": {
+          "provider": "gemini",
+          "model": "gemini-3.1-flash-image",
+          "fallback_reason": null
+        },
+        "structural_passed": true,
+        "pre_composite_outside_change": 0.0001,
+        "gemini_review": {
+          "matches_category": true,
+          "in_intended_region": true,
+          "plausible_for_material": true,
+          "unintended_changes": false,
+          "rationale": "The generated image clearly depicts a linear discontinuity consistent with a crack on the capsule shell, matching the requested defect category and description. The defect is located within the intended edit region, and its appearance is plausible for a hard gelatin capsule material. No unintended changes are observed.",
+          "provenance": {
+            "provider": "gemini",
+            "model": "gemini-2.5-flash",
+            "fallback_reason": null
+          }
+        }
+      }
+    ]
+  },
+  "evaluation": {
+    "image_auroc": 0.9793,
+    "recall": 0.8165,
+    "false_reject_rate": 0.0435,
+    "false_negatives": 20,
+    "latency_ms_per_image": 101.4
+  },
+  "w5": [
+    {
+      "fmea_key": "CAP-04",
+      "recall": 0.6522,
+      "adequate": false,
+      "interpretation": "The experimental Cloud normal-only model detected 15 out of 23 \"Scratch on the capsule surface from handling\" defects, achieving a recall of 65%. The 95% confidence interval for this recall is 0.45-0.81, based on a sample size of 23 real defect test images. The target for this failure mode was not met. The current detection control is \"Visual inspection by sampling\" with an FMEA detection rating D of 6. You may want to review the detection control or detection rating.",
+      "interpretation_provenance": {
+        "provider": "gemini",
+        "model": "gemini-2.5-flash",
+        "fallback_reason": null
+      }
+    },
+    {
+      "fmea_key": "CAP-01",
+      "recall": 0.7826,
+      "adequate": false,
+      "interpretation": "The experimental Cloud normal-only model detected 18 out of 23 \"Crack in the capsule shell\" defects, resulting in a recall of 78%. The 95% confidence interval for this recall is 0.58-0.90, based on a sample size of 23 real defect test images. The target for this failure mode was not met. The current detection control is \"Visual inspection by sampling\" with an FMEA detection rating D of 6. You may want to review the detection control or detection rating.",
+      "interpretation_provenance": {
+        "provider": "gemini",
+        "model": "gemini-2.5-flash",
+        "fallback_reason": null
+      }
+    },
+    {
+      "fmea_key": "CAP-02",
+      "recall": 0.7727,
+      "adequate": false,
+      "interpretation": "The experimental Cloud normal-only model detected 17 out of 22 \"Faulty or incomplete imprint of the body marking\" defects, achieving a recall of 77%. The 95% confidence interval for this recall is 0.57-0.90, based on a sample size of 22 real defect test images. The target for this failure mode was not met. The current detection control is \"Visual check of print\" with an FMEA detection rating D of 5. You may want to review the detection control or detection rating.",
+      "interpretation_provenance": {
+        "provider": "gemini",
+        "model": "gemini-2.5-flash",
+        "fallback_reason": null
+      }
+    },
+    {
+      "fmea_key": "CAP-03",
+      "recall": 0.9048,
+      "adequate": true,
+      "interpretation": "The experimental Cloud normal-only model detected 19 out of 21 \"Poke mark (indentation) in the capsule shell\" defects, resulting in a recall of 90%. The 95% confidence interval for this recall is 0.71-0.97, based on a sample size of 21 real defect test images. The target for this failure mode was met. The current detection control is \"Visual inspection by sampling\" with an FMEA detection rating D of 6.",
+      "interpretation_provenance": {
+        "provider": "gemini",
+        "model": "gemini-2.5-flash",
+        "fallback_reason": null
+      }
+    },
+    {
+      "fmea_key": "CAP-05",
+      "recall": 1.0,
+      "adequate": true,
+      "interpretation": "The experimental Cloud normal-only model detected 20 out of 20 \"Squeezed (deformed) capsule after closing\" defects, achieving a recall of 100%. The 95% confidence interval for this recall is 0.84-1.00, based on a sample size of 20 real defect test images. The target for this failure mode was met. The current detection control is \"Closed length check\" with an FMEA detection rating D of 4.",
+      "interpretation_provenance": {
+        "provider": "gemini",
+        "model": "gemini-2.5-flash",
+        "fallback_reason": null
+      }
+    }
+  ],
+  "w6": {
+    "provider": {
+      "provider": "gemini",
+      "model": "gemini-2.5-flash",
+      "fallback_reason": null
+    },
+    "status": "draft",
+    "validation": {
+      "passed": true,
+      "unsupported_values": [],
+      "invalid_references": [],
+      "notes": []
+    },
+    "proposed_improvement": "Quality-engineering review of the detection control for this failure mode: do not rely on the experimental inspection model as a detection control; confirm whether the current detection rating reflects demonstrated detection effectiveness; consider additional detection methods or more representative defect data before re-evaluation."
+  },
+  "inspection": {
+    "outcome": "manual_inspection",
+    "score": 1.38636,
+    "threshold": 1.4484550535678864,
+    "latency_ms": 63.7
+  },
+  "projects": {
+    "sample": "prj_b4889e680583",
+    "benchmark": "prj_1d84b1b9d7cd"
+  }
+}

@@ -36,9 +36,9 @@ class ScriptedVision(BaseLlm):
             out = [call("propose_spec", assessment_id="nope", appearance="x", size_min=0.1, size_max=0.2, constraints=[])]
             for r in rs[0].response["requests"]:
                 aid = r["assessment_id"]
-                out.append(call("propose_spec", assessment_id=aid, appearance="fine crack", size_min=0.3, size_max=0.1,
+                out.append(call("propose_spec", assessment_id=aid, appearance="fine crack", size_min=0.005, size_max=0.6,
                                 constraints=[]))  # inverted bounds
-                out.append(call("propose_spec", assessment_id=aid, appearance="crack 2.5 mm wide", size_min=0.05,
+                out.append(call("propose_spec", assessment_id=aid, appearance="a thin dark crack about 2.5 mm wide along the joint edge", size_min=0.05,
                                 size_max=0.1, constraints=[]))  # invented value
                 out.append(call("propose_spec", assessment_id=aid,
                                 appearance="narrow dark fracture line starting at the joint edge",

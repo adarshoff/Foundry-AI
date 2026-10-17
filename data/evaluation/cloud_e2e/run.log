@@ -1,0 +1,65 @@
+[    5.0s] status {"llm": {"provider": "gemini", "model": "gemini-2.5-flash", "project": "project-09206694-a5aa-4aef-a6a", "location": "us-central1", "detail": "Gemini on Vertex AI"}, "storage": {"backend": "gcs", "bucket": "project-09206694-a5aa-4aef-a6a-foundry"}, "database": {"backend": "firestore"}, "image_generation": {"provider": "gemini_image", "model": "gemini-3.1-flash-image"}}
+[   90.5s] W1 door handle: completed gemini 33 model calls, 58 tool calls; {'DH-03': 'potentially_inadequate', 'DH-01': 'requires_review', 'DH-04': 'requires_review', 'DH-07': 'requires_review', 'DH-08': 'requires_review', 'DH-05': 'documented_coverage', 'DH-06': 'documented_coverage', 'DH-02': 'documented_coverage'}
+[  160.1s]    benchmark import: running · Queued
+[  165.8s]    benchmark import: running · Importing benchmark images 1/351
+[  177.3s]    benchmark import: running · Importing benchmark images 11/351
+[  188.5s]    benchmark import: running · Importing benchmark images 21/351
+[  199.8s]    benchmark import: running · Importing benchmark images 31/351
+[  211.1s]    benchmark import: running · Importing benchmark images 41/351
+[  222.3s]    benchmark import: running · Importing benchmark images 51/351
+[  233.6s]    benchmark import: running · Importing benchmark images 61/351
+[  245.1s]    benchmark import: running · Importing benchmark images 71/351
+[  256.6s]    benchmark import: running · Importing benchmark images 81/351
+[  267.9s]    benchmark import: running · Importing benchmark images 91/351
+[  279.2s]    benchmark import: running · Importing benchmark images 101/351
+[  290.4s]    benchmark import: running · Importing benchmark images 111/351
+[  301.7s]    benchmark import: running · Importing benchmark images 121/351
+[  313.0s]    benchmark import: running · Importing benchmark images 131/351
+[  324.3s]    benchmark import: running · Importing benchmark images 141/351
+[  335.8s]    benchmark import: running · Importing benchmark images 151/351
+[  347.1s]    benchmark import: running · Importing benchmark images 161/351
+[  358.4s]    benchmark import: running · Importing benchmark images 171/351
+[  369.7s]    benchmark import: running · Importing benchmark images 181/351
+[  380.9s]    benchmark import: running · Importing benchmark images 191/351
+[  392.3s]    benchmark import: running · Importing benchmark images 201/351
+[  403.5s]    benchmark import: running · Importing benchmark images 211/351
+[  420.6s]    benchmark import: running · Importing benchmark images 221/351
+[  432.0s]    benchmark import: running · Importing benchmark images 231/351
+[  443.2s]    benchmark import: running · Importing benchmark images 241/351
+[  454.6s]    benchmark import: running · Importing benchmark images 251/351
+[  471.4s]    benchmark import: running · Importing benchmark images 261/351
+[  482.7s]    benchmark import: running · Importing benchmark images 271/351
+[  493.9s]    benchmark import: running · Importing benchmark images 281/351
+[  505.1s]    benchmark import: running · Importing benchmark images 291/351
+[  516.5s]    benchmark import: running · Importing benchmark images 301/351
+[  527.9s]    benchmark import: running · Importing benchmark images 311/351
+[  545.1s]    benchmark import: running · Importing benchmark images 321/351
+[  556.9s]    benchmark import: running · Importing benchmark images 331/351
+[  568.3s]    benchmark import: running · Importing benchmark images 341/351
+[  585.3s]    benchmark import: running · Importing benchmark images 351/351
+[  592.3s] benchmark images: {'normal:val': 44, 'normal:train': 175, 'real_defect:test': 109, 'normal:test': 23}
+[  593.0s] inspectability: {'CAP-01': ('yes', 'crack', 'gemini'), 'CAP-02': ('yes', 'marking', 'gemini'), 'CAP-03': ('yes', 'deformation', 'gemini'), 'CAP-04': ('yes', 'scratch', 'gemini'), 'CAP-05': ('yes', 'deformation', 'gemini'), 'CAP-06': ('no', None, 'gemini')}
+[  599.5s] W3 spec: draft {'provider': 'gemini', 'model': 'gemini-2.5-flash', 'fallback_reason': None} | appearance: Linear discontinuity on the capsule shell | size 0.005 0.6
+[  601.8s]    generation + W4: running · Queued
+[  613.2s]    generation + W4: running · Generated 1/4
+[  624.4s]    generation + W4: running · Generated 2/4
+[  641.4s]    generation + W4: running · Gemini plausibility screening (ADK)
+[  653.4s]    sample syn_f59b65bad911: gemini-3.1-flash-image structural=True leak=0.0039 review=(False, True, True, False)
+[  653.4s]    sample syn_c3250a960736: gemini-3.1-flash-image structural=True leak=0.0001 review=(True, True, True, False)
+[  704.0s]    training: running · Loading training images
+[  754.9s]    training: running · Extracting normal patch features
+[  772.1s]    training: running · Coreset selection (1792 of 179200 patches)
+[  823.5s]    training: running · Calibrating threshold on validation normals
+[  836.5s]    evaluation + W5: running · Queued
+[  865.1s]    evaluation + W5: running · Evaluating Cloud normal-only
+[  887.9s]    evaluation + W5: running · Interpreting measured performance per failure mode (ADK)
+[  899.8s] evaluation: {'image_auroc': 0.9793, 'recall': 0.8165, 'false_reject_rate': 0.0435, 'false_negatives': 20, 'latency_ms_per_image': 101.4}
+[  900.9s]    W5 CAP-04: recall 0.6522 adequate=False [gemini] The experimental Cloud normal-only model detected 15 out of 23 "Scratch on the capsule surface from handling" defects, achieving a recall of
+[  900.9s]    W5 CAP-01: recall 0.7826 adequate=False [gemini] The experimental Cloud normal-only model detected 18 out of 23 "Crack in the capsule shell" defects, resulting in a recall of 78%. The 95% c
+[  900.9s]    W5 CAP-02: recall 0.7727 adequate=False [gemini] The experimental Cloud normal-only model detected 17 out of 22 "Faulty or incomplete imprint of the body marking" defects, achieving a recal
+[  900.9s]    W5 CAP-03: recall 0.9048 adequate=True [gemini] The experimental Cloud normal-only model detected 19 out of 21 "Poke mark (indentation) in the capsule shell" defects, resulting in a recall
+[  900.9s]    W5 CAP-05: recall 1.0 adequate=True [gemini] The experimental Cloud normal-only model detected 20 out of 20 "Squeezed (deformed) capsule after closing" defects, achieving a recall of 10
+[  905.7s] W6 action: draft {'provider': 'gemini', 'model': 'gemini-2.5-flash', 'fallback_reason': None} | valid: True | Quality-engineering review of the detection control for this failure mode: do not rely on the experimental inspection model as a detection control; confirm whet
+[  916.7s] inspection of a held-out defect: {'outcome': 'manual_inspection', 'score': 1.38636, 'threshold': 1.4484550535678864, 'latency_ms': 63.7}
+[  916.8s] report written: cloud_e2e_20261017T232102.json
+exit=0

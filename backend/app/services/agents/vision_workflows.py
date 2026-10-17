@@ -61,8 +61,9 @@ class SpecEnv:
 
 SPEC_INSTRUCTION = """AGENT: defect_spec_agent
 For each requested failure mode, propose how a synthetic training example of the defect should look on the
-product image: a short visual appearance description, size bounds (fractions of the shorter image side, between
-0.005 and 0.6) and constraints. Use ONLY the FMEA text and the approved region name. Never invent tolerances,
+product image: a concrete visual appearance description (shape, contrast, edges, orientation), realistic size
+bounds for THIS defect (fractions of the shorter image side, between 0.005 and 0.35, max/min ratio at most 8)
+and constraints. If a proposal is rejected, correct it and submit again. Use ONLY the FMEA text and the approved region name. Never invent tolerances,
 materials or measurements; put open questions into constraints.
 1. Call list_spec_requests. 2. Call propose_spec once per request. 3. Reply DONE."""
 
@@ -92,9 +93,14 @@ def _spec_tools(env: SpecEnv):
             lo, hi = float(size_min), float(size_max)
         except (TypeError, ValueError):
             lo = hi = -1.0
-        if not (0.005 <= lo < hi <= 0.6):
+        if not (0.005 <= lo < hi <= 0.35) or hi / lo > 8:
             rec.tool("defect_spec_agent", "propose_spec", args, False, "size bounds out of range")
-            return {"accepted": False, "error": "Require 0.005 <= size_min < size_max <= 0.6"}
+            return {"accepted": False, "error": "Require 0.005 <= size_min < size_max <= 0.35 and size_max / size_min "
+                                                "<= 8: propose the realistic range for THIS defect, not the widest one"}
+        if len(appearance.split()) < 6:
+            rec.tool("defect_spec_agent", "propose_spec", args, False, "appearance too vague")
+            return {"accepted": False, "error": "Describe the visible appearance concretely (shape, contrast, edges, "
+                                                "orientation) in at least one sentence"}
         fm = r["fm"]
         evidence = " ".join(x for x in (fm.failure_mode, fm.potential_cause, fm.failure_effect, fm.source.text) if x)
         text = " ".join([appearance] + list(constraints or []))

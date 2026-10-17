@@ -377,11 +377,14 @@ class GeminiImageEditGenerator:
     pre-composite leakage is a quality signal; the quality gate still measures the final changed pixels.
     """
 
-    def __init__(self, client: Any, model: str, timeout_s: float = 120.0, max_retries: int = 2):
+    def __init__(self, client: Any, model: str, timeout_s: float = 120.0, max_retries: int = 2,
+                 max_rate_limit_retries: int = 6, rate_limit_wait_s: float = 15.0):
         self.client = client
         self.model = model
         self.timeout_s = timeout_s
         self.max_retries = max_retries
+        self.max_rate_limit_retries = max_rate_limit_retries
+        self.rate_limit_wait_s = rate_limit_wait_s
         self._imagen_mask = ImagenInpaintGenerator(client, model)  # reuse the region-shaped mask construction
 
     def provenance(self) -> Provenance:
@@ -400,7 +403,8 @@ class GeminiImageEditGenerator:
                     types.Part.from_bytes(data=encode_mask(mask), mime_type="image/png")]
         config = types.GenerateContentConfig(response_modalities=["TEXT", "IMAGE"], seed=seed, temperature=0.4)
         last: Exception | None = None
-        for attempt in range(self.max_retries + 1):
+        attempt, rate_limited = 0, 0
+        while attempt <= self.max_retries:
             try:
                 started = time.perf_counter()
                 resp = self.client.models.generate_content(model=self.model, contents=contents, config=config)
@@ -423,7 +427,8 @@ class GeminiImageEditGenerator:
                 params.update({"prompt": prompt, "seed": seed, "resized_to_source": resized,
                                "composited_to_region": True, "pre_composite_outside_change": round(outside, 4),
                                "latency_ms": int((time.perf_counter() - started) * 1000),
-                               "usage_tokens": getattr(resp.usage_metadata, "total_token_count", None)})
+                               "usage_tokens": getattr(resp.usage_metadata, "total_token_count", None),
+                               "rate_limit_retries": rate_limited})
                 return GenerationOutput(out, mask, params)
             except (GenerationError, ImageError) as exc:
                 last = exc
@@ -433,6 +438,12 @@ class GeminiImageEditGenerator:
                 code = getattr(exc, "code", None) or getattr(exc, "status_code", None)
                 if code in (400, 401, 403, 404):
                     break
+                if code == 429 and rate_limited < self.max_rate_limit_retries:
+                    # Per-minute quota: wait it out instead of burning the ordinary retries.
+                    rate_limited += 1
+                    time.sleep(min(self.rate_limit_wait_s * rate_limited, 60))
+                    continue
+                attempt += 1
                 time.sleep(min(2 ** attempt, 8))
         raise GenerationError(f"Gemini image edit failed: {type(last).__name__}: {str(last)[:200]}")
 

@@ -475,3 +475,34 @@ def test_gemini_image_adapter_composites_into_region_and_measures_leakage():
     outside = diff_mask(img, out.image) & (1 - cv2.dilate(out.intended_mask, np.ones((25, 25), np.uint8)))
     assert outside.sum() == 0  # composited result only changes the requested region
     assert gen.provenance() .provider == "gemini" and out.params["usage_tokens"] == 1234
+
+
+def test_gemini_image_adapter_waits_out_rate_limits():
+    from app.services.vision.generators import GeminiImageEditGenerator
+
+    img, _ = product(6)
+
+    class RateLimited(Exception):
+        code = 429
+
+    class Part:
+        def __init__(self, data):
+            self.inline_data = type("D", (), {"mime_type": "image/png", "data": data})()
+
+    class Resp:
+        candidates = [type("C", (), {"content": type("K", (), {"parts": [Part(png(img))]})()})()]
+        usage_metadata = None
+
+    class Models:
+        calls = 0
+
+        def generate_content(self, **kw):
+            Models.calls += 1
+            if Models.calls <= 3:
+                raise RateLimited("429 RESOURCE_EXHAUSTED")
+            return Resp()
+
+    gen = GeminiImageEditGenerator(type("C", (), {"models": Models()})(), "m", max_retries=1, rate_limit_wait_s=0)
+    out = gen.generate(img, GenerationRequest("crack", polygon_mask(PART, img.shape[:2]), DefectVariation()),
+                       np.random.default_rng(0))
+    assert out.params["rate_limit_retries"] == 3 and Models.calls == 4  # 429s did not consume ordinary retries
