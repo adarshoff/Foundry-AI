@@ -1,0 +1,1293 @@
+{
+  "generated_at": "2026-10-15T19:43:43.236036+00:00",
+  "llm": {
+    "provider": "local_rules",
+    "model": null,
+    "detail": "FOUNDRY_GCP_PROJECT is not set"
+  },
+  "sets": [
+    {
+      "name": "Brake corner module (demo scenario, rev A)",
+      "label_status": "DEMO REFERENCE DATA - synthetic, labelled by the Foundry developers; not reviewed by a qualified FMEA/quality specialist",
+      "items": 9,
+      "extraction": {
+        "fmea": {
+          "file": "PFMEA_BrakeCornerModule_RevA.xlsx",
+          "method": "table_rules",
+          "field_accuracy": 1.0,
+          "fields_compared": 99,
+          "record_recall": 1.0,
+          "missing_records": [],
+          "mismatches": []
+        },
+        "control_plan": {
+          "file": "ControlPlan_BrakeCornerModule_RevA.pdf",
+          "method": "table_rules",
+          "field_accuracy": 1.0,
+          "fields_compared": 72,
+          "record_recall": 1.0,
+          "missing_records": [],
+          "mismatches": []
+        },
+        "duration_ms": 505
+      },
+      "systems": [
+        {
+          "system": "Keyword baseline",
+          "mode": "keyword_baseline",
+          "provider": "keyword",
+          "model": null,
+          "duration_ms": 26,
+          "llm_calls": 0,
+          "fallback_links": 0,
+          "gap_detection": {
+            "tp": 6,
+            "fp": 1,
+            "fn": 0,
+            "tn": 2,
+            "precision": 0.8571,
+            "recall": 1.0,
+            "f1": 0.9231
+          },
+          "classification_accuracy": 0.8889,
+          "control_links": {
+            "precision": 0.4706,
+            "recall": 1.0
+          },
+          "confusion_matrix": {
+            "labels": [
+              "documented_coverage",
+              "potentially_inadequate",
+              "no_matching_control",
+              "requires_review"
+            ],
+            "columns": [
+              "documented_coverage",
+              "potentially_inadequate",
+              "no_matching_control",
+              "requires_review",
+              "missing"
+            ],
+            "matrix": [
+              [
+                2,
+                0,
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                2,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                3,
+                0
+              ]
+            ]
+          },
+          "per_item": [
+            {
+              "fmea_key": "FM-001",
+              "scenario": "Related control with ambiguous reaction plan ('Inform as required')",
+              "expected": "requires_review",
+              "predicted": "requires_review",
+              "expected_controls": [
+                "CP-010"
+              ],
+              "predicted_controls": [
+                "CP-010",
+                "CP-015",
+                "CP-020"
+              ]
+            },
+            {
+              "fmea_key": "FM-007",
+              "scenario": "Related control missing a reaction plan",
+              "expected": "potentially_inadequate",
+              "predicted": "potentially_inadequate",
+              "expected_controls": [
+                "CP-015"
+              ],
+              "predicted_controls": [
+                "CP-010",
+                "CP-015"
+              ]
+            },
+            {
+              "fmea_key": "FM-002",
+              "scenario": "Clearly documented coverage",
+              "expected": "documented_coverage",
+              "predicted": "documented_coverage",
+              "expected_controls": [
+                "CP-020"
+              ],
+              "predicted_controls": [
+                "CP-010",
+                "CP-020",
+                "CP-045"
+              ]
+            },
+            {
+              "fmea_key": "FM-003",
+              "scenario": "Torque monitoring exists but no limits and no reaction plan",
+              "expected": "potentially_inadequate",
+              "predicted": "potentially_inadequate",
+              "expected_controls": [
+                "CP-030"
+              ],
+              "predicted_controls": [
+                "CP-030",
+                "CP-045"
+              ]
+            },
+            {
+              "fmea_key": "FM-008",
+              "scenario": "Related control with non-specific acceptance criterion ('OK')",
+              "expected": "requires_review",
+              "predicted": "requires_review",
+              "expected_controls": [
+                "CP-035"
+              ],
+              "predicted_controls": [
+                "CP-035",
+                "CP-040"
+              ]
+            },
+            {
+              "fmea_key": "FM-004",
+              "scenario": "Valid control described with different terminology (runout vs rotor wobble/TIR)",
+              "expected": "documented_coverage",
+              "predicted": "requires_review",
+              "expected_controls": [
+                "CP-040"
+              ],
+              "predicted_controls": [
+                "CP-040"
+              ]
+            },
+            {
+              "fmea_key": "FM-009",
+              "scenario": "Different terminology (tightening force vs torque verification)",
+              "expected": "documented_coverage",
+              "predicted": "documented_coverage",
+              "expected_controls": [
+                "CP-045"
+              ],
+              "predicted_controls": [
+                "CP-010",
+                "CP-030",
+                "CP-045"
+              ]
+            },
+            {
+              "fmea_key": "FM-005",
+              "scenario": "Failure mode without any matching control",
+              "expected": "no_matching_control",
+              "predicted": "no_matching_control",
+              "expected_controls": [],
+              "predicted_controls": []
+            },
+            {
+              "fmea_key": "FM-006",
+              "scenario": "Control documented at a different process step (OP70 vs OP60)",
+              "expected": "requires_review",
+              "predicted": "requires_review",
+              "expected_controls": [
+                "CP-060"
+              ],
+              "predicted_controls": [
+                "CP-060"
+              ]
+            }
+          ]
+        },
+        {
+          "system": "Hybrid (local rules adapter)",
+          "mode": "hybrid",
+          "provider": "local_rules",
+          "model": null,
+          "duration_ms": 37,
+          "llm_calls": 0,
+          "fallback_links": 0,
+          "gap_detection": {
+            "tp": 6,
+            "fp": 0,
+            "fn": 0,
+            "tn": 3,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "classification_accuracy": 1.0,
+          "control_links": {
+            "precision": 0.8,
+            "recall": 1.0
+          },
+          "confusion_matrix": {
+            "labels": [
+              "documented_coverage",
+              "potentially_inadequate",
+              "no_matching_control",
+              "requires_review"
+            ],
+            "columns": [
+              "documented_coverage",
+              "potentially_inadequate",
+              "no_matching_control",
+              "requires_review",
+              "missing"
+            ],
+            "matrix": [
+              [
+                3,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                2,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                3,
+                0
+              ]
+            ]
+          },
+          "per_item": [
+            {
+              "fmea_key": "FM-001",
+              "scenario": "Related control with ambiguous reaction plan ('Inform as required')",
+              "expected": "requires_review",
+              "predicted": "requires_review",
+              "expected_controls": [
+                "CP-010"
+              ],
+              "predicted_controls": [
+                "CP-010",
+                "CP-015"
+              ]
+            },
+            {
+              "fmea_key": "FM-007",
+              "scenario": "Related control missing a reaction plan",
+              "expected": "potentially_inadequate",
+              "predicted": "potentially_inadequate",
+              "expected_controls": [
+                "CP-015"
+              ],
+              "predicted_controls": [
+                "CP-010",
+                "CP-015"
+              ]
+            },
+            {
+              "fmea_key": "FM-002",
+              "scenario": "Clearly documented coverage",
+              "expected": "documented_coverage",
+              "predicted": "documented_coverage",
+              "expected_controls": [
+                "CP-020"
+              ],
+              "predicted_controls": [
+                "CP-020"
+              ]
+            },
+            {
+              "fmea_key": "FM-003",
+              "scenario": "Torque monitoring exists but no limits and no reaction plan",
+              "expected": "potentially_inadequate",
+              "predicted": "potentially_inadequate",
+              "expected_controls": [
+                "CP-030"
+              ],
+              "predicted_controls": [
+                "CP-030"
+              ]
+            },
+            {
+              "fmea_key": "FM-008",
+              "scenario": "Related control with non-specific acceptance criterion ('OK')",
+              "expected": "requires_review",
+              "predicted": "requires_review",
+              "expected_controls": [
+                "CP-035"
+              ],
+              "predicted_controls": [
+                "CP-035"
+              ]
+            },
+            {
+              "fmea_key": "FM-004",
+              "scenario": "Valid control described with different terminology (runout vs rotor wobble/TIR)",
+              "expected": "documented_coverage",
+              "predicted": "documented_coverage",
+              "expected_controls": [
+                "CP-040"
+              ],
+              "predicted_controls": [
+                "CP-040"
+              ]
+            },
+            {
+              "fmea_key": "FM-009",
+              "scenario": "Different terminology (tightening force vs torque verification)",
+              "expected": "documented_coverage",
+              "predicted": "documented_coverage",
+              "expected_controls": [
+                "CP-045"
+              ],
+              "predicted_controls": [
+                "CP-045"
+              ]
+            },
+            {
+              "fmea_key": "FM-005",
+              "scenario": "Failure mode without any matching control",
+              "expected": "no_matching_control",
+              "predicted": "no_matching_control",
+              "expected_controls": [],
+              "predicted_controls": []
+            },
+            {
+              "fmea_key": "FM-006",
+              "scenario": "Control documented at a different process step (OP70 vs OP60)",
+              "expected": "requires_review",
+              "predicted": "requires_review",
+              "expected_controls": [
+                "CP-060"
+              ],
+              "predicted_controls": [
+                "CP-060"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Brake corner module (demo scenario, rev B)",
+      "label_status": "DEMO REFERENCE DATA - synthetic, labelled by the Foundry developers; not reviewed by a qualified FMEA/quality specialist",
+      "items": 9,
+      "extraction": {
+        "fmea": {
+          "file": "PFMEA_BrakeCornerModule_RevA.xlsx",
+          "method": "table_rules",
+          "field_accuracy": 1.0,
+          "fields_compared": 99,
+          "record_recall": 1.0,
+          "missing_records": [],
+          "mismatches": []
+        },
+        "control_plan": {
+          "file": "ControlPlan_BrakeCornerModule_RevB.pdf",
+          "method": "table_rules",
+          "field_accuracy": 1.0,
+          "fields_compared": 81,
+          "record_recall": 1.0,
+          "missing_records": [],
+          "mismatches": []
+        },
+        "duration_ms": 435
+      },
+      "systems": [
+        {
+          "system": "Keyword baseline",
+          "mode": "keyword_baseline",
+          "provider": "keyword",
+          "model": null,
+          "duration_ms": 22,
+          "llm_calls": 0,
+          "fallback_links": 0,
+          "gap_detection": {
+            "tp": 3,
+            "fp": 1,
+            "fn": 0,
+            "tn": 5,
+            "precision": 0.75,
+            "recall": 1.0,
+            "f1": 0.8571
+          },
+          "classification_accuracy": 0.8889,
+          "control_links": {
+            "precision": 0.5,
+            "recall": 1.0
+          },
+          "confusion_matrix": {
+            "labels": [
+              "documented_coverage",
+              "potentially_inadequate",
+              "no_matching_control",
+              "requires_review"
+            ],
+            "columns": [
+              "documented_coverage",
+              "potentially_inadequate",
+              "no_matching_control",
+              "requires_review",
+              "missing"
+            ],
+            "matrix": [
+              [
+                5,
+                0,
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                3,
+                0
+              ]
+            ]
+          },
+          "per_item": [
+            {
+              "fmea_key": "FM-001",
+              "scenario": "Related control with ambiguous reaction plan ('Inform as required')",
+              "expected": "requires_review",
+              "predicted": "requires_review",
+              "expected_controls": [
+                "CP-010"
+              ],
+              "predicted_controls": [
+                "CP-010",
+                "CP-015",
+                "CP-020"
+              ]
+            },
+            {
+              "fmea_key": "FM-007",
+              "scenario": "Related control missing a reaction plan -> addressed in rev B",
+              "expected": "documented_coverage",
+              "predicted": "documented_coverage",
+              "expected_controls": [
+                "CP-015"
+              ],
+              "predicted_controls": [
+                "CP-010",
+                "CP-015"
+              ]
+            },
+            {
+              "fmea_key": "FM-002",
+              "scenario": "Clearly documented coverage",
+              "expected": "documented_coverage",
+              "predicted": "documented_coverage",
+              "expected_controls": [
+                "CP-020"
+              ],
+              "predicted_controls": [
+                "CP-010",
+                "CP-020",
+                "CP-045"
+              ]
+            },
+            {
+              "fmea_key": "FM-003",
+              "scenario": "Torque monitoring exists but no limits and no reaction plan -> addressed in rev B",
+              "expected": "documented_coverage",
+              "predicted": "documented_coverage",
+              "expected_controls": [
+                "CP-030"
+              ],
+              "predicted_controls": [
+                "CP-030",
+                "CP-045"
+              ]
+            },
+            {
+              "fmea_key": "FM-008",
+              "scenario": "Related control with non-specific acceptance criterion ('OK')",
+              "expected": "requires_review",
+              "predicted": "requires_review",
+              "expected_controls": [
+                "CP-035"
+              ],
+              "predicted_controls": [
+                "CP-035",
+                "CP-040"
+              ]
+            },
+            {
+              "fmea_key": "FM-004",
+              "scenario": "Valid control described with different terminology (runout vs rotor wobble/TIR)",
+              "expected": "documented_coverage",
+              "predicted": "requires_review",
+              "expected_controls": [
+                "CP-040"
+              ],
+              "predicted_controls": [
+                "CP-040"
+              ]
+            },
+            {
+              "fmea_key": "FM-009",
+              "scenario": "Different terminology (tightening force vs torque verification)",
+              "expected": "documented_coverage",
+              "predicted": "documented_coverage",
+              "expected_controls": [
+                "CP-045"
+              ],
+              "predicted_controls": [
+                "CP-010",
+                "CP-030",
+                "CP-045"
+              ]
+            },
+            {
+              "fmea_key": "FM-005",
+              "scenario": "Failure mode without any matching control -> addressed in rev B",
+              "expected": "documented_coverage",
+              "predicted": "documented_coverage",
+              "expected_controls": [
+                "CP-055"
+              ],
+              "predicted_controls": [
+                "CP-055"
+              ]
+            },
+            {
+              "fmea_key": "FM-006",
+              "scenario": "Control documented at a different process step (OP70 vs OP60)",
+              "expected": "requires_review",
+              "predicted": "requires_review",
+              "expected_controls": [
+                "CP-060"
+              ],
+              "predicted_controls": [
+                "CP-060"
+              ]
+            }
+          ]
+        },
+        {
+          "system": "Hybrid (local rules adapter)",
+          "mode": "hybrid",
+          "provider": "local_rules",
+          "model": null,
+          "duration_ms": 31,
+          "llm_calls": 0,
+          "fallback_links": 0,
+          "gap_detection": {
+            "tp": 3,
+            "fp": 0,
+            "fn": 0,
+            "tn": 6,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "classification_accuracy": 1.0,
+          "control_links": {
+            "precision": 0.8182,
+            "recall": 1.0
+          },
+          "confusion_matrix": {
+            "labels": [
+              "documented_coverage",
+              "potentially_inadequate",
+              "no_matching_control",
+              "requires_review"
+            ],
+            "columns": [
+              "documented_coverage",
+              "potentially_inadequate",
+              "no_matching_control",
+              "requires_review",
+              "missing"
+            ],
+            "matrix": [
+              [
+                6,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                3,
+                0
+              ]
+            ]
+          },
+          "per_item": [
+            {
+              "fmea_key": "FM-001",
+              "scenario": "Related control with ambiguous reaction plan ('Inform as required')",
+              "expected": "requires_review",
+              "predicted": "requires_review",
+              "expected_controls": [
+                "CP-010"
+              ],
+              "predicted_controls": [
+                "CP-010",
+                "CP-015"
+              ]
+            },
+            {
+              "fmea_key": "FM-007",
+              "scenario": "Related control missing a reaction plan -> addressed in rev B",
+              "expected": "documented_coverage",
+              "predicted": "documented_coverage",
+              "expected_controls": [
+                "CP-015"
+              ],
+              "predicted_controls": [
+                "CP-010",
+                "CP-015"
+              ]
+            },
+            {
+              "fmea_key": "FM-002",
+              "scenario": "Clearly documented coverage",
+              "expected": "documented_coverage",
+              "predicted": "documented_coverage",
+              "expected_controls": [
+                "CP-020"
+              ],
+              "predicted_controls": [
+                "CP-020"
+              ]
+            },
+            {
+              "fmea_key": "FM-003",
+              "scenario": "Torque monitoring exists but no limits and no reaction plan -> addressed in rev B",
+              "expected": "documented_coverage",
+              "predicted": "documented_coverage",
+              "expected_controls": [
+                "CP-030"
+              ],
+              "predicted_controls": [
+                "CP-030"
+              ]
+            },
+            {
+              "fmea_key": "FM-008",
+              "scenario": "Related control with non-specific acceptance criterion ('OK')",
+              "expected": "requires_review",
+              "predicted": "requires_review",
+              "expected_controls": [
+                "CP-035"
+              ],
+              "predicted_controls": [
+                "CP-035"
+              ]
+            },
+            {
+              "fmea_key": "FM-004",
+              "scenario": "Valid control described with different terminology (runout vs rotor wobble/TIR)",
+              "expected": "documented_coverage",
+              "predicted": "documented_coverage",
+              "expected_controls": [
+                "CP-040"
+              ],
+              "predicted_controls": [
+                "CP-040"
+              ]
+            },
+            {
+              "fmea_key": "FM-009",
+              "scenario": "Different terminology (tightening force vs torque verification)",
+              "expected": "documented_coverage",
+              "predicted": "documented_coverage",
+              "expected_controls": [
+                "CP-045"
+              ],
+              "predicted_controls": [
+                "CP-045"
+              ]
+            },
+            {
+              "fmea_key": "FM-005",
+              "scenario": "Failure mode without any matching control -> addressed in rev B",
+              "expected": "documented_coverage",
+              "predicted": "documented_coverage",
+              "expected_controls": [
+                "CP-055"
+              ],
+              "predicted_controls": [
+                "CP-055"
+              ]
+            },
+            {
+              "fmea_key": "FM-006",
+              "scenario": "Control documented at a different process step (OP70 vs OP60)",
+              "expected": "requires_review",
+              "predicted": "requires_review",
+              "expected_controls": [
+                "CP-060"
+              ],
+              "predicted_controls": [
+                "CP-060"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Electric coolant pump (held-out set)",
+      "label_status": "DEMO REFERENCE DATA - synthetic, labelled by the Foundry developers; not reviewed by a qualified FMEA/quality specialist",
+      "items": 14,
+      "extraction": {
+        "fmea": {
+          "file": "PFMEA_CoolantPump.pdf",
+          "method": "table_rules",
+          "field_accuracy": 1.0,
+          "fields_compared": 154,
+          "record_recall": 1.0,
+          "missing_records": [],
+          "mismatches": []
+        },
+        "control_plan": {
+          "file": "ControlPlan_CoolantPump.xlsx",
+          "method": "table_rules",
+          "field_accuracy": 1.0,
+          "fields_compared": 108,
+          "record_recall": 1.0,
+          "missing_records": [],
+          "mismatches": []
+        },
+        "duration_ms": 623
+      },
+      "systems": [
+        {
+          "system": "Keyword baseline",
+          "mode": "keyword_baseline",
+          "provider": "keyword",
+          "model": null,
+          "duration_ms": 46,
+          "llm_calls": 0,
+          "fallback_links": 0,
+          "gap_detection": {
+            "tp": 7,
+            "fp": 4,
+            "fn": 1,
+            "tn": 2,
+            "precision": 0.6364,
+            "recall": 0.875,
+            "f1": 0.7368
+          },
+          "classification_accuracy": 0.5,
+          "control_links": {
+            "precision": 0.6111,
+            "recall": 0.9167
+          },
+          "confusion_matrix": {
+            "labels": [
+              "documented_coverage",
+              "potentially_inadequate",
+              "no_matching_control",
+              "requires_review"
+            ],
+            "columns": [
+              "documented_coverage",
+              "potentially_inadequate",
+              "no_matching_control",
+              "requires_review",
+              "missing"
+            ],
+            "matrix": [
+              [
+                2,
+                0,
+                0,
+                4,
+                0
+              ],
+              [
+                0,
+                1,
+                0,
+                2,
+                0
+              ],
+              [
+                1,
+                0,
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                3,
+                0
+              ]
+            ]
+          },
+          "per_item": [
+            {
+              "fmea_key": "E-01",
+              "scenario": "Clearly documented coverage",
+              "expected": "documented_coverage",
+              "predicted": "requires_review",
+              "expected_controls": [
+                "CPE-10"
+              ],
+              "predicted_controls": [
+                "CPE-10",
+                "CPE-30"
+              ]
+            },
+            {
+              "fmea_key": "E-13",
+              "scenario": "Clearly documented coverage (attribute criterion)",
+              "expected": "documented_coverage",
+              "predicted": "documented_coverage",
+              "expected_controls": [
+                "CPE-11"
+              ],
+              "predicted_controls": [
+                "CPE-11"
+              ]
+            },
+            {
+              "fmea_key": "E-02",
+              "scenario": "Different terminology; reaction plan missing",
+              "expected": "potentially_inadequate",
+              "predicted": "requires_review",
+              "expected_controls": [
+                "CPE-20"
+              ],
+              "predicted_controls": [
+                "CPE-20",
+                "CPE-21"
+              ]
+            },
+            {
+              "fmea_key": "E-12",
+              "scenario": "Control at a different process step",
+              "expected": "requires_review",
+              "predicted": "requires_review",
+              "expected_controls": [
+                "CPE-21"
+              ],
+              "predicted_controls": [
+                "CPE-10",
+                "CPE-20",
+                "CPE-21"
+              ]
+            },
+            {
+              "fmea_key": "E-03",
+              "scenario": "No matching control",
+              "expected": "no_matching_control",
+              "predicted": "documented_coverage",
+              "expected_controls": [],
+              "predicted_controls": [
+                "CPE-30"
+              ]
+            },
+            {
+              "fmea_key": "E-04",
+              "scenario": "Non-specific acceptance criterion ('Per drawing')",
+              "expected": "requires_review",
+              "predicted": "requires_review",
+              "expected_controls": [
+                "CPE-30"
+              ],
+              "predicted_controls": [
+                "CPE-30"
+              ]
+            },
+            {
+              "fmea_key": "E-05",
+              "scenario": "Clearly documented coverage",
+              "expected": "documented_coverage",
+              "predicted": "documented_coverage",
+              "expected_controls": [
+                "CPE-40"
+              ],
+              "predicted_controls": [
+                "CPE-40"
+              ]
+            },
+            {
+              "fmea_key": "E-06",
+              "scenario": "Ambiguous reaction plan ('Notify supervisor')",
+              "expected": "requires_review",
+              "predicted": "requires_review",
+              "expected_controls": [
+                "CPE-41"
+              ],
+              "predicted_controls": [
+                "CPE-41"
+              ]
+            },
+            {
+              "fmea_key": "E-07",
+              "scenario": "Frequency missing",
+              "expected": "potentially_inadequate",
+              "predicted": "potentially_inadequate",
+              "expected_controls": [
+                "CPE-50"
+              ],
+              "predicted_controls": [
+                "CPE-50"
+              ]
+            },
+            {
+              "fmea_key": "E-14",
+              "scenario": "No matching control at the same step",
+              "expected": "no_matching_control",
+              "predicted": "no_matching_control",
+              "expected_controls": [],
+              "predicted_controls": []
+            },
+            {
+              "fmea_key": "E-08",
+              "scenario": "Clearly documented coverage",
+              "expected": "documented_coverage",
+              "predicted": "requires_review",
+              "expected_controls": [
+                "CPE-60"
+              ],
+              "predicted_controls": [
+                "CPE-30",
+                "CPE-60"
+              ]
+            },
+            {
+              "fmea_key": "E-09",
+              "scenario": "Different terminology (illegible label vs barcode readability)",
+              "expected": "documented_coverage",
+              "predicted": "requires_review",
+              "expected_controls": [
+                "CPE-70"
+              ],
+              "predicted_controls": [
+                "CPE-70"
+              ]
+            },
+            {
+              "fmea_key": "E-10",
+              "scenario": "Clearly documented coverage",
+              "expected": "documented_coverage",
+              "predicted": "requires_review",
+              "expected_controls": [
+                "CPE-80"
+              ],
+              "predicted_controls": [
+                "CPE-80"
+              ]
+            },
+            {
+              "fmea_key": "E-11",
+              "scenario": "Acceptance criteria missing",
+              "expected": "potentially_inadequate",
+              "predicted": "requires_review",
+              "expected_controls": [
+                "CPE-81"
+              ],
+              "predicted_controls": [
+                "CPE-10"
+              ]
+            }
+          ]
+        },
+        {
+          "system": "Hybrid (local rules adapter)",
+          "mode": "hybrid",
+          "provider": "local_rules",
+          "model": null,
+          "duration_ms": 39,
+          "llm_calls": 0,
+          "fallback_links": 0,
+          "gap_detection": {
+            "tp": 6,
+            "fp": 1,
+            "fn": 2,
+            "tn": 5,
+            "precision": 0.8571,
+            "recall": 0.75,
+            "f1": 0.8
+          },
+          "classification_accuracy": 0.5714,
+          "control_links": {
+            "precision": 0.75,
+            "recall": 1.0
+          },
+          "confusion_matrix": {
+            "labels": [
+              "documented_coverage",
+              "potentially_inadequate",
+              "no_matching_control",
+              "requires_review"
+            ],
+            "columns": [
+              "documented_coverage",
+              "potentially_inadequate",
+              "no_matching_control",
+              "requires_review",
+              "missing"
+            ],
+            "matrix": [
+              [
+                5,
+                0,
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                3,
+                0
+              ],
+              [
+                1,
+                0,
+                1,
+                0,
+                0
+              ],
+              [
+                1,
+                0,
+                0,
+                2,
+                0
+              ]
+            ]
+          },
+          "per_item": [
+            {
+              "fmea_key": "E-01",
+              "scenario": "Clearly documented coverage",
+              "expected": "documented_coverage",
+              "predicted": "documented_coverage",
+              "expected_controls": [
+                "CPE-10"
+              ],
+              "predicted_controls": [
+                "CPE-10",
+                "CPE-30"
+              ]
+            },
+            {
+              "fmea_key": "E-13",
+              "scenario": "Clearly documented coverage (attribute criterion)",
+              "expected": "documented_coverage",
+              "predicted": "documented_coverage",
+              "expected_controls": [
+                "CPE-11"
+              ],
+              "predicted_controls": [
+                "CPE-11"
+              ]
+            },
+            {
+              "fmea_key": "E-02",
+              "scenario": "Different terminology; reaction plan missing",
+              "expected": "potentially_inadequate",
+              "predicted": "requires_review",
+              "expected_controls": [
+                "CPE-20"
+              ],
+              "predicted_controls": [
+                "CPE-20"
+              ]
+            },
+            {
+              "fmea_key": "E-12",
+              "scenario": "Control at a different process step",
+              "expected": "requires_review",
+              "predicted": "requires_review",
+              "expected_controls": [
+                "CPE-21"
+              ],
+              "predicted_controls": [
+                "CPE-21"
+              ]
+            },
+            {
+              "fmea_key": "E-03",
+              "scenario": "No matching control",
+              "expected": "no_matching_control",
+              "predicted": "documented_coverage",
+              "expected_controls": [],
+              "predicted_controls": [
+                "CPE-30"
+              ]
+            },
+            {
+              "fmea_key": "E-04",
+              "scenario": "Non-specific acceptance criterion ('Per drawing')",
+              "expected": "requires_review",
+              "predicted": "documented_coverage",
+              "expected_controls": [
+                "CPE-30"
+              ],
+              "predicted_controls": [
+                "CPE-30"
+              ]
+            },
+            {
+              "fmea_key": "E-05",
+              "scenario": "Clearly documented coverage",
+              "expected": "documented_coverage",
+              "predicted": "documented_coverage",
+              "expected_controls": [
+                "CPE-40"
+              ],
+              "predicted_controls": [
+                "CPE-40"
+              ]
+            },
+            {
+              "fmea_key": "E-06",
+              "scenario": "Ambiguous reaction plan ('Notify supervisor')",
+              "expected": "requires_review",
+              "predicted": "requires_review",
+              "expected_controls": [
+                "CPE-41"
+              ],
+              "predicted_controls": [
+                "CPE-41"
+              ]
+            },
+            {
+              "fmea_key": "E-07",
+              "scenario": "Frequency missing",
+              "expected": "potentially_inadequate",
+              "predicted": "requires_review",
+              "expected_controls": [
+                "CPE-50"
+              ],
+              "predicted_controls": [
+                "CPE-11",
+                "CPE-50"
+              ]
+            },
+            {
+              "fmea_key": "E-14",
+              "scenario": "No matching control at the same step",
+              "expected": "no_matching_control",
+              "predicted": "no_matching_control",
+              "expected_controls": [],
+              "predicted_controls": []
+            },
+            {
+              "fmea_key": "E-08",
+              "scenario": "Clearly documented coverage",
+              "expected": "documented_coverage",
+              "predicted": "documented_coverage",
+              "expected_controls": [
+                "CPE-60"
+              ],
+              "predicted_controls": [
+                "CPE-60"
+              ]
+            },
+            {
+              "fmea_key": "E-09",
+              "scenario": "Different terminology (illegible label vs barcode readability)",
+              "expected": "documented_coverage",
+              "predicted": "documented_coverage",
+              "expected_controls": [
+                "CPE-70"
+              ],
+              "predicted_controls": [
+                "CPE-70"
+              ]
+            },
+            {
+              "fmea_key": "E-10",
+              "scenario": "Clearly documented coverage",
+              "expected": "documented_coverage",
+              "predicted": "requires_review",
+              "expected_controls": [
+                "CPE-80"
+              ],
+              "predicted_controls": [
+                "CPE-80",
+                "CPE-81"
+              ]
+            },
+            {
+              "fmea_key": "E-11",
+              "scenario": "Acceptance criteria missing",
+              "expected": "potentially_inadequate",
+              "predicted": "requires_review",
+              "expected_controls": [
+                "CPE-81"
+              ],
+              "predicted_controls": [
+                "CPE-81"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "note": "All metrics are measured by executing the pipeline on labelled synthetic reference data. Reference labels are demo data and have not been reviewed by a qualified specialist."
+}

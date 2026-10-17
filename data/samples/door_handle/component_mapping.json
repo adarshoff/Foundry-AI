@@ -1,0 +1,31 @@
+{
+  "approved_by": "Sample configuration (synthetic) - Foundry developers",
+  "note": "Explicit component-ID to mesh-node mapping for the sample door handle. Not inferred from text.",
+  "mappings": [
+    {
+      "component_id": "HB-100",
+      "mesh_name": "handle_body",
+      "label": "Handle body (gate on underside)"
+    },
+    {
+      "component_id": "MJ-110",
+      "mesh_name": "mounting_joints",
+      "label": "Mounting joints (handle base)"
+    },
+    {
+      "component_id": "GR-120",
+      "mesh_name": "grip_surface",
+      "label": "Visible grip surface"
+    },
+    {
+      "component_id": "EC-130",
+      "mesh_name": "end_cap",
+      "label": "End cap with retention clip"
+    },
+    {
+      "component_id": "PB-150",
+      "mesh_name": "pivot_boss",
+      "label": "Pivot boss"
+    }
+  ]
+}

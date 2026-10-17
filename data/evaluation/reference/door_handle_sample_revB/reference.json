@@ -1,0 +1,297 @@
+{
+  "name": "Door handle (sample, rev B)",
+  "label_status": "SAMPLE REFERENCE DATA - synthetic, labelled by the Foundry developers; not reviewed by a qualified FMEA/quality specialist",
+  "fmea_file": "PFMEA_DoorHandle_DH2210_AIAG-VDA.xlsx",
+  "control_plan_file": "ControlPlan_DoorHandle_DH2210_RevB.pdf",
+  "labels": [
+    {
+      "fmea_key": "DH-01",
+      "expected_class": "documented_coverage",
+      "expected_controls": [
+        "C-08"
+      ],
+      "scenario": "Only a general visual inspection exists; the high-risk crack location at the mounting joint is not specifically covered -> addressed in rev B"
+    },
+    {
+      "fmea_key": "DH-02",
+      "expected_class": "documented_coverage",
+      "expected_controls": [
+        "C-03"
+      ],
+      "scenario": "Clearly documented coverage"
+    },
+    {
+      "fmea_key": "DH-03",
+      "expected_class": "documented_coverage",
+      "expected_controls": [
+        "C-05"
+      ],
+      "scenario": "Related control without sample size / frequency -> addressed in rev B"
+    },
+    {
+      "fmea_key": "DH-04",
+      "expected_class": "requires_review",
+      "expected_controls": [
+        "C-07"
+      ],
+      "scenario": "Related control with non-specific acceptance criterion ('OK')"
+    },
+    {
+      "fmea_key": "DH-05",
+      "expected_class": "documented_coverage",
+      "expected_controls": [
+        "C-02"
+      ],
+      "scenario": "Different terminology (short shot vs part weight / shot size)"
+    },
+    {
+      "fmea_key": "DH-06",
+      "expected_class": "documented_coverage",
+      "expected_controls": [
+        "C-01"
+      ],
+      "scenario": "Clearly documented coverage"
+    },
+    {
+      "fmea_key": "DH-07",
+      "expected_class": "requires_review",
+      "expected_controls": [
+        "C-06"
+      ],
+      "scenario": "Related control documented at a different process step (OP70 vs OP50)"
+    },
+    {
+      "fmea_key": "DH-08",
+      "expected_class": "documented_coverage",
+      "expected_controls": [
+        "C-09"
+      ],
+      "scenario": "No control at the degating step -> addressed in rev B"
+    }
+  ],
+  "extraction_reference": {
+    "fmea": [
+      {
+        "record_id": "DH-01",
+        "product_id": "Door handle DH-2210 (PA6-GF30)",
+        "process_step": "OP20 Injection moulding",
+        "component_id": "MJ-110",
+        "failure_effect": "Handle breaks off under load; door cannot be opened",
+        "severity": 9,
+        "failure_mode": "Crack at the thin mounting joint near the handle base",
+        "potential_cause": "Residual stress from excessive packing pressure; sharp internal corner at the joint",
+        "prevention_controls": "Mould-flow simulation; packing pressure window in setup sheet",
+        "occurrence": 4,
+        "detection_controls": "Visual inspection by operator",
+        "detection": 6,
+        "recommended_actions": "Evaluate a dedicated crack inspection of the mounting joint"
+      },
+      {
+        "record_id": "DH-02",
+        "product_id": "Door handle DH-2210 (PA6-GF30)",
+        "process_step": "OP20 Injection moulding",
+        "component_id": "HB-100",
+        "failure_effect": "Visible cosmetic defect; customer complaint",
+        "severity": 5,
+        "failure_mode": "Burn marks near the injection gate",
+        "potential_cause": "Trapped air due to blocked venting; injection speed too high",
+        "prevention_controls": "Vent cleaning every shift; injection speed set-point",
+        "occurrence": 3,
+        "detection_controls": "Visual inspection against boundary sample",
+        "detection": 5,
+        "recommended_actions": null
+      },
+      {
+        "record_id": "DH-03",
+        "product_id": "Door handle DH-2210 (PA6-GF30)",
+        "process_step": "OP30 Cooling and ejection",
+        "component_id": "GR-120",
+        "failure_effect": "Gap and flush deviation to door panel; poor appearance",
+        "severity": 6,
+        "failure_mode": "Surface deformation (warpage) of the grip after cooling",
+        "potential_cause": "Insufficient cooling time; mould temperature too high",
+        "prevention_controls": "Cooling time fixed in process sheet; mould temperature control unit",
+        "occurrence": 4,
+        "detection_controls": "Flatness check on fixture",
+        "detection": 5,
+        "recommended_actions": null
+      },
+      {
+        "record_id": "DH-04",
+        "product_id": "Door handle DH-2210 (PA6-GF30)",
+        "process_step": "OP60 Packing and handling",
+        "component_id": "GR-120",
+        "failure_effect": "Visible scratches; customer complaint",
+        "severity": 4,
+        "failure_mode": "Surface scratches on the visible grip surface from handling",
+        "potential_cause": "Parts contacting each other in bulk bins",
+        "prevention_controls": "Separating dunnage trays",
+        "occurrence": 5,
+        "detection_controls": "Visual inspection at packing",
+        "detection": 6,
+        "recommended_actions": null
+      },
+      {
+        "record_id": "DH-05",
+        "product_id": "Door handle DH-2210 (PA6-GF30)",
+        "process_step": "OP20 Injection moulding",
+        "component_id": "EC-130",
+        "failure_effect": "End cap not retained; rattle noise",
+        "severity": 7,
+        "failure_mode": "Short shot (incomplete fill) at the end cap clip",
+        "potential_cause": "Insufficient shot volume; partially blocked runner",
+        "prevention_controls": "Shot-size monitoring on machine",
+        "occurrence": 3,
+        "detection_controls": "Part weight check",
+        "detection": 4,
+        "recommended_actions": null
+      },
+      {
+        "record_id": "DH-06",
+        "product_id": "Door handle DH-2210 (PA6-GF30)",
+        "process_step": "OP10 Material drying",
+        "component_id": "HB-100",
+        "failure_effect": "Splay marks and reduced impact strength",
+        "severity": 7,
+        "failure_mode": "Resin moisture content above limit before moulding",
+        "potential_cause": "Dryer temperature or dwell time too low",
+        "prevention_controls": "Dryer temperature alarm",
+        "occurrence": 3,
+        "detection_controls": "Moisture analyser check per lot",
+        "detection": 4,
+        "recommended_actions": null
+      },
+      {
+        "record_id": "DH-07",
+        "product_id": "Door handle DH-2210 (PA6-GF30)",
+        "process_step": "OP50 Spring assembly",
+        "component_id": "RS-140",
+        "failure_effect": "Handle does not return to rest position",
+        "severity": 8,
+        "failure_mode": "Return spring not engaged in pivot boss",
+        "potential_cause": "Spring not fully pushed onto the boss by the operator",
+        "prevention_controls": "Assembly fixture with spring guide",
+        "occurrence": 3,
+        "detection_controls": "Function test of handle return",
+        "detection": 3,
+        "recommended_actions": null
+      },
+      {
+        "record_id": "DH-08",
+        "product_id": "Door handle DH-2210 (PA6-GF30)",
+        "process_step": "OP40 Degating",
+        "component_id": "HB-100",
+        "failure_effect": "Sharp edge; cosmetic defect",
+        "severity": 3,
+        "failure_mode": "Gate vestige too high at the injection gate",
+        "potential_cause": "Worn degating blade",
+        "prevention_controls": "Blade replacement every 50,000 cycles",
+        "occurrence": 4,
+        "detection_controls": "Visual check",
+        "detection": 5,
+        "recommended_actions": null
+      }
+    ],
+    "control_plan": [
+      {
+        "process_step": "10; Material drying",
+        "linked_equipment": "Dryer D-2",
+        "record_id": "C-01",
+        "characteristic": "Resin moisture content",
+        "acceptance_criteria": "max. 0.02 %",
+        "inspection_type": "Moisture analyser",
+        "frequency": "1 sample; per lot",
+        "control_method": "Lot release check sheet",
+        "reaction_plan": "Hold lot; re-dry and re-test; quarantine if still above limit"
+      },
+      {
+        "process_step": "20; Injection moulding",
+        "linked_equipment": "IMM-4",
+        "record_id": "C-02",
+        "characteristic": "Part weight; Shot size",
+        "acceptance_criteria": "38.0 - 39.5 g",
+        "inspection_type": "Electronic scale",
+        "frequency": "1 part; every hour",
+        "control_method": "SPC chart",
+        "reaction_plan": "Stop machine, segregate parts since last check, adjust shot size"
+      },
+      {
+        "process_step": "20; Injection moulding",
+        "linked_equipment": "IMM-4",
+        "record_id": "C-03",
+        "characteristic": "Burn marks / discoloration at gate area",
+        "acceptance_criteria": "No burn marks or discoloration visible at 50 cm under D65 light",
+        "inspection_type": "Visual comparison with boundary sample BS-02",
+        "frequency": "5 parts; every hour",
+        "control_method": "Check sheet",
+        "reaction_plan": "Quarantine parts since last good check; clean vents; re-inspect 100 %"
+      },
+      {
+        "process_step": "20; Injection moulding",
+        "linked_equipment": "IMM-4",
+        "record_id": "C-04",
+        "characteristic": "General appearance of moulded part",
+        "acceptance_criteria": "No visible defects per boundary sample BS-01",
+        "inspection_type": "Visual inspection",
+        "frequency": "100 %; continuous",
+        "control_method": "Operator self-inspection",
+        "reaction_plan": "Segregate suspect parts to red bin; inform shift leader"
+      },
+      {
+        "process_step": "20; Injection moulding",
+        "linked_equipment": "IMM-4",
+        "record_id": "C-08",
+        "characteristic": "Cracks at the mounting joint near the handle base",
+        "acceptance_criteria": "No crack indication in mounting joint zone Z1 per boundary sample BS-07",
+        "inspection_type": "Camera inspection and visual check under 3x magnifier",
+        "frequency": "100 %; each part",
+        "control_method": "Automated vision check with reject gate",
+        "reaction_plan": "Quarantine; 100 % re-inspection since last good part; notify quality engineer"
+      },
+      {
+        "process_step": "30; Cooling and ejection",
+        "linked_equipment": "Check fixture CF-30",
+        "record_id": "C-05",
+        "characteristic": "Grip surface flatness",
+        "acceptance_criteria": "Max. gap 0.3 mm to check fixture",
+        "inspection_type": "Feeler gauge on check fixture",
+        "frequency": "3 parts; every 2 hours",
+        "control_method": "SPC chart",
+        "reaction_plan": "Stop, segregate parts, adjust cooling time"
+      },
+      {
+        "process_step": "40; Degating",
+        "linked_equipment": "Degating station",
+        "record_id": "C-09",
+        "characteristic": "Gate vestige height",
+        "acceptance_criteria": "max. 0.5 mm",
+        "inspection_type": "Depth gauge",
+        "frequency": "5 parts; per shift",
+        "control_method": "Check sheet",
+        "reaction_plan": "Replace blade; re-inspect parts since last check"
+      },
+      {
+        "process_step": "60; Packing",
+        "linked_equipment": "Packing station",
+        "record_id": "C-07",
+        "characteristic": "Appearance at packing",
+        "acceptance_criteria": "OK",
+        "inspection_type": "Visual",
+        "frequency": "100 %; each part",
+        "control_method": "Operator self-inspection",
+        "reaction_plan": "Remove scratched parts and replace"
+      },
+      {
+        "process_step": "70; End-of-line test",
+        "linked_equipment": "Function tester FT-70",
+        "record_id": "C-06",
+        "characteristic": "Handle return to rest position",
+        "acceptance_criteria": "Returns fully within 1 s",
+        "inspection_type": "Function tester",
+        "frequency": "100 %; each part",
+        "control_method": "Automatic tester interlock",
+        "reaction_plan": "Reject part to red bin; re-check spring assembly"
+      }
+    ]
+  }
+}

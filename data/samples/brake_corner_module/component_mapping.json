@@ -1,0 +1,41 @@
+{
+  "approved_by": "Demo configuration (synthetic) - Foundry developers",
+  "note": "Explicit component-ID to mesh-node mapping for the sample assembly. Not inferred from text.",
+  "mappings": [
+    {
+      "component_id": "BRG-210",
+      "mesh_name": "hub_bearing",
+      "label": "Hub bearing unit"
+    },
+    {
+      "component_id": "STD-220",
+      "mesh_name": "wheel_studs",
+      "label": "Wheel studs (x5)"
+    },
+    {
+      "component_id": "BLT-410",
+      "mesh_name": "bracket_bolts",
+      "label": "Caliper bracket bolts (x2)"
+    },
+    {
+      "component_id": "CBR-400",
+      "mesh_name": "caliper_bracket",
+      "label": "Caliper bracket"
+    },
+    {
+      "component_id": "DSC-300",
+      "mesh_name": "brake_disc",
+      "label": "Brake disc"
+    },
+    {
+      "component_id": "HUB-200",
+      "mesh_name": "wheel_hub",
+      "label": "Wheel hub / hub nut joint"
+    },
+    {
+      "component_id": "DSH-500",
+      "mesh_name": "dust_shield",
+      "label": "Dust shield"
+    }
+  ]
+}

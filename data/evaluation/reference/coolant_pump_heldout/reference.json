@@ -1,0 +1,462 @@
+{
+  "name": "Electric coolant pump (held-out set)",
+  "label_status": "SAMPLE REFERENCE DATA - synthetic, labelled by the Foundry developers; not reviewed by a qualified FMEA/quality specialist",
+  "fmea_file": "PFMEA_CoolantPump.pdf",
+  "control_plan_file": "ControlPlan_CoolantPump.xlsx",
+  "labels": [
+    {
+      "fmea_key": "E-01",
+      "expected_class": "documented_coverage",
+      "expected_controls": [
+        "CPE-10"
+      ],
+      "scenario": "Clearly documented coverage"
+    },
+    {
+      "fmea_key": "E-13",
+      "expected_class": "documented_coverage",
+      "expected_controls": [
+        "CPE-11"
+      ],
+      "scenario": "Clearly documented coverage (attribute criterion)"
+    },
+    {
+      "fmea_key": "E-02",
+      "expected_class": "potentially_inadequate",
+      "expected_controls": [
+        "CPE-20"
+      ],
+      "scenario": "Different terminology; reaction plan missing"
+    },
+    {
+      "fmea_key": "E-12",
+      "expected_class": "requires_review",
+      "expected_controls": [
+        "CPE-21"
+      ],
+      "scenario": "Control at a different process step"
+    },
+    {
+      "fmea_key": "E-03",
+      "expected_class": "no_matching_control",
+      "expected_controls": [],
+      "scenario": "No matching control"
+    },
+    {
+      "fmea_key": "E-04",
+      "expected_class": "requires_review",
+      "expected_controls": [
+        "CPE-30"
+      ],
+      "scenario": "Non-specific acceptance criterion ('Per drawing')"
+    },
+    {
+      "fmea_key": "E-05",
+      "expected_class": "documented_coverage",
+      "expected_controls": [
+        "CPE-40"
+      ],
+      "scenario": "Clearly documented coverage"
+    },
+    {
+      "fmea_key": "E-06",
+      "expected_class": "requires_review",
+      "expected_controls": [
+        "CPE-41"
+      ],
+      "scenario": "Ambiguous reaction plan ('Notify supervisor')"
+    },
+    {
+      "fmea_key": "E-07",
+      "expected_class": "potentially_inadequate",
+      "expected_controls": [
+        "CPE-50"
+      ],
+      "scenario": "Frequency missing"
+    },
+    {
+      "fmea_key": "E-14",
+      "expected_class": "no_matching_control",
+      "expected_controls": [],
+      "scenario": "No matching control at the same step"
+    },
+    {
+      "fmea_key": "E-08",
+      "expected_class": "documented_coverage",
+      "expected_controls": [
+        "CPE-60"
+      ],
+      "scenario": "Clearly documented coverage"
+    },
+    {
+      "fmea_key": "E-09",
+      "expected_class": "documented_coverage",
+      "expected_controls": [
+        "CPE-70"
+      ],
+      "scenario": "Different terminology (illegible label vs barcode readability)"
+    },
+    {
+      "fmea_key": "E-10",
+      "expected_class": "documented_coverage",
+      "expected_controls": [
+        "CPE-80"
+      ],
+      "scenario": "Clearly documented coverage"
+    },
+    {
+      "fmea_key": "E-11",
+      "expected_class": "potentially_inadequate",
+      "expected_controls": [
+        "CPE-81"
+      ],
+      "scenario": "Acceptance criteria missing"
+    }
+  ],
+  "extraction_reference": {
+    "fmea": [
+      {
+        "record_id": "E-01",
+        "process_step": "OP10 Shaft and bearing press",
+        "component_id": "SHF-01",
+        "failure_mode": "Bearing press depth out of tolerance",
+        "failure_effect": "Shaft play, noise",
+        "severity": 7,
+        "potential_cause": "Press stop wear",
+        "occurrence": 3,
+        "prevention_controls": "Press stop check at set-up",
+        "detection_controls": "Height gauge",
+        "detection": 4,
+        "recommended_actions": null
+      },
+      {
+        "record_id": "E-13",
+        "process_step": "OP10 Shaft and bearing press",
+        "component_id": "SHF-01",
+        "failure_mode": "Shaft surface scratched",
+        "failure_effect": "Seal leakage over life",
+        "severity": 5,
+        "potential_cause": "Handling without protective sleeve",
+        "occurrence": 3,
+        "prevention_controls": "Protective sleeves",
+        "detection_controls": "Visual check",
+        "detection": 6,
+        "recommended_actions": null
+      },
+      {
+        "record_id": "E-02",
+        "process_step": "OP20 Impeller press-fit",
+        "component_id": "IMP-02",
+        "failure_mode": "Impeller loose on shaft (insufficient interference)",
+        "failure_effect": "Loss of coolant flow, engine overheating",
+        "severity": 8,
+        "potential_cause": "Shaft undersize; bore oversize",
+        "occurrence": 3,
+        "prevention_controls": "Supplier dimensional PPAP",
+        "detection_controls": "Push-off test",
+        "detection": 5,
+        "recommended_actions": null
+      },
+      {
+        "record_id": "E-12",
+        "process_step": "OP20 Impeller press-fit",
+        "component_id": "IMP-02",
+        "failure_mode": "Impeller axial position incorrect, contacts cover",
+        "failure_effect": "Noise, impeller damage",
+        "severity": 7,
+        "potential_cause": "Press stop set incorrectly",
+        "occurrence": 3,
+        "prevention_controls": "Set-up approval",
+        "detection_controls": "Clearance check",
+        "detection": 5,
+        "recommended_actions": null
+      },
+      {
+        "record_id": "E-03",
+        "process_step": "OP30 Seal installation",
+        "component_id": "SEAL-03",
+        "failure_mode": "Mechanical seal damaged during installation",
+        "failure_effect": "Coolant leak",
+        "severity": 8,
+        "potential_cause": "No lubrication of lead-in chamfer",
+        "occurrence": 4,
+        "prevention_controls": "Work instruction",
+        "detection_controls": null,
+        "detection": 6,
+        "recommended_actions": null
+      },
+      {
+        "record_id": "E-04",
+        "process_step": "OP30 Seal installation",
+        "component_id": "SEAL-03",
+        "failure_mode": "Seal not fully seated",
+        "failure_effect": "Coolant leak",
+        "severity": 7,
+        "potential_cause": "Press stroke too short",
+        "occurrence": 3,
+        "prevention_controls": "Stroke limit",
+        "detection_controls": "Depth check",
+        "detection": 5,
+        "recommended_actions": null
+      },
+      {
+        "record_id": "E-05",
+        "process_step": "OP40 Housing bolting",
+        "component_id": "HSG-04",
+        "failure_mode": "Housing bolts under-torqued",
+        "failure_effect": "Housing joint leak, vibration",
+        "severity": 8,
+        "potential_cause": "EC tool not calibrated",
+        "occurrence": 3,
+        "prevention_controls": "Tool calibration plan",
+        "detection_controls": "Tool OK/NOK signal",
+        "detection": 4,
+        "recommended_actions": null
+      },
+      {
+        "record_id": "E-06",
+        "process_step": "OP40 Housing bolting",
+        "component_id": "HSG-04",
+        "failure_mode": "Gasket missing between housing halves",
+        "failure_effect": "External coolant leak",
+        "severity": 9,
+        "potential_cause": "Operator omission",
+        "occurrence": 2,
+        "prevention_controls": "Kitting of gaskets",
+        "detection_controls": "Camera presence check",
+        "detection": 6,
+        "recommended_actions": null
+      },
+      {
+        "record_id": "E-07",
+        "process_step": "OP50 Motor connector soldering",
+        "component_id": "CON-05",
+        "failure_mode": "Cold or insufficient solder joint on motor connector",
+        "failure_effect": "Intermittent pump operation",
+        "severity": 7,
+        "potential_cause": "Soldering iron temperature too low",
+        "occurrence": 3,
+        "prevention_controls": "Iron temperature check",
+        "detection_controls": "Visual inspection",
+        "detection": 6,
+        "recommended_actions": null
+      },
+      {
+        "record_id": "E-14",
+        "process_step": "OP50 Motor connector soldering",
+        "component_id": "CON-05",
+        "failure_mode": "Connector pin bent",
+        "failure_effect": "No electrical contact",
+        "severity": 6,
+        "potential_cause": "Misalignment when mating",
+        "occurrence": 3,
+        "prevention_controls": "Guided fixture",
+        "detection_controls": null,
+        "detection": 5,
+        "recommended_actions": null
+      },
+      {
+        "record_id": "E-08",
+        "process_step": "OP60 Leak test",
+        "component_id": "PMP-00",
+        "failure_mode": "External leak at housing joint",
+        "failure_effect": "Coolant loss, engine damage",
+        "severity": 8,
+        "potential_cause": "Gasket or seal defect",
+        "occurrence": 3,
+        "prevention_controls": "Upstream controls",
+        "detection_controls": "Air leak test",
+        "detection": 3,
+        "recommended_actions": null
+      },
+      {
+        "record_id": "E-09",
+        "process_step": "OP70 Labelling",
+        "component_id": "PMP-00",
+        "failure_mode": "Traceability label illegible or wrong",
+        "failure_effect": "Loss of traceability",
+        "severity": 4,
+        "potential_cause": "Printer ribbon worn",
+        "occurrence": 4,
+        "prevention_controls": "Printer maintenance",
+        "detection_controls": "Barcode scan",
+        "detection": 5,
+        "recommended_actions": null
+      },
+      {
+        "record_id": "E-10",
+        "process_step": "OP80 End-of-line test",
+        "component_id": "MOT-06",
+        "failure_mode": "Pump speed below specification",
+        "failure_effect": "Insufficient coolant flow",
+        "severity": 7,
+        "potential_cause": "Motor winding defect",
+        "occurrence": 2,
+        "prevention_controls": "Supplier motor test",
+        "detection_controls": "EOL speed test",
+        "detection": 3,
+        "recommended_actions": null
+      },
+      {
+        "record_id": "E-11",
+        "process_step": "OP80 End-of-line test",
+        "component_id": "MOT-06",
+        "failure_mode": "Excessive operating noise",
+        "failure_effect": "Customer complaint",
+        "severity": 5,
+        "potential_cause": "Bearing damage",
+        "occurrence": 3,
+        "prevention_controls": "Bearing handling",
+        "detection_controls": "NVH test",
+        "detection": 6,
+        "recommended_actions": null
+      }
+    ],
+    "control_plan": [
+      {
+        "record_id": "CPE-10",
+        "process_step": "OP10 Shaft and bearing press",
+        "component_id": "SHF-01",
+        "characteristic": "Bearing axial position",
+        "control_method": "Height gauge measurement",
+        "acceptance_criteria": "12.00 +/- 0.05 mm from flange",
+        "frequency": "1 per hour",
+        "responsible_role": "Operator",
+        "reaction_plan": "Stop, segregate parts since last check, adjust press stop",
+        "linked_equipment": "Height gauge HG-1"
+      },
+      {
+        "record_id": "CPE-11",
+        "process_step": "OP10 Shaft and bearing press",
+        "component_id": "SHF-01",
+        "characteristic": "Shaft surface finish",
+        "control_method": "Visual check under inspection light",
+        "acceptance_criteria": "No visible scratches",
+        "frequency": "Per batch",
+        "responsible_role": "Operator",
+        "reaction_plan": "Segregate and scrap scratched shafts",
+        "linked_equipment": null
+      },
+      {
+        "record_id": "CPE-20",
+        "process_step": "OP20 Impeller press-fit",
+        "component_id": "IMP-02",
+        "characteristic": "Impeller push-off force",
+        "control_method": "Destructive push-off test",
+        "acceptance_criteria": "min. 1.2 kN",
+        "frequency": "1 per shift",
+        "responsible_role": "Lab technician",
+        "reaction_plan": null,
+        "linked_equipment": "Push-off rig PR-2"
+      },
+      {
+        "record_id": "CPE-21",
+        "process_step": "OP80 End-of-line test",
+        "component_id": "IMP-02",
+        "characteristic": "Impeller-to-cover clearance",
+        "control_method": "Feeler gauge",
+        "acceptance_criteria": "0.3-0.6 mm",
+        "frequency": "1 per shift",
+        "responsible_role": "Quality inspector",
+        "reaction_plan": "Stop, adjust press stop, check last 50 parts",
+        "linked_equipment": null
+      },
+      {
+        "record_id": "CPE-30",
+        "process_step": "OP30 Seal installation",
+        "component_id": "SEAL-03",
+        "characteristic": "Seal installation depth",
+        "control_method": "Depth gauge",
+        "acceptance_criteria": "Per drawing",
+        "frequency": "100%",
+        "responsible_role": "Operator",
+        "reaction_plan": "Re-press seal; scrap if damaged",
+        "linked_equipment": "Depth gauge DG-3"
+      },
+      {
+        "record_id": "CPE-40",
+        "process_step": "OP40 Housing bolting",
+        "component_id": "HSG-04",
+        "characteristic": "Bolt tightening torque",
+        "control_method": "Torque-controlled EC tool with OK/NOK",
+        "acceptance_criteria": "9.0 +/- 0.5 N·m",
+        "frequency": "100%",
+        "responsible_role": "Operator",
+        "reaction_plan": "Tool locks out; re-torque under supervision; quarantine NOK parts",
+        "linked_equipment": "EC tool T-40"
+      },
+      {
+        "record_id": "CPE-41",
+        "process_step": "OP40 Housing bolting",
+        "component_id": "HSG-04",
+        "characteristic": "Gasket presence",
+        "control_method": "Vision camera presence check",
+        "acceptance_criteria": "Gasket detected in groove",
+        "frequency": "100%",
+        "responsible_role": "Operator",
+        "reaction_plan": "Notify supervisor",
+        "linked_equipment": "Camera C-41"
+      },
+      {
+        "record_id": "CPE-50",
+        "process_step": "OP50 Motor connector soldering",
+        "component_id": "CON-05",
+        "characteristic": "Solder joint quality",
+        "control_method": "Visual inspection per IPC-A-610",
+        "acceptance_criteria": "IPC-A-610 Class 2",
+        "frequency": null,
+        "responsible_role": "Operator",
+        "reaction_plan": "Rework joint and re-inspect",
+        "linked_equipment": null
+      },
+      {
+        "record_id": "CPE-60",
+        "process_step": "OP60 Leak test",
+        "component_id": "PMP-00",
+        "characteristic": "Leak rate",
+        "control_method": "Pressure decay air leak test",
+        "acceptance_criteria": "max. 2 cc/min at 1.5 bar",
+        "frequency": "100%",
+        "responsible_role": "Automatic",
+        "reaction_plan": "Auto-reject to red bin; analyse every leak failure",
+        "linked_equipment": "Leak tester LT-60"
+      },
+      {
+        "record_id": "CPE-70",
+        "process_step": "OP70 Labelling",
+        "component_id": "PMP-00",
+        "characteristic": "Label barcode readability",
+        "control_method": "Barcode scanner verification",
+        "acceptance_criteria": "Grade C or better",
+        "frequency": "100%",
+        "responsible_role": "Automatic",
+        "reaction_plan": "Reprint label; scrap misprinted labels",
+        "linked_equipment": "Scanner S-70"
+      },
+      {
+        "record_id": "CPE-80",
+        "process_step": "OP80 End-of-line test",
+        "component_id": "MOT-06",
+        "characteristic": "Rotational speed at 13.5 V",
+        "control_method": "EOL functional test bench",
+        "acceptance_criteria": "4200-4800 rpm",
+        "frequency": "100%",
+        "responsible_role": "Automatic",
+        "reaction_plan": "Reject unit; send to failure analysis",
+        "linked_equipment": "EOL bench B-80"
+      },
+      {
+        "record_id": "CPE-81",
+        "process_step": "OP80 End-of-line test",
+        "component_id": "MOT-06",
+        "characteristic": "Acoustic signature",
+        "control_method": "EOL NVH test",
+        "acceptance_criteria": null,
+        "frequency": "100%",
+        "responsible_role": "Automatic",
+        "reaction_plan": "Reject",
+        "linked_equipment": "EOL bench B-80"
+      }
+    ]
+  }
+}

@@ -1,0 +1,57 @@
+#!/usr/bin/env bash
+# Deploy Foundry AI 2.0 to Google Cloud Run.
+#
+# THIS CREATES BILLABLE RESOURCES (Cloud Build, Artifact Registry, Cloud Run, Cloud Storage,
+# Vertex AI usage). Review every step and run it deliberately; nothing here runs automatically.
+#
+# Usage:  PROJECT_ID=my-project REGION=us-central1 ./deploy/cloudrun.sh
+set -euo pipefail
+
+: "${PROJECT_ID:?Set PROJECT_ID}"
+REGION="${REGION:-us-central1}"
+SERVICE="${SERVICE:-foundry-ai}"
+BUCKET="${BUCKET:-${PROJECT_ID}-foundry-docs}"
+SA_NAME="${SA_NAME:-foundry-run}"
+SA="${SA_NAME}@${PROJECT_ID}.iam.gserviceaccount.com"
+MODEL="${GEMINI_MODEL:-gemini-2.5-flash}"
+REPO="${REPO:-foundry}"
+IMAGE="${REGION}-docker.pkg.dev/${PROJECT_ID}/${REPO}/${SERVICE}:$(date +%Y%m%d-%H%M%S)"
+
+gcloud config set project "$PROJECT_ID"
+
+echo "== 1. Enable required APIs"
+gcloud services enable run.googleapis.com aiplatform.googleapis.com storage.googleapis.com \
+  cloudbuild.googleapis.com artifactregistry.googleapis.com
+
+echo "== 2. Least-privilege runtime service account"
+gcloud iam service-accounts describe "$SA" >/dev/null 2>&1 || \
+  gcloud iam service-accounts create "$SA_NAME" --display-name "Foundry AI Cloud Run runtime"
+# Vertex AI inference only
+gcloud projects add-iam-policy-binding "$PROJECT_ID" --member "serviceAccount:$SA" \
+  --role roles/aiplatform.user --condition=None >/dev/null
+
+echo "== 3. Private document bucket (uniform access, public access prevention)"
+gcloud storage buckets describe "gs://$BUCKET" >/dev/null 2>&1 || \
+  gcloud storage buckets create "gs://$BUCKET" --location "$REGION" \
+    --uniform-bucket-level-access --public-access-prevention
+# Object access scoped to this bucket only
+gcloud storage buckets add-iam-policy-binding "gs://$BUCKET" --member "serviceAccount:$SA" \
+  --role roles/storage.objectUser >/dev/null
+
+echo "== 4. Build image with Cloud Build"
+gcloud artifacts repositories describe "$REPO" --location "$REGION" >/dev/null 2>&1 || \
+  gcloud artifacts repositories create "$REPO" --repository-format docker --location "$REGION"
+gcloud builds submit --tag "$IMAGE" .
+
+echo "== 5. Deploy (authenticated invocations only)"
+# max-instances=1: the local SQLite metadata store lives on the instance (see docs/LIMITATIONS.md).
+gcloud run deploy "$SERVICE" --image "$IMAGE" --region "$REGION" \
+  --service-account "$SA" --no-allow-unauthenticated \
+  --memory 2Gi --cpu 2 --timeout 300 --concurrency 20 --min-instances 0 --max-instances 1 \
+  --set-env-vars "FOUNDRY_LLM_PROVIDER=vertex,FOUNDRY_GCP_PROJECT=${PROJECT_ID},FOUNDRY_GCP_LOCATION=${REGION},FOUNDRY_GEMINI_MODEL=${MODEL},FOUNDRY_STORAGE_BACKEND=gcs,FOUNDRY_GCS_BUCKET=${BUCKET},FOUNDRY_MAX_UPLOAD_MB=15"
+
+URL=$(gcloud run services describe "$SERVICE" --region "$REGION" --format 'value(status.url)')
+echo "Deployed: $URL"
+echo "Grant viewers access with:"
+echo "  gcloud run services add-iam-policy-binding $SERVICE --region $REGION --member user:EMAIL --role roles/run.invoker"
+echo "Local authenticated access:  gcloud run services proxy $SERVICE --region $REGION --port 8080"

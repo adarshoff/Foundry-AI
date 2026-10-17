@@ -1,0 +1,14 @@
+node_modules/
+.venv/
+__pycache__/
+.pytest_cache/
+frontend/dist/
+data/runtime/
+data/evaluation/results/evaluation_*.json
+data/uvicorn.log
+.env
+*.local
+
+data/benchmarks/_cache/
+*.pyc
+.pytest_cache/

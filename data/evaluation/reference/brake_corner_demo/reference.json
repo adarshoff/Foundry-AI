@@ -1,0 +1,306 @@
+{
+  "name": "Brake corner module (sample, rev A)",
+  "label_status": "SAMPLE REFERENCE DATA - synthetic, labelled by the Foundry developers; not reviewed by a qualified FMEA/quality specialist",
+  "fmea_file": "PFMEA_BrakeCornerModule_RevA.xlsx",
+  "control_plan_file": "ControlPlan_BrakeCornerModule_RevA.pdf",
+  "labels": [
+    {
+      "fmea_key": "FM-001",
+      "expected_class": "requires_review",
+      "expected_controls": [
+        "CP-010"
+      ],
+      "scenario": "Related control with ambiguous reaction plan ('Inform as required')"
+    },
+    {
+      "fmea_key": "FM-007",
+      "expected_class": "potentially_inadequate",
+      "expected_controls": [
+        "CP-015"
+      ],
+      "scenario": "Related control missing a reaction plan"
+    },
+    {
+      "fmea_key": "FM-002",
+      "expected_class": "documented_coverage",
+      "expected_controls": [
+        "CP-020"
+      ],
+      "scenario": "Clearly documented coverage"
+    },
+    {
+      "fmea_key": "FM-003",
+      "expected_class": "potentially_inadequate",
+      "expected_controls": [
+        "CP-030"
+      ],
+      "scenario": "Torque monitoring exists but no limits and no reaction plan"
+    },
+    {
+      "fmea_key": "FM-008",
+      "expected_class": "requires_review",
+      "expected_controls": [
+        "CP-035"
+      ],
+      "scenario": "Related control with non-specific acceptance criterion ('OK')"
+    },
+    {
+      "fmea_key": "FM-004",
+      "expected_class": "documented_coverage",
+      "expected_controls": [
+        "CP-040"
+      ],
+      "scenario": "Valid control described with different terminology (runout vs rotor wobble/TIR)"
+    },
+    {
+      "fmea_key": "FM-009",
+      "expected_class": "documented_coverage",
+      "expected_controls": [
+        "CP-045"
+      ],
+      "scenario": "Different terminology (tightening force vs torque verification)"
+    },
+    {
+      "fmea_key": "FM-005",
+      "expected_class": "no_matching_control",
+      "expected_controls": [],
+      "scenario": "Failure mode without any matching control"
+    },
+    {
+      "fmea_key": "FM-006",
+      "expected_class": "requires_review",
+      "expected_controls": [
+        "CP-060"
+      ],
+      "scenario": "Control documented at a different process step (OP70 vs OP60)"
+    }
+  ],
+  "extraction_reference": {
+    "fmea": [
+      {
+        "record_id": "FM-001",
+        "process_step": "OP10 Hub bearing press-in",
+        "component_id": "BRG-210",
+        "failure_mode": "Bearing not fully seated in knuckle bore",
+        "failure_effect": "Bearing noise, premature wear, wheel-end play",
+        "severity": 8,
+        "potential_cause": "Press force / stroke variation",
+        "occurrence": 4,
+        "prevention_controls": "Press stroke end-stop verified at set-up",
+        "detection_controls": "Press force-displacement monitoring",
+        "detection": 3,
+        "recommended_actions": null
+      },
+      {
+        "record_id": "FM-007",
+        "process_step": "OP10 Hub bearing press-in",
+        "component_id": "BRG-210",
+        "failure_mode": "Insufficient bearing grease quantity",
+        "failure_effect": "Premature bearing wear",
+        "severity": 6,
+        "potential_cause": "Grease dispenser nozzle blockage",
+        "occurrence": 3,
+        "prevention_controls": "Dispenser preventive maintenance",
+        "detection_controls": "Grease weight check",
+        "detection": 5,
+        "recommended_actions": null
+      },
+      {
+        "record_id": "FM-002",
+        "process_step": "OP20 Wheel stud press",
+        "component_id": "STD-220",
+        "failure_mode": "Wheel stud not fully seated in hub flange",
+        "failure_effect": "Stud loosening, wheel detachment risk",
+        "severity": 9,
+        "potential_cause": "Debris in stud hole; press misalignment",
+        "occurrence": 3,
+        "prevention_controls": "Hole cleaning before pressing",
+        "detection_controls": "Stud head seating check",
+        "detection": 4,
+        "recommended_actions": null
+      },
+      {
+        "record_id": "FM-003",
+        "process_step": "OP30 Caliper bracket bolting",
+        "component_id": "BLT-410",
+        "failure_mode": "Incorrect caliper bracket bolt torque",
+        "failure_effect": "Bracket loosening, brake noise, loss of braking performance",
+        "severity": 10,
+        "potential_cause": "Nutrunner calibration drift; wrong tightening program",
+        "occurrence": 3,
+        "prevention_controls": "Nutrunner preventive maintenance",
+        "detection_controls": "Torque monitoring",
+        "detection": 4,
+        "recommended_actions": "Review torque strategy"
+      },
+      {
+        "record_id": "FM-008",
+        "process_step": "OP30 Caliper bracket bolting",
+        "component_id": "CBR-400",
+        "failure_mode": "Caliper bracket mounting face damaged (burrs, dents)",
+        "failure_effect": "Uneven clamping, brake noise",
+        "severity": 6,
+        "potential_cause": "Handling damage during transport",
+        "occurrence": 2,
+        "prevention_controls": "Dedicated handling trays",
+        "detection_controls": "Visual inspection",
+        "detection": 6,
+        "recommended_actions": null
+      },
+      {
+        "record_id": "FM-004",
+        "process_step": "OP40 Brake disc assembly",
+        "component_id": "DSC-300",
+        "failure_mode": "Excessive brake disc lateral runout",
+        "failure_effect": "Brake judder, pedal pulsation",
+        "severity": 7,
+        "potential_cause": "Corrosion or debris between hub face and disc",
+        "occurrence": 4,
+        "prevention_controls": "Hub face cleaning before disc fitment",
+        "detection_controls": "Runout check",
+        "detection": 5,
+        "recommended_actions": null
+      },
+      {
+        "record_id": "FM-009",
+        "process_step": "OP45 Hub nut tightening",
+        "component_id": "HUB-200",
+        "failure_mode": "Insufficient tightening force on hub nut",
+        "failure_effect": "Bearing preload loss, wheel-end play",
+        "severity": 8,
+        "potential_cause": "Nutrunner fault; operator interrupts cycle",
+        "occurrence": 3,
+        "prevention_controls": "Nutrunner preventive maintenance",
+        "detection_controls": "Audit check",
+        "detection": 4,
+        "recommended_actions": null
+      },
+      {
+        "record_id": "FM-005",
+        "process_step": "OP50 Dust shield installation",
+        "component_id": "DSH-500",
+        "failure_mode": "Dust shield retaining clip not engaged",
+        "failure_effect": "Shield rattle; contact with disc causing noise",
+        "severity": 5,
+        "potential_cause": "Clip deformed; operator omission",
+        "occurrence": 4,
+        "prevention_controls": "Work instruction",
+        "detection_controls": null,
+        "detection": 6,
+        "recommended_actions": null
+      },
+      {
+        "record_id": "FM-006",
+        "process_step": "OP60 Wheel speed sensor installation",
+        "component_id": "WSS-600",
+        "failure_mode": "Sensor connector not fully latched",
+        "failure_effect": "ABS warning lamp; loss of wheel-speed signal",
+        "severity": 8,
+        "potential_cause": "Operator does not push connector until click",
+        "occurrence": 3,
+        "prevention_controls": "Connector with secondary lock (CPA)",
+        "detection_controls": "Push-pull check",
+        "detection": 5,
+        "recommended_actions": null
+      }
+    ],
+    "control_plan": [
+      {
+        "record_id": "CP-010",
+        "process_step": "OP10 Hub bearing press-in",
+        "component_id": "BRG-210",
+        "characteristic": "Bearing press-in force",
+        "control_method": "Force-displacement monitoring on servo press",
+        "acceptance_criteria": "18-26 kN at end of stroke",
+        "frequency": "100%",
+        "responsible_role": "Operator",
+        "reaction_plan": "Inform as required",
+        "linked_equipment": "Servo press P-10"
+      },
+      {
+        "record_id": "CP-015",
+        "process_step": "OP10 Hub bearing press-in",
+        "component_id": "BRG-210",
+        "characteristic": "Grease fill weight",
+        "control_method": "Weigh bearing before and after dispensing",
+        "acceptance_criteria": "8-10 g",
+        "frequency": "1 per 2 hours",
+        "responsible_role": "Line operator",
+        "reaction_plan": null,
+        "linked_equipment": "Scale SC-11"
+      },
+      {
+        "record_id": "CP-020",
+        "process_step": "OP20 Wheel stud press",
+        "component_id": "STD-220",
+        "characteristic": "Stud head seating",
+        "control_method": "Feeler gauge check under stud head",
+        "acceptance_criteria": "No gap: 0.05 mm feeler must not enter",
+        "frequency": "5 pcs per shift",
+        "responsible_role": "Quality inspector",
+        "reaction_plan": "Quarantine parts since last good check, re-press and 100% re-inspect",
+        "linked_equipment": "Feeler gauge FG-02"
+      },
+      {
+        "record_id": "CP-030",
+        "process_step": "OP30 Caliper bracket bolting",
+        "component_id": "BLT-410",
+        "characteristic": "Bolt torque",
+        "control_method": "Torque monitoring by DC nutrunner",
+        "acceptance_criteria": null,
+        "frequency": "100%",
+        "responsible_role": "Operator",
+        "reaction_plan": null,
+        "linked_equipment": "Nutrunner NR-30"
+      },
+      {
+        "record_id": "CP-035",
+        "process_step": "OP30 Caliper bracket bolting",
+        "component_id": "CBR-400",
+        "characteristic": "Mounting face condition",
+        "control_method": "Visual inspection",
+        "acceptance_criteria": "OK",
+        "frequency": "Each part",
+        "responsible_role": "Operator",
+        "reaction_plan": "Scrap damaged bracket and record on shift report",
+        "linked_equipment": null
+      },
+      {
+        "record_id": "CP-040",
+        "process_step": "OP40 Brake disc assembly",
+        "component_id": null,
+        "characteristic": "Rotor face wobble (TIR)",
+        "control_method": "Dial indicator sweep on mounted rotor",
+        "acceptance_criteria": "TIR max. 0.05 mm",
+        "frequency": "1 per hour",
+        "responsible_role": "Line operator",
+        "reaction_plan": "Stop line, clean hub face, re-check last 10 assemblies",
+        "linked_equipment": "Dial indicator fixture F-40"
+      },
+      {
+        "record_id": "CP-045",
+        "process_step": "OP45 Hub nut tightening",
+        "component_id": "HUB-200",
+        "characteristic": "Hub nut torque",
+        "control_method": "Assembly torque verification with audit wrench",
+        "acceptance_criteria": "280-320 N·m",
+        "frequency": "5 pcs per shift",
+        "responsible_role": "Quality inspector",
+        "reaction_plan": "Quarantine shift production, retighten and re-verify, notify quality engineer",
+        "linked_equipment": "Audit wrench AW-45"
+      },
+      {
+        "record_id": "CP-060",
+        "process_step": "OP70 End-of-line test",
+        "component_id": "WSS-600",
+        "characteristic": "Connector latch engagement",
+        "control_method": "Push-pull check by hand, CPA closed",
+        "acceptance_criteria": "Connector does not release; CPA fully closed",
+        "frequency": "100%",
+        "responsible_role": "Operator",
+        "reaction_plan": "Re-seat connector and repeat check; red-bin if CPA damaged",
+        "linked_equipment": null
+      }
+    ]
+  }
+}

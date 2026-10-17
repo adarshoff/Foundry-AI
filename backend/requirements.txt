@@ -1,0 +1,12 @@
+# Runtime dependencies (pinned versions verified with the test suite)
+fastapi==0.143.2
+uvicorn[standard]==0.54.0
+pydantic==2.14.1
+pydantic-settings==2.16.0
+python-multipart==0.0.32
+pandas==3.0.6
+pymupdf==1.28.2
+openpyxl==3.1.5
+networkx==3.7
+google-genai==2.31.0
+google-cloud-storage==3.17.1

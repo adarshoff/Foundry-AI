@@ -1,0 +1,27 @@
+{
+  "id": "brake_corner_module",
+  "name": "Brake Corner Module - Line 3 (Sample)",
+  "product": "Front brake corner module assembly",
+  "description": "Synthetic sample: brake corner module assembly line (hub bearing, wheel studs, caliper bracket, brake disc, dust shield, wheel speed sensor). AIAG-4 PFMEA and company control plan. All documents are sample data.",
+  "data_status": "SAMPLE REFERENCE DATA - synthetic, labelled by the Foundry developers; not reviewed by a qualified FMEA/quality specialist",
+  "documents": [
+    {
+      "file": "PFMEA_BrakeCornerModule_RevA.xlsx",
+      "kind": "fmea"
+    },
+    {
+      "file": "ControlPlan_BrakeCornerModule_RevA.pdf",
+      "kind": "control_plan"
+    },
+    {
+      "file": "ControlPlan_BrakeCornerModule_RevB.pdf",
+      "kind": "control_plan",
+      "revision": true
+    }
+  ],
+  "model": {
+    "file": "brake_corner_module.glb",
+    "component_mapping": "component_mapping.json"
+  },
+  "auto_audit": true
+}

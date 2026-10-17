@@ -1,0 +1,27 @@
+{
+  "id": "door_handle",
+  "name": "Exterior Door Handle DH-2210 (Sample)",
+  "product": "Injection-moulded automotive exterior door handle",
+  "description": "Synthetic sample: injection-moulded PA6-GF30 door handle. AIAG-VDA PFMEA with grouped headers and an AIAG-format control plan. All documents are sample data; no real door-handle defect images exist for this sample, so real-defect validation is not available.",
+  "data_status": "SAMPLE REFERENCE DATA - synthetic, labelled by the Foundry developers; not reviewed by a qualified FMEA/quality specialist",
+  "documents": [
+    {
+      "file": "PFMEA_DoorHandle_DH2210_AIAG-VDA.xlsx",
+      "kind": "fmea"
+    },
+    {
+      "file": "ControlPlan_DoorHandle_DH2210_RevA.pdf",
+      "kind": "control_plan"
+    },
+    {
+      "file": "ControlPlan_DoorHandle_DH2210_RevB.pdf",
+      "kind": "control_plan",
+      "revision": true
+    }
+  ],
+  "model": {
+    "file": "door_handle_dh2210.glb",
+    "component_mapping": "component_mapping.json"
+  },
+  "auto_audit": true
+}
