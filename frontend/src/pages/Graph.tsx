@@ -14,10 +14,14 @@ import { useProjectId } from '@/lib/hooks'
 import type { CoverageClass, GraphEdge, GraphNode, SourceRef } from '@/lib/types'
 import { CLASS_META, CLASSES, cn } from '@/lib/utils'
 
-const COLUMN: Record<GraphNode['type'], number> = { component: 0, process_step: 1, failure_mode: 2, cause: 3, action: 3, control: 4, evidence: 5 }
+const COLUMN: Record<GraphNode['type'], number> = {
+  component: 0, process_step: 1, failure_mode: 2, cause: 3, action: 3, control: 4, evidence: 5,
+  defect_spec: 3, evaluation: 3, dataset: 4, model: 5,
+}
 const TYPE_LABEL: Record<GraphNode['type'], string> = {
   component: 'Component', process_step: 'Process step', failure_mode: 'Failure mode', cause: 'Cause',
   control: 'Control', evidence: 'Evidence', action: 'Corrective action',
+  defect_spec: 'Defect spec', dataset: 'Dataset', model: 'Inspection model', evaluation: 'Real-defect result',
 }
 const COL_W = 270
 const ROW_H = 78
@@ -39,6 +43,7 @@ function GraphNodeView({ data }: NodeProps<Node<NodeData>>) {
         {TYPE_LABEL[n.type]}
         {n.type === 'failure_mode' && Boolean(n.gap) && <span className="text-bad">· gap</span>}
         {n.type === 'action' && <span>· {String(n.status).replace('_', ' ')}</span>}
+        {n.type === 'evaluation' && n.adequate === false && <span className="text-bad">· below target</span>}
       </div>
       <div className="line-clamp-2 text-xs leading-snug text-text">{n.label}</div>
       <Handle type="source" position={data.vertical ? Position.Bottom : Position.Right} className="!h-1.5 !w-1.5 !border-0 !bg-subtle" />
@@ -204,7 +209,7 @@ export default function GraphPage() {
       <PageHeader
         eyebrow="OP40 · Trace"
         title="Risk-to-control knowledge graph"
-        description="Component → process step → failure mode → cause / control → source evidence → corrective action. Built with NetworkX from extracted records and audit links only; dashed amber edges are weak or incomplete relationships."
+        description="Component → process step → failure mode → cause / control → source evidence → corrective action, and failure mode → defect spec → dataset → inspection model → real-defect result. Built with NetworkX from extracted records and audit links only; dashed amber edges are weak or incomplete relationships."
         actions={focus && <Button size="sm" onClick={() => focusOn(null)}>Show full graph</Button>}
       />
       <div className="mb-3 flex flex-wrap items-center gap-2 text-xs">

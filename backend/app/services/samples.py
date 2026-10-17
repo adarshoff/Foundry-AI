@@ -30,9 +30,9 @@ from fastapi import HTTPException
 
 from ..config import get_settings
 from ..db import Database
-from ..jobs import wait_for
+from ..jobs import get_runner, wait_for
 from ..llm import GeminiClient
-from ..schemas import ComponentMapping, Document, DocumentKind, ModelAsset, Project, utcnow
+from ..schemas import ComponentMapping, Document, DocumentKind, Job, ModelAsset, Project, utcnow
 from ..security import DOCUMENT_TYPES, validate_upload
 from ..storage import Storage
 from .workflow import execute_audit, ingest_document, record_event, require_project
@@ -111,6 +111,14 @@ def load_entry(db: Database, storage: Storage, llm: GeminiClient | None, kind: R
         if fmea and cp and fmea.status in ("extracted", "mapping_review") and cp.status in ("extracted",
                                                                                               "mapping_review"):
             execute_audit(db, llm, project.id, fmea.id, cp.id, actor=actor)
+    if manifest.get("vision"):
+        from .vision.importer import import_vision
+
+        wait_for(db, [d.job_id for d in loaded.values() if d.job_id])  # failure-mode ids must exist first
+        job = Job(project_id=project.id, type="benchmark.import", subject_id=project.id, created_by=actor,
+                  stage="Queued")
+        get_runner().submit(db, job, lambda ctx: import_vision(db, storage, project, manifest["vision"],
+                                                               _root(kind), actor, ctx))
     return project
 
 

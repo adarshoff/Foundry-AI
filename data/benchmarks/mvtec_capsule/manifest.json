@@ -1,0 +1,96 @@
+{
+  "id": "mvtec_capsule",
+  "name": "Benchmark: Hard Capsule (MVTec AD real defects)",
+  "product": "Printed two-piece hard capsule",
+  "description": "Controlled evaluation project. Real normal and defective capsule photographs from the public MVTec AD dataset (CC BY-NC-SA 4.0); held-out real defects are used only for testing. FMEA and control plan are sample documents written for this product.",
+  "data_status": "BENCHMARK - images: MVTec AD 'capsule' (real photographs, CC BY-NC-SA 4.0, downloaded separately); FMEA / control plan: sample documents written by the Foundry developers for this public product.",
+  "documents": [
+    {
+      "file": "PFMEA_HardCapsule_MVTec.xlsx",
+      "kind": "fmea"
+    },
+    {
+      "file": "ControlPlan_HardCapsule_MVTec.pdf",
+      "kind": "control_plan"
+    }
+  ],
+  "auto_audit": true,
+  "vision": {
+    "dataset": {
+      "format": "mvtec",
+      "path": "_cache/mvtec/capsule",
+      "name": "MVTec AD - capsule",
+      "license": "CC BY-NC-SA 4.0 (non-commercial)",
+      "citation": "Bergmann et al., MVTec AD, CVPR 2019 / IJCV 2021"
+    },
+    "view": {
+      "name": "Capsule fixture, top camera",
+      "description": "Aligned capsule, light background"
+    },
+    "val_fraction": 0.2,
+    "split_seed": 0,
+    "approved_by": "Benchmark configuration (Foundry developers)",
+    "regions": [
+      {
+        "name": "Capsule shell",
+        "polygon": [
+          [
+            0.07,
+            0.33
+          ],
+          [
+            0.95,
+            0.33
+          ],
+          [
+            0.95,
+            0.65
+          ],
+          [
+            0.07,
+            0.65
+          ]
+        ],
+        "fmea_keys": [
+          "CAP-01",
+          "CAP-03",
+          "CAP-04",
+          "CAP-05"
+        ],
+        "restrict_to_foreground": true
+      },
+      {
+        "name": "Body imprint zone",
+        "polygon": [
+          [
+            0.55,
+            0.41
+          ],
+          [
+            0.91,
+            0.41
+          ],
+          [
+            0.91,
+            0.59
+          ],
+          [
+            0.55,
+            0.59
+          ]
+        ],
+        "fmea_keys": [
+          "CAP-02"
+        ],
+        "restrict_to_foreground": true
+      }
+    ],
+    "label_mapping": {
+      "crack": "CAP-01",
+      "faulty_imprint": "CAP-02",
+      "poke": "CAP-03",
+      "scratch": "CAP-04",
+      "squeeze": "CAP-05"
+    }
+  }
+}

@@ -12,3 +12,6 @@ data/uvicorn.log
 data/benchmarks/_cache/
 *.pyc
 .pytest_cache/
+
+data/model_cache/
+data/evaluation/vision_runs/

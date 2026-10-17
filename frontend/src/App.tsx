@@ -12,6 +12,9 @@ import ProjectsPage from './pages/Projects'
 const GraphPage = lazy(() => import('./pages/Graph'))
 const ViewerPage = lazy(() => import('./pages/Viewer'))
 const EvaluationPage = lazy(() => import('./pages/Evaluation'))
+const StudioPage = lazy(() => import('./pages/Studio'))
+const ModelsPage = lazy(() => import('./pages/Models'))
+const InspectPage = lazy(() => import('./pages/Inspect'))
 
 export default function App() {
   return (
@@ -26,6 +29,9 @@ export default function App() {
           <Route path="/p/:pid/graph" element={<GraphPage />} />
           <Route path="/p/:pid/viewer" element={<ViewerPage />} />
           <Route path="/p/:pid/actions" element={<ActionsPage />} />
+          <Route path="/p/:pid/studio" element={<StudioPage />} />
+          <Route path="/p/:pid/models" element={<ModelsPage />} />
+          <Route path="/p/:pid/inspect" element={<InspectPage />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </Suspense>

@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import {
-  Box, ClipboardCheck, Command, CornerDownLeft, Factory, FileInput, FlaskConical, FolderKanban, Moon, Network, ScanSearch,
+  Box, BrainCircuit, Camera, ClipboardCheck, Command, CornerDownLeft, Factory, FileInput, FlaskConical, FolderKanban, Moon, Network, ScanSearch,
   Search, Sparkles, Sun,
 } from 'lucide-react'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
@@ -29,6 +29,9 @@ const STATIONS: Station[] = [
   { op: 'OP40', path: '/graph', label: 'Trace', sub: 'Knowledge graph', icon: Network },
   { op: 'OP50', path: '/viewer', label: 'Digital Twin', sub: '3D risk viewer', icon: Box },
   { op: 'OP60', path: '/actions', label: 'Rework', sub: 'Corrective actions', icon: ClipboardCheck },
+  { op: 'OP70', path: '/studio', label: 'Defect Studio', sub: 'Synthetic defects', icon: Sparkles },
+  { op: 'OP80', path: '/models', label: 'Model Lab', sub: 'Train & evaluate', icon: BrainCircuit },
+  { op: 'OP90', path: '/inspect', label: 'Inspect', sub: 'Inspection workspace', icon: Camera },
 ]
 
 type Signal = { color: string; pulse?: boolean; text?: string }
@@ -43,6 +46,9 @@ function stationSignal(op: string, s?: ProjectSummary): Signal {
     case 'OP30': return s.latest_run ? { color: s.class_counts.no_matching_control ? 'var(--bad)' : gaps ? 'var(--warn)' : 'var(--ok)', pulse: s.class_counts.no_matching_control > 0, text: gaps ? `${gaps} gaps` : undefined } : idle
     case 'OP40':
     case 'OP50': return s.latest_run ? { color: 'var(--ok)' } : idle
+    case 'OP70': return s.visual?.approved ? { color: 'var(--ok)', text: `${s.visual.approved} FM` } : idle
+    case 'OP80':
+    case 'OP90': return idle
     case 'OP60': {
       const open = s.actions.draft + s.actions.clarification_requested
       return open ? { color: 'var(--info)', text: `${open} open` } : s.actions.approved ? { color: 'var(--ok)', text: `${s.actions.approved} ok` } : idle

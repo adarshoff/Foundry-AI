@@ -31,7 +31,7 @@ def utcnow() -> datetime:
 class Provenance(BaseModel):
     """Who/what produced a piece of derived information."""
 
-    provider: Literal["gemini", "local_rules", "deterministic", "keyword", "engineer"]
+    provider: Literal["gemini", "imagen", "local_rules", "deterministic", "keyword", "engineer"]
     model: str | None = None
     fallback_reason: str | None = None  # set when Gemini was requested but failed
 
@@ -242,7 +242,7 @@ class Job(BaseModel):
 # Generic, product-independent visual defect taxonomy used for defect specifications and generation.
 DEFECT_CATEGORIES = [
     "crack", "scratch", "discoloration", "deformation", "contamination", "missing_material",
-    "excess_material", "misassembly", "other",
+    "excess_material", "marking", "misassembly", "other",
 ]
 
 
@@ -479,3 +479,273 @@ class AuditEvent(BaseModel):
     actor: str = "system"
     data: dict[str, Any] = Field(default_factory=dict)
     timestamp: datetime = Field(default_factory=utcnow)
+
+
+# ---------------------------------------------------------------------------
+# Engine B — visual inspection intelligence
+#
+# Every artefact carries the FMEARecord id it was derived from (``fmea_record_id``) so the chain
+# FMEA → defect spec → synthetic sample → dataset → model → evaluation → feedback is substantiated by stored ids.
+# ---------------------------------------------------------------------------
+
+
+class ImageView(BaseModel):
+    """A camera setup (fixture, pose, optics). Image regions are defined per view in normalised coordinates."""
+
+    id: str = Field(default_factory=lambda: new_id("view"))
+    project_id: str
+    name: str
+    description: str = ""
+    created_at: datetime = Field(default_factory=utcnow)
+
+
+ImageRole = Literal["normal", "real_defect", "inspection"]
+
+
+class ImageAsset(BaseModel):
+    """An uploaded / imported product image. Real defect images are evaluation data only."""
+
+    id: str = Field(default_factory=lambda: new_id("img"))
+    project_id: str
+    view_id: str
+    filename: str
+    storage_uri: str
+    sha256: str
+    width: int
+    height: int
+    role: ImageRole
+    # train / val / test: assigned once, never changed. Test images can never be generation sources or training data.
+    split: Literal["train", "val", "test"] | None = None
+    group_id: str | None = None  # acquisition group (part, session); splits never separate a group
+    defect_label: str | None = None  # dataset-specific label of a real defect image (e.g. "crack")
+    gt_mask_uri: str | None = None  # ground-truth defect mask supplied with the image, if any
+    origin: Literal["upload", "benchmark"] = "upload"
+    read_only: bool = False
+    uploaded_at: datetime = Field(default_factory=utcnow)
+
+
+class ImageRegion(BaseModel):
+    """Engineer-approved 2-D region of a view where a failure mode / component can occur.
+
+    Independent of the 3D component mapping: CAD coordinates are never assumed to correspond to image pixels.
+    """
+
+    id: str = Field(default_factory=lambda: new_id("reg"))
+    project_id: str
+    view_id: str
+    name: str
+    polygon: list[tuple[float, float]]  # normalised (x, y) in [0, 1]
+    restrict_to_foreground: bool = True  # intersect with the part's foreground at generation time
+    fmea_record_ids: list[str] = Field(default_factory=list)
+    component_id: str | None = None
+    status: Literal["proposed", "approved"] = "proposed"
+    approved_by: str | None = None
+    approved_at: datetime | None = None
+    note: str = ""
+
+
+class DefectVariation(BaseModel):
+    """Bounds within which generated defects may vary (relative to the shorter image side)."""
+
+    size_min: float = 0.04
+    size_max: float = 0.18
+    width_min: float = 0.002
+    width_max: float = 0.008
+    intensity_min: float = 0.25
+    intensity_max: float = 0.7
+    count_min: int = 1
+    count_max: int = 1
+
+
+class DefectSpec(BaseModel):
+    """Structured synthetic-defect specification derived from one visually inspectable FMEA failure mode."""
+
+    id: str = Field(default_factory=lambda: new_id("spec"))
+    project_id: str
+    fmea_record_id: str
+    fmea_key: str
+    assessment_id: str | None = None
+    defect_category: str  # DEFECT_CATEGORIES
+    component_id: str | None = None
+    description: str
+    material: str | None = None  # only when stated by the engineer / documents
+    region_id: str | None = None  # approved ImageRegion
+    appearance: str = ""
+    variation: DefectVariation = Field(default_factory=DefectVariation)
+    constraints: list[str] = Field(default_factory=list)
+    source_quote: str = ""  # verbatim FMEA text the spec is based on
+    provenance: Provenance
+    status: Literal["draft", "approved", "rejected"] = "draft"
+    approved_by: str | None = None
+    approved_at: datetime | None = None
+    created_at: datetime = Field(default_factory=utcnow)
+
+
+class QualityCheck(BaseModel):
+    name: str
+    passed: bool
+    value: float | None = None
+    threshold: float | None = None
+    detail: str = ""
+
+
+class GeminiSampleReview(BaseModel):
+    matches_category: bool
+    in_intended_region: bool
+    plausible_for_material: bool
+    unintended_changes: bool
+    rationale: str
+    provenance: Provenance
+
+
+class SyntheticImage(BaseModel):
+    id: str = Field(default_factory=lambda: new_id("syn"))
+    project_id: str
+    batch_id: str
+    strategy: Literal["fmea_guided", "random", "fmea_types_random_location"]
+    spec_id: str | None = None  # None for the random baseline (no FMEA knowledge)
+    fmea_record_id: str | None = None
+    defect_category: str
+    base_image_id: str
+    storage_uri: str
+    intended_mask_uri: str  # requested generation region (NOT ground truth)
+    actual_mask_uri: str | None = None  # pixels that actually changed (image differencing)
+    reviewed_mask_uri: str | None = None  # engineer-reviewed annotation, if any
+    generator: Provenance
+    params: dict[str, Any] = Field(default_factory=dict)
+    seed: int
+    checks: list[QualityCheck] = Field(default_factory=list)
+    structural_passed: bool | None = None
+    gemini_review: GeminiSampleReview | None = None
+    status: Literal["candidate", "approved", "rejected"] = "candidate"
+    review_reason: str | None = None
+    reviewed_by: str | None = None  # engineer, or "policy:<name>" for documented auto-approval policies
+    created_at: datetime = Field(default_factory=utcnow)
+
+
+class GenerationBatch(BaseModel):
+    id: str = Field(default_factory=lambda: new_id("gen"))
+    project_id: str
+    strategy: Literal["fmea_guided", "random", "fmea_types_random_location"]
+    spec_ids: list[str] = Field(default_factory=list)
+    base_image_ids: list[str] = Field(default_factory=list)
+    per_image: int = 1
+    seed: int = 0
+    generator: Provenance
+    job_id: str | None = None
+    counts: dict[str, int] = Field(default_factory=dict)
+    created_by: str = "engineer"
+    created_at: datetime = Field(default_factory=utcnow)
+
+
+class DatasetItem(BaseModel):
+    image_id: str  # ImageAsset or SyntheticImage id
+    kind: Literal["real", "synthetic"]
+    label: Literal[0, 1]
+    split: Literal["train", "val", "test"]
+    mask_uri: str | None = None
+    fmea_record_id: str | None = None
+    defect_label: str | None = None
+
+
+class DatasetVersion(BaseModel):
+    """Immutable, hashed manifest of the images used to train or evaluate a model."""
+
+    id: str = Field(default_factory=lambda: new_id("ds"))
+    project_id: str
+    name: str
+    purpose: Literal["normal_only", "random", "fmea_guided", "fmea_types_random_location", "real_test"]
+    items: list[DatasetItem]
+    manifest_sha256: str
+    approval_policy: str  # how synthetic samples were admitted, e.g. "engineer" or "policy:structural_pass"
+    leakage_checks: list[QualityCheck] = Field(default_factory=list)
+    synthetic: bool = False
+    created_by: str = "engineer"
+    created_at: datetime = Field(default_factory=utcnow)
+
+
+class InspectionModel(BaseModel):
+    id: str = Field(default_factory=lambda: new_id("mdl"))
+    project_id: str
+    name: str
+    approach: Literal["normal_only", "random", "fmea_guided", "fmea_types_random_location"]
+    method: str  # e.g. patchcore_resnet18 | patch_classifier_resnet18
+    dataset_version_id: str
+    config: dict[str, Any] = Field(default_factory=dict)
+    config_sha256: str = ""
+    seed: int = 0
+    status: Literal["queued", "training", "ready", "failed"] = "queued"
+    job_id: str | None = None
+    artifact_uri: str | None = None
+    threshold: float | None = None
+    threshold_rule: str = ""
+    training_metrics: dict[str, Any] = Field(default_factory=dict)
+    experimental: bool = True  # never qualified for production use
+    error: str | None = None
+    created_at: datetime = Field(default_factory=utcnow)
+
+
+class DefectLabelMapping(BaseModel):
+    """Explicit, approved link between a dataset defect label and the FMEA failure mode it represents."""
+
+    id: str = Field(default_factory=lambda: new_id("dlm"))
+    project_id: str
+    defect_label: str
+    fmea_record_id: str
+    approved_by: str
+    approved_at: datetime = Field(default_factory=utcnow)
+
+
+class EvaluationRun(BaseModel):
+    id: str = Field(default_factory=lambda: new_id("eval"))
+    project_id: str
+    model_ids: list[str]
+    test_dataset_version_id: str
+    status: Literal["running", "completed", "failed"] = "running"
+    job_id: str | None = None
+    results: dict[str, Any] = Field(default_factory=dict)  # per model id: metrics, per-category, per-FM, CIs
+    notes: list[str] = Field(default_factory=list)
+    created_at: datetime = Field(default_factory=utcnow)
+
+
+class InspectionResult(BaseModel):
+    """One inference on an uploaded image, with the engineer's decision. Never a final disposition."""
+
+    id: str = Field(default_factory=lambda: new_id("insp"))
+    project_id: str
+    model_id: str
+    image_id: str
+    score: float
+    threshold: float
+    outcome: Literal["pass_candidate", "manual_inspection", "potential_defect"]
+    heatmap_uri: str | None = None
+    boxes: list[dict[str, Any]] = Field(default_factory=list)
+    latency_ms: float = 0.0
+    human_decision: Literal["confirmed_defect", "no_defect", "uncertain"] | None = None
+    human_note: str | None = None
+    decided_by: str | None = None
+    draft_ncr: dict[str, Any] | None = None  # draft non-conformance record (not issued)
+    created_at: datetime = Field(default_factory=utcnow)
+
+
+class InspectionFeedback(BaseModel):
+    """Measured inspection performance linked back to an FMEA failure mode for quality-engineering review."""
+
+    id: str = Field(default_factory=lambda: new_id("fb"))
+    project_id: str
+    fmea_record_id: str
+    fmea_key: str
+    evaluation_run_id: str
+    model_id: str
+    test_dataset_version_id: str
+    n_real_defects: int
+    detected: int
+    recall: float | None
+    recall_ci: tuple[float, float] | None = None
+    false_negatives: int
+    adequate: bool | None  # None = too few examples to judge
+    limitations: list[str] = Field(default_factory=list)
+    review_status: Literal["open", "accepted", "dismissed"] = "open"
+    reviewed_by: str | None = None
+    review_note: str | None = None
+    created_at: datetime = Field(default_factory=utcnow)

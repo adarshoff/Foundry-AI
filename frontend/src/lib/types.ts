@@ -325,7 +325,7 @@ export interface ComponentsResponse {
 
 export interface GraphNode {
   id: string
-  type: 'component' | 'process_step' | 'failure_mode' | 'cause' | 'control' | 'evidence' | 'action'
+  type: 'component' | 'process_step' | 'failure_mode' | 'cause' | 'control' | 'evidence' | 'action' | 'defect_spec' | 'dataset' | 'model' | 'evaluation'
   label: string
   [key: string]: unknown
 }

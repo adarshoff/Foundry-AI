@@ -16,7 +16,9 @@ from pydantic import BaseModel
 
 from .schemas import (
     AuditEvent, AuditRun, ComponentMapping, ControlPlanRecord, CorrectiveAction, Document,
-    Finding, FMEARecord, Job, MappingMemory, ModelAsset, Project, VisualAssessment,
+    DatasetVersion, DefectLabelMapping, DefectSpec, EvaluationRun, Finding, FMEARecord, GenerationBatch,
+    ImageAsset, ImageRegion, ImageView, InspectionFeedback, InspectionModel, InspectionResult, Job, MappingMemory,
+    ModelAsset, Project, SyntheticImage, VisualAssessment,
 )
 
 T = TypeVar("T", bound=BaseModel)
@@ -36,6 +38,18 @@ COLLECTIONS: dict[str, tuple[type[BaseModel], str | None]] = {
     "jobs": (Job, "subject_id"),
     "mapping_memory": (MappingMemory, None),
     "visual_assessments": (VisualAssessment, "document_id"),
+    "image_views": (ImageView, None),
+    "images": (ImageAsset, "view_id"),
+    "image_regions": (ImageRegion, "view_id"),
+    "defect_specs": (DefectSpec, "fmea_record_id"),
+    "generation_batches": (GenerationBatch, None),
+    "synthetic_images": (SyntheticImage, "batch_id"),
+    "dataset_versions": (DatasetVersion, None),
+    "inspection_models": (InspectionModel, "dataset_version_id"),
+    "defect_label_mappings": (DefectLabelMapping, None),
+    "evaluation_runs": (EvaluationRun, None),
+    "inspection_results": (InspectionResult, "model_id"),
+    "inspection_feedback": (InspectionFeedback, "evaluation_run_id"),
 }
 _MODEL_TO_COLLECTION = {model: name for name, (model, _) in COLLECTIONS.items()}
 

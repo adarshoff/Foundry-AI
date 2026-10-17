@@ -7,6 +7,32 @@ import { Badge, Button, Card, CardHeader, Empty, ErrorNote, PageHeader, Select, 
 import { api } from '@/lib/api'
 import type { CoverageClass, EvalReport, EvalSystem } from '@/lib/types'
 import { CLASS_META, cn, fmtDate, pct } from '@/lib/utils'
+import { APPROACH_LABEL, visionApi, type Approach, type BenchmarkStat } from '@/lib/vision'
+
+const ms = (a?: BenchmarkStat | null) => (a ? `${(a.mean * 100).toFixed(1)} ± ${(a.sd * 100).toFixed(1)}` : 'n/a')
+
+/** Controlled real-defect benchmark (written by scripts/run_vision_benchmark.py). */
+function VisionBenchmark() {
+  const { data } = useQuery({ queryKey: ['vision-benchmark'], queryFn: visionApi.benchmarkLatest })
+  if (!data) return null
+  const arms = Object.keys(data.summary) as Approach[]
+  const fms = Array.from(new Set(arms.flatMap(a => Object.keys(data.summary[a].per_failure_mode_recall)))).sort()
+  return (
+    <Card>
+      <CardHeader title={`Visual inspection benchmark · ${data.benchmark}`} description={`Held-out REAL defects: ${data.test_set.real_defects} defect and ${data.test_set.normals} normal images. Seeds ${data.seeds.join(', ')}. Generator: ${data.generator.provider} (${data.generator.model ?? ''}). Synthetic admission: ${data.approval_policy}. ${data.threshold_rule}.`} />
+      <div className="overflow-x-auto">
+        <table className="w-full text-xs">
+          <thead className="bg-surface-2 text-left text-muted"><tr>{['Approach', 'Image AUROC', 'Pixel AUROC', 'Recall', 'Precision', 'False-reject rate', ...fms.map(f => `Recall ${f}`)].map(h => <th key={h} className="px-3 py-1.5 font-medium whitespace-nowrap">{h}</th>)}</tr></thead>
+          <tbody className="divide-y divide-border">
+            {arms.map(a => { const s = data.summary[a]; return (
+              <tr key={a}><td className="px-3 py-1.5 whitespace-nowrap font-medium">{APPROACH_LABEL[a]}</td><td className="px-3">{ms(s.image_auroc)}</td><td className="px-3">{ms(s.pixel_auroc)}</td><td className="px-3">{ms(s.recall)}</td><td className="px-3">{ms(s.precision)}</td><td className="px-3">{ms(s.false_reject_rate)}</td>{fms.map(f => <td key={f} className="px-3">{ms(s.per_failure_mode_recall[f])}</td>)}</tr>) })}
+          </tbody>
+        </table>
+      </div>
+      <ul className="space-y-0.5 p-3 text-xs text-subtle">{data.notes.map((n, i) => <li key={i}>{n}</li>)}<li>Mean ± SD across seeds, in percent. Generated {fmtDate(data.generated_at.replace(/(d{4})(d{2})(d{2})T(d{2})(d{2})(d{2})Z/, '$1-$2-$3T$4:$5:$6Z'))}.</li></ul>
+    </Card>
+  )
+}
 
 const METRICS = [
   { key: 'precision', label: 'Gap precision', color: 'var(--series-1)' },
@@ -135,11 +161,12 @@ export default function EvaluationPage() {
     <div className="mx-auto max-w-7xl space-y-4">
       <PageHeader
         eyebrow="QA Lab"
-        title="Evaluation & audit metrics"
+        title="Evaluation: audit and inspection metrics"
         description="Measured by executing the full pipeline (extraction → audit) on labelled reference sets and comparing the hybrid system with simpler baselines. Nothing on this page is hard-coded."
         actions={<Button variant="primary" loading={run.isPending} onClick={() => run.mutate()}><Play className="h-4 w-4" /> Run evaluation</Button>}
       />
       <ErrorNote error={run.error ?? error} />
+      <VisionBenchmark />
       {isLoading ? <Spinner /> : !data ? (
         <Card><Empty icon={<FlaskConical className="h-8 w-8" />} title="No evaluation results yet">Run the evaluation to measure extraction accuracy, gap-detection precision/recall and baseline comparisons.</Empty></Card>
       ) : (

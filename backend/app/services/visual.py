@@ -32,12 +32,14 @@ CATEGORY_KEYWORDS: dict[str, set[str]] = {
                       "discolored", "discoloured", "stain", "stains", "yellowing", "streak", "streaks", "colour",
                       "color", "dieseling"},
     "deformation": {"deformation", "deformed", "deform", "warp", "warped", "warpage", "sink", "dent", "dented",
-                    "distortion", "distorted", "bent", "bend", "shrinkage", "bulge"},
+                    "distortion", "distorted", "bent", "bend", "shrinkage", "bulge", "squeezed", "crushed",
+                    "squashed", "poke", "indentation"},
     "contamination": {"contamination", "contaminated", "debris", "particle", "particles", "foreign", "dirt",
                       "inclusion", "inclusions", "specks", "spots", "spot"},
     "missing_material": {"short", "incomplete", "unfilled", "underfill", "chip", "chipped", "hole", "holes",
                          "void", "voids"},
     "excess_material": {"flash", "burr", "burrs", "excess", "overflow", "vestige"},
+    "marking": {"imprint", "print", "printing", "printed", "marking", "illegible", "smeared", "smudged", "legend"},
     "misassembly": {"missing", "misaligned", "misplaced", "reversed", "inverted", "unseated", "absent"},
 }
 # Properties a 2-D camera image of the surface cannot establish.
@@ -45,7 +47,7 @@ NON_VISUAL = {"torque", "force", "pressure", "leak", "leakage", "electrical", "s
               "speed", "rpm", "noise", "vibration", "weight", "internal", "hardness", "strength", "tensile",
               "preload", "moisture", "viscosity", "conductivity", "resistance", "calibration", "software"}
 SURFACE_CATEGORIES = {"crack", "scratch", "discoloration", "deformation", "contamination", "missing_material",
-                      "excess_material"}
+                      "excess_material", "marking"}
 _LOCATION = re.compile(
     r"\b(?:near|at|on|around|along|inside|adjacent to|close to|in the|in)\s+(?:the\s+)?([^,;.()]{3,80})", re.I)
 
@@ -98,7 +100,7 @@ class _Assessment(BaseModel):
     camera_inspectable: Literal["yes", "no", "uncertain"]
     defect_category: Literal[
         "crack", "scratch", "discoloration", "deformation", "contamination", "missing_material",
-        "excess_material", "misassembly", "other", "none"]
+        "excess_material", "marking", "misassembly", "other", "none"]
     location_quote: str
     evidence_quote: str
     basis: str

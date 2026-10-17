@@ -55,6 +55,14 @@ class Settings(BaseSettings):
     llm_max_retries: int = 2
     llm_max_concurrency: int = 4
 
+    # --- Synthetic defect generation ----------------------------------------
+    # "local" = procedural adapter; "imagen" = Imagen editing on Vertex AI (needs a GCP project with billing)
+    image_provider: Literal["local", "imagen"] = "local"
+    model_cache_dir: Path = REPO_DIR / "data" / "model_cache"  # pretrained backbone weights (downloaded once)
+    imagen_model: str = "imagen-3.0-capability-001"
+    image_timeout_s: float = 90.0
+    max_image_upload_mb: int = 20
+
     @property
     def db_path(self) -> Path:
         return self.data_dir / "foundry.db"

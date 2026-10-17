@@ -16,7 +16,8 @@ import networkx as nx
 from ..schemas import ControlPlanRecord, CorrectiveAction, Finding, FMEARecord, SourceRef
 from .text import step_key
 
-NODE_TYPES = ["component", "process_step", "failure_mode", "cause", "control", "evidence", "action"]
+NODE_TYPES = ["component", "process_step", "failure_mode", "cause", "control", "evidence", "action", "defect_spec",
+              "dataset", "model", "evaluation"]
 
 
 def _evidence_id(src: SourceRef) -> str:
@@ -81,6 +82,51 @@ def build_graph(findings: list[Finding], fmeas: dict[str, FMEARecord], controls:
             g.add_node(aid, type="action", label=ca.current.proposed_improvement[:120], status=ca.status,
                        action_id=ca.id)
             g.add_edge(fid, aid, type="proposed_action")
+    return g
+
+
+def add_vision(g: nx.DiGraph, specs: list, datasets: list, models: list, feedback: list) -> nx.DiGraph:
+    """Engine B relationships, each backed by stored ids:
+    failure mode → defect spec (spec.fmea_record_id) → dataset (dataset items carrying that failure-mode id)
+    → inspection model (model.dataset_version_id); failure mode → measured feedback ← model."""
+    fm_nodes = {d.get("record_id"): n for n, d in g.nodes(data=True) if d.get("type") == "failure_mode"}
+    for s in specs:
+        fid = fm_nodes.get(s.fmea_record_id)
+        if not fid:
+            continue
+        sid = f"spec:{s.id}"
+        g.add_node(sid, type="defect_spec", label=f"{s.defect_category} spec ({s.status})", spec_id=s.id,
+                   status=s.status, category=s.defect_category)
+        g.add_edge(fid, sid, type="specified_as")
+    for d in datasets:
+        if d.purpose == "real_test":
+            continue
+        linked = {i.fmea_record_id for i in d.items if i.fmea_record_id}
+        specs_in = [s for s in specs if s.fmea_record_id in linked and f"spec:{s.id}" in g]
+        if not specs_in:
+            continue
+        did = f"ds:{d.id}"
+        g.add_node(did, type="dataset", label=f"{d.name} ({len(d.items)} items)", dataset_id=d.id,
+                   purpose=d.purpose, synthetic=d.synthetic)
+        for s in specs_in:
+            g.add_edge(f"spec:{s.id}", did, type="generated_into")
+    for m in models:
+        did = f"ds:{m.dataset_version_id}"
+        if did in g:
+            mid = f"mdl:{m.id}"
+            g.add_node(mid, type="model", label=m.name, model_id=m.id, approach=m.approach, status=m.status)
+            g.add_edge(did, mid, type="trained")
+    for fb in feedback:
+        fid = fm_nodes.get(fb.fmea_record_id)
+        if not fid:
+            continue
+        nid = f"fb:{fb.id}"
+        recall = f"{fb.recall:.0%}" if fb.recall is not None else "n/a"
+        g.add_node(nid, type="evaluation", label=f"Real-defect recall {recall} ({fb.detected}/{fb.n_real_defects})",
+                   feedback_id=fb.id, adequate=fb.adequate, recall=fb.recall)
+        g.add_edge(fid, nid, type="measured_by")
+        if f"mdl:{fb.model_id}" in g:
+            g.add_edge(f"mdl:{fb.model_id}", nid, type="evaluated_as")
     return g
 
 

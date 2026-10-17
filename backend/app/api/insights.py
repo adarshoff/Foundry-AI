@@ -13,8 +13,8 @@ from ..config import get_settings
 from ..db import Database
 from ..llm import GeminiClient, llm_status
 from ..schemas import (
-    AuditRun, ComponentMapping, ControlPlanRecord, CorrectiveAction, Document, DocumentKind, Finding, FMEARecord,
-    ModelAsset, utcnow,
+    AuditRun, ComponentMapping, ControlPlanRecord, CorrectiveAction, DatasetVersion, DefectSpec, Document,
+    DocumentKind, Finding, FMEARecord, InspectionFeedback, InspectionModel, ModelAsset, utcnow,
 )
 from ..security import MODEL_TYPES, validate_upload
 from ..storage import Storage
@@ -54,6 +54,8 @@ def get_graph(project_id: str, run_id: str | None = None, focus: str | None = No
     controls = {r.id: r for r in db.list(ControlPlanRecord, parent_id=run.control_plan_document_id)}
     actions = [a for a in db.list(CorrectiveAction, project_id=project_id) if a.run_id == run.id]
     g = kg.build_graph(findings, fmeas, controls, actions)
+    kg.add_vision(g, db.list(DefectSpec, project_id=project_id), db.list(DatasetVersion, project_id=project_id),
+                  db.list(InspectionModel, project_id=project_id), db.list(InspectionFeedback, project_id=project_id))
     if focus:
         g = kg.focus(g, focus, max(1, min(depth, 4)))
     return {"run_id": run.id, **kg.to_payload(g)}
@@ -212,6 +214,15 @@ def evaluation_run(llm: GeminiClient | None = Depends(llm_dep)):
 @router.get("/evaluation/latest")
 def evaluation_latest():
     path = get_settings().evaluation_results_dir / "latest.json"
+    if not path.exists():
+        return None
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+@router.get("/evaluation/vision/latest")
+def vision_benchmark_latest():
+    """Latest controlled real-defect benchmark report written by scripts/run_vision_benchmark.py."""
+    path = get_settings().evaluation_dir / "vision_results" / "latest.json"
     if not path.exists():
         return None
     return json.loads(path.read_text(encoding="utf-8"))
