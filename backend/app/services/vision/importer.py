@@ -20,8 +20,67 @@ from .workflow import add_image, assign_splits
 IMAGE_EXT = {".png", ".jpg", ".jpeg", ".bmp"}
 
 
-def _files(folder: Path) -> list[Path]:
-    return sorted(p for p in folder.iterdir() if p.suffix.lower() in IMAGE_EXT) if folder.exists() else []
+class LocalTree:
+    """Read-only view of a dataset folder on local disk."""
+
+    def __init__(self, root: Path):
+        self.root = root.resolve()
+
+    def exists(self, rel: str) -> bool:
+        return (self.root / rel).exists()
+
+    def dirs(self, rel: str) -> list[str]:
+        d = self.root / rel
+        return sorted(p.name for p in d.iterdir() if p.is_dir()) if d.exists() else []
+
+    def files(self, rel: str) -> list[str]:
+        d = self.root / rel
+        return sorted(p.name for p in d.iterdir() if p.suffix.lower() in IMAGE_EXT) if d.exists() else []
+
+    def read(self, rel: str) -> bytes:
+        return (self.root / rel).read_bytes()
+
+
+class GcsTree:
+    """Read-only view of a dataset stored under gs://bucket/prefix (used on Cloud Run: licensed benchmark data
+    is never baked into the container image)."""
+
+    def __init__(self, uri: str):
+        from google.cloud import storage as gcs
+
+        bucket, _, prefix = uri.removeprefix("gs://").partition("/")
+        self.bucket = gcs.Client().bucket(bucket)
+        self.prefix = prefix.strip("/")
+        self._names = {b.name for b in self.bucket.list_blobs(prefix=self.prefix + "/")}
+
+    def _key(self, rel: str) -> str:
+        return f"{self.prefix}/{rel}".rstrip("/")
+
+    def exists(self, rel: str) -> bool:
+        k = self._key(rel)
+        return k in self._names or any(n.startswith(k + "/") for n in self._names)
+
+    def dirs(self, rel: str) -> list[str]:
+        k = self._key(rel) + "/"
+        return sorted({n[len(k):].split("/")[0] for n in self._names if n.startswith(k) and "/" in n[len(k):]})
+
+    def files(self, rel: str) -> list[str]:
+        k = self._key(rel) + "/"
+        return sorted(n[len(k):] for n in self._names
+                      if n.startswith(k) and "/" not in n[len(k):] and Path(n).suffix.lower() in IMAGE_EXT)
+
+    def read(self, rel: str) -> bytes:
+        return self.bucket.blob(self._key(rel)).download_as_bytes()
+
+
+def dataset_tree(data_root: Path, rel_path: str):
+    """GCS when FOUNDRY_BENCHMARK_DATA_URI is set (Cloud Run), otherwise the local cache folder."""
+    from ...config import get_settings
+
+    uri = get_settings().benchmark_data_uri
+    if uri:
+        return GcsTree(uri.rstrip("/") + "/" + rel_path.removeprefix("_cache/"))
+    return LocalTree(data_root / rel_path)
 
 
 def import_vision(db: Database, storage: Storage, project: Project, vision: dict, data_root: Path, actor: str,
@@ -30,29 +89,30 @@ def import_vision(db: Database, storage: Storage, project: Project, vision: dict
                      description=vision["view"].get("description", ""))
     db.put(view)
     ds = vision["dataset"]
-    root = (data_root / ds["path"]).resolve()
+    tree = dataset_tree(data_root, ds["path"])
     counts = {"normal": 0, "real_defect": 0}
-    if ds.get("format") != "mvtec" or not (root / "train").exists():
+    if ds.get("format") != "mvtec" or not tree.exists("train"):
         record_event(db, project.id, "benchmark.data_missing",
                      f"Benchmark image data not found at {ds['path']}; run scripts/fetch_benchmark_data.py. "
                      "Real-defect evaluation is unavailable until then.", actor=actor)
         return {"imported": 0, "missing": True}
-    jobs = [(p, "normal", None, None) for p in _files(root / "train" / "good")]
-    for label_dir in sorted((root / "test").iterdir()):
-        for p in _files(label_dir):
-            if label_dir.name == "good":
-                jobs.append((p, "normal", "test", None))
+    jobs = [(f"train/good/{f}", "normal", None, None) for f in tree.files("train/good")]
+    for label in tree.dirs("test"):
+        for f in tree.files(f"test/{label}"):
+            if label == "good":
+                jobs.append((f"test/good/{f}", "normal", "test", None))
             else:
-                gt = root / "ground_truth" / label_dir.name / f"{p.stem}_mask.png"
-                jobs.append((p, "real_defect", label_dir.name, gt if gt.exists() else None))
-    for n, (path, role, extra, gt) in enumerate(jobs):
+                gt = f"ground_truth/{label}/{Path(f).stem}_mask.png"
+                jobs.append((f"test/{label}/{f}", "real_defect", label, gt if tree.exists(gt) else None))
+    for n, (rel, role, extra, gt) in enumerate(jobs):
+        name = Path(rel).name
         if role == "normal":
-            add_image(db, storage, project.id, view.id, path.name, path.read_bytes(), "normal",
-                      split="test" if extra == "test" else None, group_id=f"{path.parent.parent.name}/{path.stem}",
+            add_image(db, storage, project.id, view.id, name, tree.read(rel), "normal",
+                      split="test" if extra == "test" else None, group_id=f"{rel.split('/')[0]}/{Path(rel).stem}",
                       origin="benchmark", read_only=True)
         else:
-            add_image(db, storage, project.id, view.id, f"{extra}/{path.name}", path.read_bytes(), "real_defect",
-                      defect_label=extra, gt_mask=gt.read_bytes() if gt else None, origin="benchmark", read_only=True)
+            add_image(db, storage, project.id, view.id, f"{extra}/{name}", tree.read(rel), "real_defect",
+                      defect_label=extra, gt_mask=tree.read(gt) if gt else None, origin="benchmark", read_only=True)
         counts[role] += 1
         if ctx and n % 10 == 0:
             ctx.update(stage=f"Importing benchmark images {n + 1}/{len(jobs)}", progress=0.05 + 0.85 * n / len(jobs))

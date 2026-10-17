@@ -26,6 +26,8 @@ class Settings(BaseSettings):
     data_dir: Path = REPO_DIR / "data" / "runtime"
     samples_dir: Path = REPO_DIR / "data" / "samples"  # sample projects: <id>/manifest.json
     benchmarks_dir: Path = REPO_DIR / "data" / "benchmarks"  # benchmark projects: <id>/manifest.json
+    # gs://bucket/prefix holding benchmark image data (Cloud Run); empty = local data/benchmarks/_cache
+    benchmark_data_uri: str | None = None
     # "thread" = in-process background workers; "inline" = run jobs synchronously (tests, scripts)
     job_mode: Literal["thread", "inline"] = "thread"
     job_workers: int = 2
@@ -39,6 +41,11 @@ class Settings(BaseSettings):
     # --- Uploads -----------------------------------------------------------
     max_upload_mb: int = 15
     max_model_upload_mb: int = 40
+
+    # --- Persistence -------------------------------------------------------
+    # sqlite = local file (development); firestore = Cloud Firestore Native (durable, multi-instance Cloud Run)
+    database_backend: Literal["sqlite", "firestore"] = "sqlite"
+    firestore_database: str = "(default)"
 
     # --- Storage -----------------------------------------------------------
     storage_backend: Literal["local", "gcs"] = "local"

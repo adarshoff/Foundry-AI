@@ -10,7 +10,7 @@ set -euo pipefail
 : "${PROJECT_ID:?Set PROJECT_ID}"
 REGION="${REGION:-us-central1}"
 SERVICE="${SERVICE:-foundry-ai}"
-BUCKET="${BUCKET:-${PROJECT_ID}-foundry-docs}"
+BUCKET="${BUCKET:-${PROJECT_ID}-foundry}"
 SA_NAME="${SA_NAME:-foundry-run}"
 SA="${SA_NAME}@${PROJECT_ID}.iam.gserviceaccount.com"
 MODEL="${GEMINI_MODEL:-gemini-2.5-flash}"
@@ -21,14 +21,18 @@ gcloud config set project "$PROJECT_ID"
 
 echo "== 1. Enable required APIs"
 gcloud services enable run.googleapis.com aiplatform.googleapis.com storage.googleapis.com \
-  cloudbuild.googleapis.com artifactregistry.googleapis.com
+  cloudbuild.googleapis.com artifactregistry.googleapis.com firestore.googleapis.com
+gcloud firestore databases describe --database="(default)" >/dev/null 2>&1 || \
+  gcloud firestore databases create --location="$REGION" --type=firestore-native
 
 echo "== 2. Least-privilege runtime service account"
 gcloud iam service-accounts describe "$SA" >/dev/null 2>&1 || \
   gcloud iam service-accounts create "$SA_NAME" --display-name "Foundry AI Cloud Run runtime"
-# Vertex AI inference only
+# Vertex AI inference (Gemini, Gemini Image) and Firestore document access only
 gcloud projects add-iam-policy-binding "$PROJECT_ID" --member "serviceAccount:$SA" \
   --role roles/aiplatform.user --condition=None >/dev/null
+gcloud projects add-iam-policy-binding "$PROJECT_ID" --member "serviceAccount:$SA" \
+  --role roles/datastore.user --condition=None >/dev/null
 
 echo "== 3. Private document bucket (uniform access, public access prevention)"
 gcloud storage buckets describe "gs://$BUCKET" >/dev/null 2>&1 || \
@@ -44,12 +48,13 @@ gcloud artifacts repositories describe "$REPO" --location "$REGION" >/dev/null 2
 gcloud builds submit --tag "$IMAGE" .
 
 echo "== 5. Deploy (authenticated invocations only)"
-# max-instances=1: the local SQLite metadata store lives on the instance (see docs/LIMITATIONS.md).
-# --no-cpu-throttling: background jobs (generation, training, evaluation) keep running after the response.
+# State lives in Firestore and objects in the private bucket, so instances are stateless.
+# Background jobs run in-process: --no-cpu-throttling keeps them running after the response; max-instances 1
+# keeps a job and its progress polling on the same warm instance (see docs/LIMITATIONS.md).
 gcloud run deploy "$SERVICE" --image "$IMAGE" --region "$REGION" \
   --service-account "$SA" --no-allow-unauthenticated \
   --memory 4Gi --cpu 2 --timeout 900 --concurrency 10 --min-instances 0 --max-instances 1 --no-cpu-throttling \
-  --set-env-vars "FOUNDRY_LLM_PROVIDER=vertex,FOUNDRY_GCP_PROJECT=${PROJECT_ID},FOUNDRY_GCP_LOCATION=${REGION},FOUNDRY_GEMINI_MODEL=${MODEL},FOUNDRY_STORAGE_BACKEND=gcs,FOUNDRY_GCS_BUCKET=${BUCKET},FOUNDRY_MAX_UPLOAD_MB=15,FOUNDRY_IMAGE_PROVIDER=${IMAGE_PROVIDER:-imagen},FOUNDRY_IMAGEN_MODEL=${IMAGEN_MODEL:-imagen-3.0-capability-001}"
+  --set-env-vars "FOUNDRY_LLM_PROVIDER=vertex,FOUNDRY_GCP_PROJECT=${PROJECT_ID},FOUNDRY_GCP_LOCATION=${REGION},FOUNDRY_GEMINI_MODEL=${MODEL},FOUNDRY_DATABASE_BACKEND=firestore,FOUNDRY_STORAGE_BACKEND=gcs,FOUNDRY_GCS_BUCKET=${BUCKET},FOUNDRY_BENCHMARK_DATA_URI=gs://${BUCKET}/benchmark-data,FOUNDRY_MAX_UPLOAD_MB=15,FOUNDRY_IMAGE_PROVIDER=gemini_image,FOUNDRY_GEMINI_IMAGE_MODEL=${GEMINI_IMAGE_MODEL:-gemini-3.1-flash-image},FOUNDRY_GEMINI_IMAGE_LOCATION=global"
 
 URL=$(gcloud run services describe "$SERVICE" --region "$REGION" --format 'value(status.url)')
 echo "Deployed: $URL"
