@@ -1,528 +1,0 @@
-Updated property [core/project].
-== 1. Enable required APIs
-Operation "operations/acat.p2-965593940167-f612cf6d-843f-41bb-806f-469aa2a19f57" finished successfully.
-== 2. Least-privilege runtime service account
-Updated IAM policy for project [project-09206694-a5aa-4aef-a6a].
-Updated IAM policy for project [project-09206694-a5aa-4aef-a6a].
-== 3. Private document bucket (uniform access, public access prevention)
-== 4. Build image with Cloud Build
-Creating temporary archive of 151 file(s) totalling 1.7 MiB before compression.
-Some files were not included in the source upload.
-
-Check the gcloud log [C:\Users\HP\AppData\Roaming\gcloud\logs\2026.10.17\22.41.13.880976.log] to see which files and the contents of the
-default gcloudignore file used (see `$ gcloud topic gcloudignore` to learn
-more).
-
-Uploading tarball of [.] to [gs://project-09206694-a5aa-4aef-a6a_cloudbuild/source/1792257074.910001-cb4918ea015a4072b8f4f3eb2246978b.tgz]
-Created [https://cloudbuild.googleapis.com/v1/projects/project-09206694-a5aa-4aef-a6a/locations/global/builds/fbc79ea0-36cd-48b8-a3b0-0605021e650a].
-Logs are available at [ https://console.cloud.google.com/cloud-build/builds/fbc79ea0-36cd-48b8-a3b0-0605021e650a?project=965593940167 ].
-Waiting for build to complete. Polling interval: 1 second(s).
------------------------------ REMOTE BUILD OUTPUT ------------------------------
-starting build "fbc79ea0-36cd-48b8-a3b0-0605021e650a" using release legacy
-
-FETCHSOURCE
-Fetching storage object: gs://project-09206694-a5aa-4aef-a6a_cloudbuild/source/1792257074.910001-cb4918ea015a4072b8f4f3eb2246978b.tgz#1792257082707865
-Copying gs://project-09206694-a5aa-4aef-a6a_cloudbuild/source/1792257074.910001-cb4918ea015a4072b8f4f3eb2246978b.tgz#1792257082707865...
-/ [0 files][    0.0 B/439.1 KiB]                                                / [1 files][439.1 KiB/439.1 KiB]                                                
-Operation completed over 1 objects/439.1 KiB.
-BUILD
-Already have image (with digest): gcr.io/cloud-builders/docker
-Sending build context to Docker daemon  1.887MB
-Step 1/22 : FROM node:24-slim AS web
-24-slim: Pulling from library/node
-7fd1ebe418b5: Pulling fs layer
-fb7da8a11632: Pulling fs layer
-b9a701dba9fb: Pulling fs layer
-182ecac4702d: Pulling fs layer
-4cec569cef03: Pulling fs layer
-fb7da8a11632: Verifying Checksum
-fb7da8a11632: Download complete
-4cec569cef03: Download complete
-182ecac4702d: Download complete
-7fd1ebe418b5: Verifying Checksum
-7fd1ebe418b5: Download complete
-b9a701dba9fb: Verifying Checksum
-b9a701dba9fb: Download complete
-7fd1ebe418b5: Pull complete
-fb7da8a11632: Pull complete
-b9a701dba9fb: Pull complete
-182ecac4702d: Pull complete
-4cec569cef03: Pull complete
-Digest: sha256:a5f4366e834695d5f363b920c104953a535d3a9864d1bdf74566a0ebe01daee5
-Status: Downloaded newer image for node:24-slim
- a797d6440ed0
-Step 2/22 : WORKDIR /app/frontend
- Running in 88d134f20ee4
-Removing intermediate container 88d134f20ee4
- da1e56f9bfe8
-Step 3/22 : COPY frontend/package.json frontend/package-lock.json ./
- ca96e8d263e6
-Step 4/22 : RUN npm ci
- Running in 839ff8239511
-
-added 170 packages, and audited 171 packages in 14s
-
-23 packages are looking for funding
-  run `npm fund` for details
-
-found 0 vulnerabilities
-[91mnpm notice
-npm notice New major version of npm available! 11.19.1 -> 12.2.0
-npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.0
-npm notice To update run: npm install -g npm@12.2.0
-npm notice
-[0mRemoving intermediate container 839ff8239511
- 45525629343b
-Step 5/22 : COPY frontend/ ./
- 5e4af29c0a10
-Step 6/22 : RUN npm run build
- Running in 04de00d8e66a
-
-> frontend@0.0.0 build
-> tsc -b && vite build
-vite v8.3.4 building client environment for production...
-transforming...
-? 3237 modules transformed.
-rendering chunks...
-computing gzip size...
-dist/index.html                             1.49 kB ? gzip:   0.68 kB
-dist/assets/flow-DLioOiRN.css              15.41 kB ? gzip:   2.56 kB
-dist/assets/index-BviV8RGU.css             45.76 kB ? gzip:   9.14 kB
-dist/assets/x-BJFv_CQL.js                   0.18 kB ? gzip:   0.17 kB
-dist/assets/rolldown-runtime-XKyaHtl9.js    0.72 kB ? gzip:   0.42 kB
-dist/assets/vision-DkkauEsw.js              2.94 kB ? gzip:   1.08 kB
-dist/assets/Inspect-DZ54w6V0.js             6.11 kB ? gzip:   2.33 kB
-dist/assets/Graph-BexN3a5-.js               9.78 kB ? gzip:   3.88 kB
-dist/assets/Evaluation-BCpSZ8dc.js         10.53 kB ? gzip:   3.46 kB
-dist/assets/Viewer-BQG_FgA0.js             14.11 kB ? gzip:   5.17 kB
-dist/assets/Models-BkSy5GL8.js             15.81 kB ? gzip:   4.84 kB
-dist/assets/Studio-BLZ4Kejq.js             19.72 kB ? gzip:   6.38 kB
-dist/assets/flow-BfJ1x-2d.js              125.56 kB ? gzip:  40.18 kB
-dist/assets/index-X1_RgVBu.js             429.97 kB ? gzip: 129.93 kB
-dist/assets/charts-BcA37MhI.js            431.26 kB ? gzip: 124.58 kB
-dist/assets/three-DgtUCeU4.js             978.88 kB ? gzip: 261.40 kB
-
-? built in 3.36s
-Removing intermediate container 04de00d8e66a
- 07cab8050299
-Step 7/22 : FROM python:3.12-slim
-3.12-slim: Pulling from library/python
-ecc510c1e359: Already exists
-75b6a36c64a1: Pulling fs layer
-6912e23eb445: Pulling fs layer
-bbc5a1223747: Pulling fs layer
-bbc5a1223747: Verifying Checksum
-bbc5a1223747: Download complete
-6912e23eb445: Verifying Checksum
-6912e23eb445: Download complete
-75b6a36c64a1: Verifying Checksum
-75b6a36c64a1: Download complete
-75b6a36c64a1: Pull complete
-6912e23eb445: Pull complete
-bbc5a1223747: Pull complete
-Digest: sha256:a6e34c598f2467ed0e9a8d349809fcd8b5c603269512df273a0bb1784edc11b1
-Status: Downloaded newer image for python:3.12-slim
- df18428df8a0
-Step 8/22 : ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1     FOUNDRY_ENVIRONMENT=production     FOUNDRY_DATA_DIR=/tmp/foundry     FOUNDRY_FRONTEND_DIST=/app/frontend/dist     FOUNDRY_SAMPLES_DIR=/app/data/samples     FOUNDRY_BENCHMARKS_DIR=/app/data/benchmarks     FOUNDRY_MODEL_CACHE_DIR=/app/model_cache     FOUNDRY_JOB_MODE=thread     FOUNDRY_EVALUATION_DIR=/app/data/evaluation     FOUNDRY_EVALUATION_RESULTS_DIR=/tmp/foundry/evaluation     PORT=8080
- Running in 80d22bac4c2d
-Removing intermediate container 80d22bac4c2d
- 13fc929d418e
-Step 9/22 : WORKDIR /app
- Running in 7ece2d797dfa
-Removing intermediate container 7ece2d797dfa
- 0e427be1eea1
-Step 10/22 : COPY backend/requirements.txt backend/requirements.txt
- 55769b69e694
-Step 11/22 : RUN pip install --no-cache-dir -r backend/requirements.txt
- Running in a48f2f257d9a
-Looking in indexes: https://pypi.org/simple, https://download.pytorch.org/whl/cpu
-Collecting fastapi==0.141.1 (from -r backend/requirements.txt (line 2))
-  Downloading fastapi-0.141.1-py3-none-any.whl.metadata (27 kB)
-Collecting uvicorn==0.54.0 (from uvicorn[standard]==0.54.0->-r backend/requirements.txt (line 3))
-  Downloading uvicorn-0.54.0-py3-none-any.whl.metadata (6.6 kB)
-Collecting pydantic==2.14.1 (from -r backend/requirements.txt (line 4))
-  Downloading pydantic-2.14.1-py3-none-any.whl.metadata (133 kB)
-Collecting pydantic-settings==2.16.0 (from -r backend/requirements.txt (line 5))
-  Downloading pydantic_settings-2.16.0-py3-none-any.whl.metadata (4.0 kB)
-Collecting python-multipart==0.0.32 (from -r backend/requirements.txt (line 6))
-  Downloading python_multipart-0.0.32-py3-none-any.whl.metadata (2.1 kB)
-Collecting pandas==3.0.6 (from -r backend/requirements.txt (line 7))
-  Downloading pandas-3.0.6-cp312-cp312-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl.metadata (79 kB)
-Collecting pymupdf==1.28.2 (from -r backend/requirements.txt (line 8))
-  Downloading pymupdf-1.28.2-cp310-abi3-manylinux_2_28_x86_64.whl.metadata (26 kB)
-Collecting openpyxl==3.1.5 (from -r backend/requirements.txt (line 9))
-  Downloading openpyxl-3.1.5-py2.py3-none-any.whl.metadata (2.5 kB)
-Collecting networkx==3.7 (from -r backend/requirements.txt (line 10))
-  Downloading networkx-3.7-py3-none-any.whl.metadata (6.7 kB)
-Collecting google-genai==2.31.0 (from -r backend/requirements.txt (line 11))
-  Downloading google_genai-2.31.0-py3-none-any.whl.metadata (58 kB)
-Collecting google-cloud-storage==3.17.1 (from -r backend/requirements.txt (line 12))
-  Downloading google_cloud_storage-3.17.1-py3-none-any.whl.metadata (14 kB)
-Collecting torch==2.14.1 (from -r backend/requirements.txt (line 15))
-  Downloading https://download-r2.pytorch.org/whl/cpu/torch-2.14.1%2Bcpu-cp312-cp312-manylinux_2_28_x86_64.whl.metadata (37 kB)
-Collecting torchvision==0.29.1 (from -r backend/requirements.txt (line 16))
-  Downloading https://download-r2.pytorch.org/whl/cpu/torchvision-0.29.1%2Bcpu-cp312-cp312-manylinux_2_28_x86_64.whl.metadata (5.7 kB)
-Collecting numpy==2.5.4 (from -r backend/requirements.txt (line 17))
-  Downloading numpy-2.5.4-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (6.6 kB)
-Collecting pillow==12.3.0 (from -r backend/requirements.txt (line 18))
-  Downloading pillow-12.3.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (9.1 kB)
-Collecting opencv-python-headless==5.0.0.93 (from -r backend/requirements.txt (line 19))
-  Downloading opencv_python_headless-5.0.0.93-cp37-abi3-manylinux_2_28_x86_64.whl.metadata (19 kB)
-Collecting scikit-learn==1.9.1 (from -r backend/requirements.txt (line 20))
-  Downloading scikit_learn-1.9.1-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (9.3 kB)
-Collecting scipy==1.18.1 (from -r backend/requirements.txt (line 21))
-  Downloading scipy-1.18.1-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (62 kB)
-Collecting google-adk==2.12.0 (from -r backend/requirements.txt (line 24))
-  Downloading google_adk-2.12.0-py3-none-any.whl.metadata (26 kB)
-Collecting google-api-core==2.34.0 (from -r backend/requirements.txt (line 25))
-  Downloading google_api_core-2.34.0-py3-none-any.whl.metadata (2.9 kB)
-Collecting google-cloud-firestore==2.34.1 (from -r backend/requirements.txt (line 27))
-  Downloading google_cloud_firestore-2.34.1-py3-none-any.whl.metadata (9.5 kB)
-Collecting starlette>=0.46.0 (from fastapi==0.141.1->-r backend/requirements.txt (line 2))
-  Downloading starlette-1.8.0-py3-none-any.whl.metadata (6.6 kB)
-Collecting typing-extensions>=4.8.0 (from fastapi==0.141.1->-r backend/requirements.txt (line 2))
-  Downloading typing_extensions-4.16.0-py3-none-any.whl.metadata (3.3 kB)
-Collecting typing-inspection>=0.4.2 (from fastapi==0.141.1->-r backend/requirements.txt (line 2))
-  Downloading typing_inspection-0.4.4-py3-none-any.whl.metadata (2.6 kB)
-Collecting annotated-doc>=0.0.2 (from fastapi==0.141.1->-r backend/requirements.txt (line 2))
-  Downloading annotated_doc-0.0.5-py3-none-any.whl.metadata (6.5 kB)
-Collecting click>=7.0 (from uvicorn==0.54.0->uvicorn[standard]==0.54.0->-r backend/requirements.txt (line 3))
-  Downloading click-8.5.0-py3-none-any.whl.metadata (2.6 kB)
-Collecting h11>=0.8 (from uvicorn==0.54.0->uvicorn[standard]==0.54.0->-r backend/requirements.txt (line 3))
-  Downloading h11-0.16.0-py3-none-any.whl.metadata (8.3 kB)
-Collecting annotated-types>=0.6.0 (from pydantic==2.14.1->-r backend/requirements.txt (line 4))
-  Downloading annotated_types-0.8.0-py3-none-any.whl.metadata (15 kB)
-Collecting pydantic-core==2.50.1 (from pydantic==2.14.1->-r backend/requirements.txt (line 4))
-  Downloading pydantic_core-2.50.1-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl.metadata (6.5 kB)
-Collecting python-dotenv>=1.2.2 (from pydantic-settings==2.16.0->-r backend/requirements.txt (line 5))
-  Downloading python_dotenv-1.2.4-py3-none-any.whl.metadata (29 kB)
-Collecting python-dateutil>=2.8.2 (from pandas==3.0.6->-r backend/requirements.txt (line 7))
-  Downloading python_dateutil-2.9.0.post0-py2.py3-none-any.whl.metadata (8.4 kB)
-Collecting et-xmlfile (from openpyxl==3.1.5->-r backend/requirements.txt (line 9))
-  Downloading et_xmlfile-2.0.0-py3-none-any.whl.metadata (2.7 kB)
-Collecting anyio<5.0.0,>=4.8.0 (from google-genai==2.31.0->-r backend/requirements.txt (line 11))
-  Downloading anyio-4.15.1-py3-none-any.whl.metadata (4.7 kB)
-Collecting google-auth<3.0.0,>=2.56.0 (from google-auth[requests]<3.0.0,>=2.56.0->google-genai==2.31.0->-r backend/requirements.txt (line 11))
-  Downloading google_auth-2.62.0-py3-none-any.whl.metadata (6.0 kB)
-Collecting httpx<1.0.0,>=0.28.1 (from google-genai==2.31.0->-r backend/requirements.txt (line 11))
-  Downloading httpx-0.28.1-py3-none-any.whl.metadata (7.1 kB)
-Collecting requests<3.0.0,>=2.28.1 (from google-genai==2.31.0->-r backend/requirements.txt (line 11))
-  Downloading requests-2.34.2-py3-none-any.whl.metadata (4.8 kB)
-Collecting tenacity<9.2.0,>=8.2.3 (from google-genai==2.31.0->-r backend/requirements.txt (line 11))
-  Downloading tenacity-9.1.4-py3-none-any.whl.metadata (1.2 kB)
-Collecting websockets<17.0,>=13.0.0 (from google-genai==2.31.0->-r backend/requirements.txt (line 11))
-  Downloading websockets-16.1.1-cp312-cp312-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl.metadata (6.8 kB)
-Collecting distro<2,>=1.7.0 (from google-genai==2.31.0->-r backend/requirements.txt (line 11))
-  Downloading distro-1.9.0-py3-none-any.whl.metadata (6.8 kB)
-Collecting sniffio (from google-genai==2.31.0->-r backend/requirements.txt (line 11))
-  Downloading sniffio-1.3.1-py3-none-any.whl.metadata (3.9 kB)
-Collecting google-cloud-core<3.0.0,>=2.4.2 (from google-cloud-storage==3.17.1->-r backend/requirements.txt (line 12))
-  Downloading google_cloud_core-2.8.0-py3-none-any.whl.metadata (2.9 kB)
-Collecting google-resumable-media<3.0.0,>=2.7.2 (from google-cloud-storage==3.17.1->-r backend/requirements.txt (line 12))
-  Downloading google_resumable_media-2.11.0-py3-none-any.whl.metadata (2.3 kB)
-Collecting google-crc32c<2.0.0,>=1.6.0 (from google-cloud-storage==3.17.1->-r backend/requirements.txt (line 12))
-  Downloading google_crc32c-1.9.0-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (2.2 kB)
-Collecting filelock (from torch==2.14.1->-r backend/requirements.txt (line 15))
-  Downloading filelock-4.2.1-py3-none-any.whl.metadata (2.0 kB)
-Collecting setuptools>=77.0.3 (from torch==2.14.1->-r backend/requirements.txt (line 15))
-  Downloading setuptools-84.0.0-py3-none-any.whl.metadata (6.6 kB)
-Collecting sympy>=1.13.3 (from torch==2.14.1->-r backend/requirements.txt (line 15))
-  Downloading sympy-1.14.0-py3-none-any.whl.metadata (12 kB)
-Collecting jinja2 (from torch==2.14.1->-r backend/requirements.txt (line 15))
-  Downloading https://download.pytorch.org/whl/jinja2-3.1.6-py3-none-any.whl.metadata (2.9 kB)
-Collecting fsspec>=0.8.5 (from torch==2.14.1->-r backend/requirements.txt (line 15))
-  Downloading fsspec-2026.9.0-py3-none-any.whl.metadata (10 kB)
-Collecting joblib>=1.4.0 (from scikit-learn==1.9.1->-r backend/requirements.txt (line 20))
-  Downloading joblib-1.6.0-py3-none-any.whl.metadata (6.5 kB)
-Collecting narwhals>=2.0.1 (from scikit-learn==1.9.1->-r backend/requirements.txt (line 20))
-  Downloading narwhals-2.27.1-py3-none-any.whl.metadata (15 kB)
-Collecting threadpoolctl>=3.5.0 (from scikit-learn==1.9.1->-r backend/requirements.txt (line 20))
-  Downloading threadpoolctl-3.7.0-py3-none-any.whl.metadata (24 kB)
-Collecting aiosqlite>=0.21 (from google-adk==2.12.0->-r backend/requirements.txt (line 24))
-  Downloading aiosqlite-0.22.1-py3-none-any.whl.metadata (4.3 kB)
-Collecting authlib<2,>=1.6.6 (from google-adk==2.12.0->-r backend/requirements.txt (line 24))
-  Downloading authlib-1.9.1-py2.py3-none-any.whl.metadata (10 kB)
-Collecting cryptography>=42 (from google-adk==2.12.0->-r backend/requirements.txt (line 24))
-  Downloading cryptography-50.0.2-cp311-abi3-manylinux_2_34_x86_64.whl.metadata (4.4 kB)
-Collecting graphviz<1,>=0.20.2 (from google-adk==2.12.0->-r backend/requirements.txt (line 24))
-  Downloading graphviz-0.21-py3-none-any.whl.metadata (12 kB)
-Collecting jsonschema<5,>=4.23 (from google-adk==2.12.0->-r backend/requirements.txt (line 24))
-  Downloading jsonschema-4.26.0-py3-none-any.whl.metadata (7.6 kB)
-Collecting opentelemetry-api<=1.42.1,>=1.39 (from google-adk==2.12.0->-r backend/requirements.txt (line 24))
-  Downloading opentelemetry_api-1.42.1-py3-none-any.whl.metadata (1.4 kB)
-Collecting opentelemetry-sdk<=1.42.1,>=1.39 (from google-adk==2.12.0->-r backend/requirements.txt (line 24))
-  Downloading opentelemetry_sdk-1.42.1-py3-none-any.whl.metadata (1.7 kB)
-Collecting packaging>=21 (from google-adk==2.12.0->-r backend/requirements.txt (line 24))
-  Downloading packaging-26.3-py3-none-any.whl.metadata (3.5 kB)
-Collecting pyyaml<7,>=6.0.2 (from google-adk==2.12.0->-r backend/requirements.txt (line 24))
-  Downloading pyyaml-6.0.3-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (2.4 kB)
-Collecting watchdog<7,>=6 (from google-adk==2.12.0->-r backend/requirements.txt (line 24))
-  Downloading watchdog-6.0.0-py3-none-manylinux2014_x86_64.whl.metadata (44 kB)
-Collecting websockets<17.0,>=13.0.0 (from google-genai==2.31.0->-r backend/requirements.txt (line 11))
-  Downloading websockets-15.0.1-cp312-cp312-manylinux_2_5_x86_64.manylinux1_x86_64.manylinux_2_17_x86_64.manylinux2014_x86_64.whl.metadata (6.8 kB)
-Collecting googleapis-common-protos<2.0.0,>=1.69.2 (from google-api-core==2.34.0->-r backend/requirements.txt (line 25))
-  Downloading googleapis_common_protos-1.75.5-py3-none-any.whl.metadata (8.5 kB)
-Collecting protobuf<8.0.0,>=6.33.5 (from google-api-core==2.34.0->-r backend/requirements.txt (line 25))
-  Downloading protobuf-7.36.2-cp310-abi3-manylinux2014_x86_64.whl.metadata (595 bytes)
-Collecting proto-plus<2.0.0,>=1.26.1 (from google-api-core==2.34.0->-r backend/requirements.txt (line 25))
-  Downloading proto_plus-1.29.0-py3-none-any.whl.metadata (2.2 kB)
-Collecting grpcio<2.0.0,>=1.59.0 (from google-cloud-firestore==2.34.1->-r backend/requirements.txt (line 27))
-  Downloading grpcio-1.84.0-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (3.8 kB)
-Collecting httptools>=0.8.0 (from uvicorn[standard]==0.54.0->-r backend/requirements.txt (line 3))
-  Downloading httptools-0.9.0-cp312-cp312-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl.metadata (3.5 kB)
-Collecting uvloop>=0.15.1 (from uvicorn[standard]==0.54.0->-r backend/requirements.txt (line 3))
-  Downloading uvloop-0.23.0-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (5.1 kB)
-Collecting watchfiles>=0.20 (from uvicorn[standard]==0.54.0->-r backend/requirements.txt (line 3))
-  Downloading watchfiles-1.3.0-cp310-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl.metadata (4.9 kB)
-Collecting idna>=2.8 (from anyio<5.0.0,>=4.8.0->google-genai==2.31.0->-r backend/requirements.txt (line 11))
-  Downloading idna-3.20-py3-none-any.whl.metadata (7.2 kB)
-Collecting joserfc>=1.6.8 (from authlib<2,>=1.6.6->google-adk==2.12.0->-r backend/requirements.txt (line 24))
-  Downloading joserfc-1.7.5-py3-none-any.whl.metadata (3.1 kB)
-Collecting cffi>=2.0.0 (from cryptography>=42->google-adk==2.12.0->-r backend/requirements.txt (line 24))
-  Downloading cffi-2.1.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (2.5 kB)
-Collecting grpcio-status<2.0.0,>=1.59.0 (from google-api-core[grpc]<3.0.0,>=2.28.0->google-cloud-firestore==2.34.1->-r backend/requirements.txt (line 27))
-  Downloading grpcio_status-1.84.0-py3-none-any.whl.metadata (1.3 kB)
-Collecting pyasn1-modules>=0.2.1 (from google-auth<3.0.0,>=2.56.0->google-auth[requests]<3.0.0,>=2.56.0->google-genai==2.31.0->-r backend/requirements.txt (line 11))
-  Downloading pyasn1_modules-0.4.2-py3-none-any.whl.metadata (3.5 kB)
-Collecting certifi (from httpx<1.0.0,>=0.28.1->google-genai==2.31.0->-r backend/requirements.txt (line 11))
-  Downloading certifi-2026.7.22-py3-none-any.whl.metadata (2.5 kB)
-Collecting httpcore==1.* (from httpx<1.0.0,>=0.28.1->google-genai==2.31.0->-r backend/requirements.txt (line 11))
-  Downloading httpcore-1.0.9-py3-none-any.whl.metadata (21 kB)
-Collecting cloudpickle>=3.0 (from joblib>=1.4.0->scikit-learn==1.9.1->-r backend/requirements.txt (line 20))
-  Downloading cloudpickle-3.1.2-py3-none-any.whl.metadata (7.1 kB)
-Collecting attrs>=22.2.0 (from jsonschema<5,>=4.23->google-adk==2.12.0->-r backend/requirements.txt (line 24))
-  Downloading attrs-26.1.0-py3-none-any.whl.metadata (8.8 kB)
-Collecting jsonschema-specifications>=2023.03.6 (from jsonschema<5,>=4.23->google-adk==2.12.0->-r backend/requirements.txt (line 24))
-  Downloading jsonschema_specifications-2025.9.1-py3-none-any.whl.metadata (2.9 kB)
-Collecting referencing>=0.28.4 (from jsonschema<5,>=4.23->google-adk==2.12.0->-r backend/requirements.txt (line 24))
-  Downloading referencing-0.37.0-py3-none-any.whl.metadata (2.8 kB)
-Collecting rpds-py>=0.25.0 (from jsonschema<5,>=4.23->google-adk==2.12.0->-r backend/requirements.txt (line 24))
-  Downloading rpds_py-2026.9.1-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl.metadata (4.1 kB)
-Collecting opentelemetry-semantic-conventions==0.63b1 (from opentelemetry-sdk<=1.42.1,>=1.39->google-adk==2.12.0->-r backend/requirements.txt (line 24))
-  Downloading opentelemetry_semantic_conventions-0.63b1-py3-none-any.whl.metadata (2.4 kB)
-Collecting six>=1.5 (from python-dateutil>=2.8.2->pandas==3.0.6->-r backend/requirements.txt (line 7))
-  Downloading six-1.17.0-py2.py3-none-any.whl.metadata (1.7 kB)
-Collecting charset_normalizer<4,>=2 (from requests<3.0.0,>=2.28.1->google-genai==2.31.0->-r backend/requirements.txt (line 11))
-  Downloading charset_normalizer-3.5.2-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (46 kB)
-Collecting urllib3<3,>=1.26 (from requests<3.0.0,>=2.28.1->google-genai==2.31.0->-r backend/requirements.txt (line 11))
-  Downloading urllib3-2.8.0-py3-none-any.whl.metadata (7.4 kB)
-Collecting mpmath<1.4,>=1.1.0 (from sympy>=1.13.3->torch==2.14.1->-r backend/requirements.txt (line 15))
-  Downloading mpmath-1.3.0-py3-none-any.whl.metadata (8.6 kB)
-Collecting MarkupSafe>=2.0 (from jinja2->torch==2.14.1->-r backend/requirements.txt (line 15))
-  Downloading markupsafe-3.0.4-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (2.7 kB)
-Collecting pycparser (from cffi>=2.0.0->cryptography>=42->google-adk==2.12.0->-r backend/requirements.txt (line 24))
-  Downloading pycparser-3.11-py3-none-any.whl.metadata (8.2 kB)
-Collecting pyasn1<0.7.0,>=0.6.1 (from pyasn1-modules>=0.2.1->google-auth<3.0.0,>=2.56.0->google-auth[requests]<3.0.0,>=2.56.0->google-genai==2.31.0->-r backend/requirements.txt (line 11))
-  Downloading pyasn1-0.6.4-py3-none-any.whl.metadata (8.4 kB)
-Downloading fastapi-0.141.1-py3-none-any.whl (131 kB)
-Downloading uvicorn-0.54.0-py3-none-any.whl (87 kB)
-Downloading pydantic-2.14.1-py3-none-any.whl (488 kB)
-Downloading pydantic_settings-2.16.0-py3-none-any.whl (80 kB)
-Downloading python_multipart-0.0.32-py3-none-any.whl (30 kB)
-Downloading pandas-3.0.6-cp312-cp312-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl (10.8 MB)
-   ???????????????????????????????????????? 10.8/10.8 MB 29.1 MB/s eta 0:00:00
-Downloading pymupdf-1.28.2-cp310-abi3-manylinux_2_28_x86_64.whl (25.8 MB)
-   ???????????????????????????????????????? 25.8/25.8 MB 35.0 MB/s eta 0:00:00
-Downloading openpyxl-3.1.5-py2.py3-none-any.whl (250 kB)
-Downloading networkx-3.7-py3-none-any.whl (2.1 MB)
-   ???????????????????????????????????????? 2.1/2.1 MB 37.4 MB/s eta 0:00:00
-Downloading google_genai-2.31.0-py3-none-any.whl (1.2 MB)
-   ???????????????????????????????????????? 1.2/1.2 MB 34.6 MB/s eta 0:00:00
-Downloading google_cloud_storage-3.17.1-py3-none-any.whl (345 kB)
-Downloading https://download-r2.pytorch.org/whl/cpu/torch-2.14.1%2Bcpu-cp312-cp312-manylinux_2_28_x86_64.whl (196.3 MB)
-   ??????????????????????????????????????? 196.3/196.3 MB 260.6 MB/s eta 0:00:00
-Downloading https://download-r2.pytorch.org/whl/cpu/torchvision-0.29.1%2Bcpu-cp312-cp312-manylinux_2_28_x86_64.whl (1.7 MB)
-   ???????????????????????????????????????? 1.7/1.7 MB 347.6 MB/s eta 0:00:00
-Downloading numpy-2.5.4-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (16.7 MB)
-   ???????????????????????????????????????? 16.7/16.7 MB 42.5 MB/s eta 0:00:00
-Downloading pillow-12.3.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (6.9 MB)
-   ???????????????????????????????????????? 6.9/6.9 MB 44.4 MB/s eta 0:00:00
-Downloading opencv_python_headless-5.0.0.93-cp37-abi3-manylinux_2_28_x86_64.whl (61.2 MB)
-   ???????????????????????????????????????? 61.2/61.2 MB 53.3 MB/s eta 0:00:00
-Downloading scikit_learn-1.9.1-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (9.2 MB)
-   ???????????????????????????????????????? 9.2/9.2 MB 60.1 MB/s eta 0:00:00
-Downloading scipy-1.18.1-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (35.3 MB)
-   ???????????????????????????????????????? 35.3/35.3 MB 64.5 MB/s eta 0:00:00
-Downloading google_adk-2.12.0-py3-none-any.whl (5.0 MB)
-   ???????????????????????????????????????? 5.0/5.0 MB 65.9 MB/s eta 0:00:00
-Downloading google_api_core-2.34.0-py3-none-any.whl (180 kB)
-Downloading google_cloud_firestore-2.34.1-py3-none-any.whl (443 kB)
-Downloading pydantic_core-2.50.1-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (2.2 MB)
-   ???????????????????????????????????????? 2.2/2.2 MB 65.3 MB/s eta 0:00:00
-Downloading aiosqlite-0.22.1-py3-none-any.whl (17 kB)
-Downloading annotated_doc-0.0.5-py3-none-any.whl (5.3 kB)
-Downloading annotated_types-0.8.0-py3-none-any.whl (13 kB)
-Downloading anyio-4.15.1-py3-none-any.whl (132 kB)
-Downloading authlib-1.9.1-py2.py3-none-any.whl (266 kB)
-Downloading click-8.5.0-py3-none-any.whl (125 kB)
-Downloading cryptography-50.0.2-cp311-abi3-manylinux_2_34_x86_64.whl (4.8 MB)
-   ???????????????????????????????????????? 4.8/4.8 MB 66.8 MB/s eta 0:00:00
-Downloading distro-1.9.0-py3-none-any.whl (20 kB)
-Downloading fsspec-2026.9.0-py3-none-any.whl (221 kB)
-Downloading google_auth-2.62.0-py3-none-any.whl (267 kB)
-Downloading google_cloud_core-2.8.0-py3-none-any.whl (31 kB)
-Downloading google_crc32c-1.9.0-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (36 kB)
-Downloading google_resumable_media-2.11.0-py3-none-any.whl (81 kB)
-Downloading googleapis_common_protos-1.75.5-py3-none-any.whl (307 kB)
-Downloading graphviz-0.21-py3-none-any.whl (47 kB)
-Downloading grpcio-1.84.0-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (7.2 MB)
-   ???????????????????????????????????????? 7.2/7.2 MB 68.4 MB/s eta 0:00:00
-Downloading h11-0.16.0-py3-none-any.whl (37 kB)
-Downloading httptools-0.9.0-cp312-cp312-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl (552 kB)
-   ???????????????????????????????????????? 552.8/552.8 kB 91.4 MB/s eta 0:00:00
-Downloading httpx-0.28.1-py3-none-any.whl (73 kB)
-Downloading httpcore-1.0.9-py3-none-any.whl (78 kB)
-Downloading joblib-1.6.0-py3-none-any.whl (306 kB)
-Downloading jsonschema-4.26.0-py3-none-any.whl (90 kB)
-Downloading narwhals-2.27.1-py3-none-any.whl (483 kB)
-Downloading opentelemetry_api-1.42.1-py3-none-any.whl (61 kB)
-Downloading opentelemetry_sdk-1.42.1-py3-none-any.whl (170 kB)
-Downloading opentelemetry_semantic_conventions-0.63b1-py3-none-any.whl (203 kB)
-Downloading packaging-26.3-py3-none-any.whl (129 kB)
-Downloading proto_plus-1.29.0-py3-none-any.whl (50 kB)
-Downloading protobuf-7.36.2-cp310-abi3-manylinux2014_x86_64.whl (343 kB)
-Downloading python_dateutil-2.9.0.post0-py2.py3-none-any.whl (229 kB)
-Downloading python_dotenv-1.2.4-py3-none-any.whl (23 kB)
-Downloading pyyaml-6.0.3-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (807 kB)
-   ???????????????????????????????????????? 807.9/807.9 kB 60.8 MB/s eta 0:00:00
-Downloading requests-2.34.2-py3-none-any.whl (73 kB)
-Downloading setuptools-84.0.0-py3-none-any.whl (818 kB)
-   ???????????????????????????????????????? 818.2/818.2 kB 56.4 MB/s eta 0:00:00
-Downloading starlette-1.8.0-py3-none-any.whl (79 kB)
-Downloading sympy-1.14.0-py3-none-any.whl (6.3 MB)
-   ???????????????????????????????????????? 6.3/6.3 MB 70.8 MB/s eta 0:00:00
-Downloading tenacity-9.1.4-py3-none-any.whl (28 kB)
-Downloading threadpoolctl-3.7.0-py3-none-any.whl (26 kB)
-Downloading typing_extensions-4.16.0-py3-none-any.whl (45 kB)
-Downloading typing_inspection-0.4.4-py3-none-any.whl (14 kB)
-Downloading uvloop-0.23.0-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (4.5 MB)
-   ???????????????????????????????????????? 4.5/4.5 MB 70.5 MB/s eta 0:00:00
-Downloading watchdog-6.0.0-py3-none-manylinux2014_x86_64.whl (79 kB)
-Downloading watchfiles-1.3.0-cp310-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (458 kB)
-Downloading websockets-15.0.1-cp312-cp312-manylinux_2_5_x86_64.manylinux1_x86_64.manylinux_2_17_x86_64.manylinux2014_x86_64.whl (182 kB)
-Downloading et_xmlfile-2.0.0-py3-none-any.whl (18 kB)
-Downloading filelock-4.2.1-py3-none-any.whl (162 kB)
-Downloading https://download.pytorch.org/whl/jinja2-3.1.6-py3-none-any.whl (134 kB)
-Downloading sniffio-1.3.1-py3-none-any.whl (10 kB)
-Downloading attrs-26.1.0-py3-none-any.whl (67 kB)
-Downloading certifi-2026.7.22-py3-none-any.whl (136 kB)
-Downloading cffi-2.1.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (221 kB)
-Downloading charset_normalizer-3.5.2-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (257 kB)
-Downloading cloudpickle-3.1.2-py3-none-any.whl (22 kB)
-Downloading grpcio_status-1.84.0-py3-none-any.whl (14 kB)
-Downloading idna-3.20-py3-none-any.whl (69 kB)
-Downloading joserfc-1.7.5-py3-none-any.whl (71 kB)
-Downloading jsonschema_specifications-2025.9.1-py3-none-any.whl (18 kB)
-Downloading markupsafe-3.0.4-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (22 kB)
-Downloading mpmath-1.3.0-py3-none-any.whl (536 kB)
-   ???????????????????????????????????????? 536.2/536.2 kB 84.9 MB/s eta 0:00:00
-Downloading pyasn1_modules-0.4.2-py3-none-any.whl (181 kB)
-Downloading referencing-0.37.0-py3-none-any.whl (26 kB)
-Downloading rpds_py-2026.9.1-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (371 kB)
-Downloading six-1.17.0-py2.py3-none-any.whl (11 kB)
-Downloading urllib3-2.8.0-py3-none-any.whl (135 kB)
-Downloading pyasn1-0.6.4-py3-none-any.whl (84 kB)
-Downloading pycparser-3.11-py3-none-any.whl (51 kB)
-Installing collected packages: mpmath, websockets, watchdog, uvloop, urllib3, typing-extensions, threadpoolctl, tenacity, sympy, sniffio, six, setuptools, rpds-py, pyyaml, python-multipart, python-dotenv, pymupdf, pycparser, pyasn1, protobuf, pillow, packaging, numpy, networkx, narwhals, MarkupSafe, idna, httptools, h11, graphviz, google-crc32c, fsspec, filelock, et-xmlfile, distro, cloudpickle, click, charset_normalizer, certifi, attrs, annotated-types, annotated-doc, aiosqlite, uvicorn, typing-inspection, scipy, requests, referencing, python-dateutil, pydantic-core, pyasn1-modules, proto-plus, opentelemetry-api, openpyxl, opencv-python-headless, joblib, jinja2, httpcore, grpcio, googleapis-common-protos, google-resumable-media, cffi, anyio, watchfiles, torch, starlette, scikit-learn, pydantic, pandas, opentelemetry-semantic-conventions, jsonschema-specifications, httpx, grpcio-status, cryptography, torchvision, pydantic-settings, opentelemetry-sdk, jsonschema, joserfc, google-auth, fastapi, google-api-core, authlib, google-genai, google-cloud-core, google-cloud-storage, google-cloud-firestore, google-adk
-Successfully installed MarkupSafe-3.0.4 aiosqlite-0.22.1 annotated-doc-0.0.5 annotated-types-0.8.0 anyio-4.15.1 attrs-26.1.0 authlib-1.9.1 certifi-2026.7.22 cffi-2.1.1 charset_normalizer-3.5.2 click-8.5.0 cloudpickle-3.1.2 cryptography-50.0.2 distro-1.9.0 et-xmlfile-2.0.0 fastapi-0.141.1 filelock-4.2.1 fsspec-2026.9.0 google-adk-2.12.0 google-api-core-2.34.0 google-auth-2.62.0 google-cloud-core-2.8.0 google-cloud-firestore-2.34.1 google-cloud-storage-3.17.1 google-crc32c-1.9.0 google-genai-2.31.0 google-resumable-media-2.11.0 googleapis-common-protos-1.75.5 graphviz-0.21 grpcio-1.84.0 grpcio-status-1.84.0 h11-0.16.0 httpcore-1.0.9 httptools-0.9.0 httpx-0.28.1 idna-3.20 jinja2-3.1.6 joblib-1.6.0 joserfc-1.7.5 jsonschema-4.26.0 jsonschema-specifications-2025.9.1 mpmath-1.3.0 narwhals-2.27.1 networkx-3.7 numpy-2.5.4 opencv-python-headless-5.0.0.93 openpyxl-3.1.5 opentelemetry-api-1.42.1 opentelemetry-sdk-1.42.1 opentelemetry-semantic-conventions-0.63b1 packaging-26.3 pandas-3.0.6 pillow-12.3.0 proto-plus-1.29.0 protobuf-7.36.2 pyasn1-0.6.4 pyasn1-modules-0.4.2 pycparser-3.11 pydantic-2.14.1 pydantic-core-2.50.1 pydantic-settings-2.16.0 pymupdf-1.28.2 python-dateutil-2.9.0.post0 python-dotenv-1.2.4 python-multipart-0.0.32 pyyaml-6.0.3 referencing-0.37.0 requests-2.34.2 rpds-py-2026.9.1 scikit-learn-1.9.1 scipy-1.18.1 setuptools-84.0.0 six-1.17.0 sniffio-1.3.1 starlette-1.8.0 sympy-1.14.0 tenacity-9.1.4 threadpoolctl-3.7.0 torch-2.14.1+cpu torchvision-0.29.1+cpu typing-extensions-4.16.0 typing-inspection-0.4.4 urllib3-2.8.0 uvicorn-0.54.0 uvloop-0.23.0 watchdog-6.0.0 watchfiles-1.3.0 websockets-15.0.1
-[91mWARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.
-[0m[91m
-[notice] A new release of pip is available: 25.0.1 -> 26.2.1
-[notice] To update, run: pip install --upgrade pip
-[0mRemoving intermediate container a48f2f257d9a
- 72d1fdd1cb23
-Step 12/22 : RUN python -c "import torch, torchvision; torch.hub.set_dir('/app/model_cache'); torchvision.models.resnet18(weights=torchvision.models.ResNet18_Weights.IMAGENET1K_V1)"
- Running in a17e2dc9cf38
-Downloading: "https://download.pytorch.org/models/resnet18-f37072fd.pth" to /app/model_cache/checkpoints/resnet18-f37072fd.pth
-[91m0.3%[0m[91m0.6%[0m[91m0.8%[0m[91m1.1%[0m[91m1.4%[0m[91m1.7%[0m[91m2.0%[0m[91m2.2%[0m[91m2.5%[0m[91m2.8%[0m[91m3.1%[0m[91m3.4%[0m[91m3.6%[0m[91m3.9%[0m[91m4.2%[0m[91m4.5%[0m[91m4.8%[0m[91m5.0%[0m[91m5.3%[0m[91m5.6%[0m[91m5.9%[0m[91m6.2%[0m[91m6.4%[0m[91m6.7%[0m[91m7.0%[0m[91m7.3%[0m[91m7.6%[0m[91m7.8%[0m[91m8.1%[0m[91m8.4%[0m[91m8.7%[0m[91m9.0%[0m[91m9.2%[0m[91m9.5%[0m[91m9.8%[0m[91m10.1%[0m[91m10.4%[0m[91m10.6%[0m[91m10.9%[0m[91m11.2%[0m[91m11.5%[0m[91m11.8%[0m[91m12.0%[0m[91m12.3%[0m[91m12.6%[0m[91m12.9%[0m[91m13.2%[0m[91m13.4%[0m[91m13.7%[0m[91m14.0%[0m[91m14.3%[0m[91m14.6%[0m[91m14.8%[0m[91m15.1%[0m[91m15.4%[0m[91m15.7%[0m[91m16.0%[0m[91m16.2%[0m[91m16.5%[0m[91m16.8%[0m[91m17.1%[0m[91m17.4%[0m[91m17.6%[0m[91m17.9%[0m[91m18.2%[0m[91m18.5%[0m[91m18.8%[0m[91m19.0%[0m[91m19.3%[0m[91m19.6%[0m[91m19.9%[0m[91m20.2%[0m[91m20.4%[0m[91m20.7%[0m[91m21.0%[0m[91m21.3%[0m[91m21.6%[0m[91m21.8%[0m[91m22.1%[0m[91m22.4%[0m[91m22.7%[0m[91m23.0%[0m[91m23.2%[0m[91m23.5%[0m[91m23.8%[0m[91m24.1%[0m[91m24.4%[0m[91m24.6%[0m[91m24.9%[0m[91m25.2%[0m[91m25.5%[0m[91m25.7%[0m[91m26.0%[0m[91m26.3%[0m[91m26.6%[0m[91m26.9%[0m[91m27.1%[0m[91m27.4%[0m[91m27.7%[0m[91m28.0%[0m[91m28.3%[0m[91m28.5%[0m[91m28.8%[0m[91m29.1%[0m[91m29.4%[0m[91m29.7%[0m[91m29.9%[0m[91m30.2%[0m[91m30.5%[0m[91m30.8%[0m[91m31.1%[0m[91m31.3%[0m[91m31.6%[0m[91m31.9%[0m[91m32.2%[0m[91m32.5%[0m[91m32.7%[0m[91m33.0%[0m[91m33.3%[0m[91m33.6%[0m[91m33.9%[0m[91m34.1%[0m[91m34.4%[0m[91m34.7%[0m[91m35.0%[0m[91m35.3%[0m[91m35.5%[0m[91m35.8%[0m[91m36.1%[0m[91m36.4%[0m[91m36.7%[0m[91m36.9%[0m[91m37.2%[0m[91m37.5%[0m[91m37.8%[0m[91m38.1%[0m[91m38.3%[0m[91m38.6%[0m[91m38.9%[0m[91m39.2%[0m[91m39.5%[0m[91m39.7%[0m[91m40.0%[0m[91m40.3%[0m[91m40.6%[0m[91m40.9%[0m[91m41.1%[0m[91m41.4%[0m[91m41.7%[0m[91m42.0%[0m[91m42.3%[0m[91m42.5%[0m[91m42.8%[0m[91m43.1%[0m[91m43.4%[0m[91m43.7%[0m[91m43.9%[0m[91m44.2%[0m[91m44.5%[0m[91m44.8%[0m[91m45.1%[0m[91m45.3%[0m[91m45.6%[0m[91m45.9%[0m[91m46.2%[0m[91m46.5%[0m[91m46.7%[0m[91m47.0%[0m[91m47.3%[0m[91m47.6%[0m[91m47.9%[0m[91m48.1%[0m[91m48.4%[0m[91m48.7%[0m[91m49.0%[0m[91m49.3%[0m[91m49.5%[0m[91m49.8%[0m[91m50.1%[0m[91m50.4%[0m[91m50.7%[0m[91m50.9%[0m[91m51.2%[0m[91m51.5%[0m[91m51.8%[0m[91m52.1%[0m[91m52.3%[0m[91m52.6%[0m[91m52.9%[0m[91m53.2%[0m[91m53.5%[0m[91m53.7%[0m[91m54.0%[0m[91m54.3%[0m[91m54.6%[0m[91m54.9%[0m[91m55.1%[0m[91m55.4%[0m[91m55.7%[0m[91m56.0%[0m[91m56.3%[0m[91m56.5%[0m[91m56.8%[0m[91m57.1%[0m[91m57.4%[0m[91m57.7%[0m[91m57.9%[0m[91m58.2%[0m[91m58.5%[0m[91m58.8%[0m[91m59.1%[0m[91m59.3%[0m[91m59.6%[0m[91m59.9%[0m[91m60.2%[0m[91m60.5%[0m[91m60.7%[0m[91m61.0%[0m[91m61.3%[0m[91m61.6%[0m[91m61.9%[0m[91m62.1%[0m[91m62.4%[0m[91m62.7%[0m[91m63.0%[0m[91m63.3%[0m[91m63.5%[0m[91m63.8%[0m[91m64.1%[0m[91m64.4%[0m[91m64.7%[0m[91m64.9%[0m[91m65.2%[0m[91m65.5%[0m[91m65.8%[0m[91m66.1%[0m[91m66.3%[0m[91m66.6%[0m[91m66.9%[0m[91m67.2%[0m[91m67.5%[0m[91m67.7%[0m[91m68.0%[0m[91m68.3%[0m[91m68.6%[0m[91m68.9%[0m[91m69.1%[0m[91m69.4%[0m[91m69.7%[0m[91m70.0%[0m[91m70.3%[0m[91m70.5%[0m[91m70.8%[0m[91m71.1%[0m[91m71.4%[0m[91m71.7%[0m[91m71.9%[0m[91m72.2%[0m[91m72.5%[0m[91m72.8%[0m[91m73.1%[0m[91m73.3%[0m[91m73.6%[0m[91m73.9%[0m[91m74.2%[0m[91m74.4%[0m[91m74.7%[0m[91m75.0%[0m[91m75.3%[0m[91m75.6%[0m[91m75.8%[0m[91m76.1%[0m[91m76.4%[0m[91m76.7%[0m[91m77.0%[0m[91m77.2%[0m[91m77.5%[0m[91m77.8%[0m[91m78.1%[0m[91m78.4%[0m[91m78.6%[0m[91m78.9%[0m[91m79.2%[0m[91m79.5%[0m[91m79.8%[0m[91m80.0%[0m[91m80.3%[0m[91m80.6%[0m[91m80.9%[0m[91m81.2%[0m[91m81.4%[0m[91m81.7%[0m[91m82.0%[0m[91m82.3%[0m[91m82.6%[0m[91m82.8%[0m[91m83.1%[0m[91m83.4%[0m[91m83.7%[0m[91m84.0%[0m[91m84.2%[0m[91m84.5%[0m[91m84.8%[0m[91m85.1%[0m[91m85.4%[0m[91m85.6%[0m[91m85.9%[0m[91m86.2%[0m[91m86.5%[0m[91m86.8%[0m[91m87.0%[0m[91m87.3%[0m[91m87.6%[0m[91m87.9%[0m[91m88.2%[0m[91m88.4%[0m[91m88.7%[0m[91m89.0%[0m[91m89.3%[0m[91m89.6%[0m[91m89.8%[0m[91m90.1%[0m[91m90.4%[0m[91m90.7%[0m[91m91.0%[0m[91m91.2%[0m[91m91.5%[0m[91m91.8%[0m[91m92.1%[0m[91m92.4%[0m[91m92.6%[0m[91m92.9%[0m[91m93.2%[0m[91m93.5%[0m[91m93.8%[0m[91m94.0%[0m[91m94.3%[0m[91m94.6%[0m[91m94.9%[0m[91m95.2%[0m[91m95.4%[0m[91m95.7%[0m[91m96.0%[0m[91m96.3%[0m[91m96.6%[0m[91m96.8%[0m[91m97.1%[0m[91m97.4%[0m[91m97.7%[0m[91m98.0%[0m[91m98.2%[0m[91m98.5%[0m[91m98.8%[0m[91m99.1%[0m[91m99.4%[0m[91m99.6%[0m[91m99.9%[0m[91m100.0%
-[0mRemoving intermediate container a17e2dc9cf38
- f3d13ea4ec69
-Step 13/22 : COPY backend/app backend/app
- ec3e06ce4dc8
-Step 14/22 : COPY data/samples data/samples
- e382a3c4ecde
-Step 15/22 : COPY data/benchmarks data/benchmarks
- 200b1fd9690b
-Step 16/22 : COPY data/evaluation/reference data/evaluation/reference
- 5ccebe1a6f04
-Step 17/22 : COPY --from=web /app/frontend/dist frontend/dist
- 53798e29901e
-Step 18/22 : RUN useradd --create-home --uid 10001 foundry && mkdir -p /tmp/foundry && chown -R foundry /tmp/foundry
- Running in a3dbf1fc34e2
-Removing intermediate container a3dbf1fc34e2
- 2764f79c6299
-Step 19/22 : USER foundry
- Running in 13b00b975bfd
-Removing intermediate container 13b00b975bfd
- 9a12b96578de
-Step 20/22 : WORKDIR /app/backend
- Running in 67f7f8a3df15
-Removing intermediate container 67f7f8a3df15
- acf5091c9eb6
-Step 21/22 : EXPOSE 8080
- Running in 27c7748eee94
-Removing intermediate container 27c7748eee94
- 0b27a35a501c
-Step 22/22 : CMD ["sh", "-c", "exec uvicorn app.main:app --host 0.0.0.0 --port ${PORT} --proxy-headers --forwarded-allow-ips='*'"]
- Running in 5be3260150c8
-Removing intermediate container 5be3260150c8
- f04291e7614d
-Successfully built f04291e7614d
-Successfully tagged us-central1-docker.pkg.dev/project-09206694-a5aa-4aef-a6a/foundry/foundry-ai:20261017-224001
-PUSH
-Pushing us-central1-docker.pkg.dev/project-09206694-a5aa-4aef-a6a/foundry/foundry-ai:20261017-224001
-The push refers to repository [us-central1-docker.pkg.dev/project-09206694-a5aa-4aef-a6a/foundry/foundry-ai]
-3b5c8f2608f2: Preparing
-d712138b3064: Preparing
-1ec79beeeb4f: Preparing
-0f5914b17468: Preparing
-ab4b4cb87dd0: Preparing
-02e77460a4a7: Preparing
-3f7a20eb8a70: Preparing
-c71e482a5344: Preparing
-515a6fd45e16: Preparing
-27148361dbc3: Preparing
-dca2a125b490: Preparing
-b361fa3b9794: Preparing
-e1fa2746ad6d: Preparing
-15f1c8eb1ab1: Preparing
-dca2a125b490: Waiting
-b361fa3b9794: Waiting
-e1fa2746ad6d: Waiting
-15f1c8eb1ab1: Waiting
-1ec79beeeb4f: Pushed
-0f5914b17468: Pushed
-27148361dbc3: Pushed
-515a6fd45e16: Pushed
-3b5c8f2608f2: Pushed
-02e77460a4a7: Pushed
-ab4b4cb87dd0: Pushed
-d712138b3064: Pushed
-dca2a125b490: Pushed
-e1fa2746ad6d: Pushed
-3f7a20eb8a70: Pushed
-b361fa3b9794: Pushed
-15f1c8eb1ab1: Pushed
-c71e482a5344: Pushed
-20261017-224001: digest: sha256:7dedb249f00e29e08664162df7e578d3644798a57d056c051f7ab03f92dc246f size: 3253
-DONE
---------------------------------------------------------------------------------
-ID: fbc79ea0-36cd-48b8-a3b0-0605021e650a
-CREATE_TIME: 2026-10-17T17:11:24+00:00
-DURATION: 5M49S
-SOURCE: gs://project-09206694-a5aa-4aef-a6a_cloudbuild/source/1792257074.910001-cb4918ea015a4072b8f4f3eb2246978b.tgz
-IMAGES: us-central1-docker.pkg.dev/project-09206694-a5aa-4aef-a6a/foundry/foundry-ai:20261017-224001
-STATUS: SUCCESS
-== 5. Deploy (authenticated invocations only)
-Deploying container to Cloud Run service [foundry-ai] in project [project-09206694-a5aa-4aef-a6a] region [us-central1]
-Deploying new service...
-Creating Revision.......................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................done
-Routing traffic.....done
-Done.
-Service [foundry-ai] revision [foundry-ai-00001-rdh] has been deployed and is serving 100 percent of traffic.
-Service URL: https://foundry-ai-965593940167.us-central1.run.app
-Deployed: https://foundry-ai-ppmfeub2la-uc.a.run.app
-Grant viewers access with:
-  gcloud run services add-iam-policy-binding foundry-ai --region us-central1 --member user:EMAIL --role roles/run.invoker
-Local authenticated access:  gcloud run services proxy foundry-ai --region us-central1 --port 8080
-exit=0
