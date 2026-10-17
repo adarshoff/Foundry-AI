@@ -748,6 +748,8 @@ class InspectionFeedback(BaseModel):
     review_status: Literal["open", "accepted", "dismissed"] = "open"
     reviewed_by: str | None = None
     review_note: str | None = None
+    interpretation: str | None = None  # plain-language reading of the measured numbers (ADK Workflow 5)
+    interpretation_provenance: Provenance | None = None
     created_at: datetime = Field(default_factory=utcnow)
 
 

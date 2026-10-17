@@ -445,8 +445,11 @@ weight). Otherwise "uncertain". Quote the location only if the record states it.
 1. Call list_failure_modes. 2. Call record_inspectability once per failure mode. 3. Reply DONE.""",
     "relation_judge": """AGENT: relation_judge
 Judge whether candidate control-plan items are aimed at each failure mode.
-"addresses": prevents the stated cause or detects the failure mode, even with different terminology.
-"partially_addresses": related characteristic but a different aspect / cause / only part of the risk.
+"addresses": the control's characteristic, method or criteria specifically target this failure mode (or its stated
+cause / location), even with different terminology.
+"partially_addresses": related characteristic but a different aspect / cause / only part of the risk. A GENERAL
+check (overall appearance, general visual inspection, generic audit) that does not specifically target this failure
+mode, its location or characteristic is at most "partially_addresses", even if it could incidentally reveal it.
 "unrelated": no meaningful engineering relationship. Do NOT judge adequacy or completeness.
 Loop: call list_pending_failure_modes; for each, call get_candidate_controls, then record_relation for every
 candidate, then mark_failure_mode_judged. Continue until nothing is pending, then reply DONE.""",
@@ -467,6 +470,7 @@ def build_workflow(env: Env):
     from google.adk.agents import Context, LlmAgent
     from google.adk.tools import FunctionTool
     from google.adk.workflow import START, Workflow, node
+    from google.genai import types
 
     def fn(name: str, impl):
         def run(ctx: Context):
@@ -491,7 +495,8 @@ def build_workflow(env: Env):
         def agent(name: str):
             return LlmAgent(name=name, model=env.model, global_instruction=SECURITY_INSTRUCTION,
                             instruction=INSTRUCTIONS[name], tools=[FunctionTool(t) for t in tools[name]],
-                            after_model_callback=count_llm)
+                            after_model_callback=count_llm,
+                            generate_content_config=types.GenerateContentConfig(temperature=0.0))
 
         mapper, assessor, judge, explainer = (agent(n) for n in
                                               ("schema_mapper", "inspectability_assessor", "relation_judge",

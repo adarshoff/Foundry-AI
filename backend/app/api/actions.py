@@ -12,7 +12,7 @@ from ..llm import GeminiClient
 from ..schemas import (
     ControlPlanRecord, CorrectiveAction, CorrectiveActionDraft, CoverageClass, Finding, FMEARecord, ReviewEvent, utcnow,
 )
-from ..services.corrective import generate_action, validate_draft
+from ..services.corrective import validate_draft
 from ..services.workflow import record_event, require_project
 from .deps import actor_dep, db_dep, llm_dep
 
@@ -46,9 +46,10 @@ def create_action(project_id: str, finding_id: str, db: Database = Depends(db_de
     fm = db.get(FMEARecord, finding.fmea_record_id)
     if fm is None:
         raise HTTPException(409, "Source FMEA record no longer exists")
-    controls = {l.control_id: cp for l in finding.links if (cp := db.get(ControlPlanRecord, l.control_id))}
-    ca = generate_action(finding, fm, controls, llm, actor)
-    db.put(ca)
+    # ADK Workflow 6: deterministic draft first, refined by the corrective_action_agent through a validated tool.
+    from ..services.agents.quality_workflows import run_corrective_action
+
+    _, ca = run_corrective_action(db, project_id, actor, finding=finding)
     record_event(db, project_id, "action.generated", f"Corrective-action draft created for {finding.fmea_key} "
                  f"({ca.provenance.provider})", actor=actor, action_id=ca.id, validation_passed=ca.validation.passed)
     return ca

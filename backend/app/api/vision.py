@@ -19,7 +19,6 @@ from ..schemas import (
 from ..security import sanitize_filename
 from ..storage import Storage
 from ..services.vision import workflow as vw
-from ..services.vision.feedback import draft_from_feedback
 from ..services.workflow import record_event, require_project
 from .deps import actor_dep, db_dep, llm_dep, storage_dep
 
@@ -238,8 +237,15 @@ def list_specs(project_id: str, db: Database = Depends(db_dep)):
 @router.post("/projects/{project_id}/specs", response_model=DefectSpec, status_code=201)
 def create_spec(project_id: str, body: SpecCreate, db: Database = Depends(db_dep),
                 llm: GeminiClient | None = Depends(llm_dep), actor: str = Depends(actor_dep)):
-    a = vw_require(db, VisualAssessment, body.assessment_id, project_id, "Assessment")
-    return vw.draft_spec(db, llm, a, body.region_id, body.material, actor)
+    """ADK Workflow 3: the defect_spec_agent proposes the spec through a validated tool; it is created as a
+    DRAFT and must be approved by an engineer (human gate)."""
+    from ..services.agents.vision_workflows import run_defect_specification
+
+    vw_require(db, VisualAssessment, body.assessment_id, project_id, "Assessment")
+    _, specs = run_defect_specification(db, project_id, [{"assessment_id": body.assessment_id,
+                                                          "region_id": body.region_id, "material": body.material}],
+                                        actor)
+    return specs[0]
 
 
 @router.patch("/projects/{project_id}/specs/{spec_id}", response_model=DefectSpec)
@@ -308,8 +314,19 @@ def create_batch(project_id: str, body: BatchCreate, db: Database = Depends(db_d
     job = Job(project_id=project_id, type="vision.generate", subject_id=batch.id, created_by=actor, stage="Queued")
     batch.job_id = job.id
     db.put(batch)
-    get_runner().submit(db, job, lambda ctx: vw.run_generation(db, storage, llm, generator, batch, ctx,
-                                                               gemini_screen=body.gemini_screen))
+    def generate(ctx):
+        # Stage A runs inside generation; Stage B (Gemini plausibility screening) runs as ADK Workflow 4.
+        counts = vw.run_generation(db, storage, None, generator, batch, ctx, gemini_screen=False)
+        if body.gemini_screen:
+            from ..services.agents.runtime import agent_model
+            from ..services.agents.vision_workflows import run_plausibility_review
+
+            if agent_model() is not None:
+                ctx.update(stage="Gemini plausibility screening (ADK)", progress=0.96)
+                counts["agent_review_run"] = run_plausibility_review(db, storage, project_id, batch.id, actor).id
+        return counts
+
+    get_runner().submit(db, job, generate)
     return db.get(GenerationBatch, batch.id) or batch
 
 
@@ -450,7 +467,12 @@ def create_evaluation(project_id: str, body: EvaluationCreate, db: Database = De
 
     def go(ctx):
         try:
-            return vw.evaluate(db, storage, db.get(EvaluationRun, run.id), ctx, recall_target=body.recall_target)
+            result = vw.evaluate(db, storage, db.get(EvaluationRun, run.id), ctx, recall_target=body.recall_target)
+            from ..services.agents.quality_workflows import run_performance_interpretation
+
+            ctx.update(stage="Interpreting measured performance per failure mode (ADK)", progress=0.97)
+            result["interpretation_run"] = run_performance_interpretation(db, project_id, run.id, actor).id
+            return result
         except Exception as exc:
             failed = db.get(EvaluationRun, run.id)
             failed.status = "failed"
@@ -502,7 +524,9 @@ def feedback_action(project_id: str, feedback_id: str, db: Database = Depends(db
     fb = vw_require(db, InspectionFeedback, feedback_id, project_id, "Feedback")
     if fb.adequate is not False:
         raise HTTPException(409, "A corrective action is drafted only when measured performance is below target")
-    ca = draft_from_feedback(db, fb, actor)
+    from ..services.agents.quality_workflows import run_corrective_action
+
+    _, ca = run_corrective_action(db, project_id, actor, feedback=fb)
     record_event(db, project_id, "action.generated", f"{fb.fmea_key}: corrective action drafted from inspection "
                                                      "performance", actor=actor, action_id=ca.id)
     return ca

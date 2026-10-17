@@ -92,8 +92,9 @@ def evaluate_reference_sets(sets: list[str] | None = None) -> dict:
                 audit = db.get(AuditRun, run.outputs["audit_run_id"])
                 findings = db.list(Finding, parent_id=audit.id)  # type: ignore[union-attr]
                 controls = {c.id: c for c in db.list(ControlPlanRecord, parent_id=docs[DocumentKind.control_plan].id)}
-                entry["quality"] = {k: v for k, v in score_findings(findings, reference.labels, controls).items()
-                                    if k != "per_item"}
+                scored = score_findings(findings, reference.labels, controls)
+                entry["quality"] = {k: v for k, v in scored.items() if k != "per_item"}
+                entry["errors"] = [i for i in scored.get("per_item", []) if i["expected"] != i["predicted"]]
                 entry["tool_usage"] = tool_usage_metrics(run, len(findings))
             out.append(entry)
         finally:

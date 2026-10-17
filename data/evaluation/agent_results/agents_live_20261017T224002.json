@@ -1,0 +1,626 @@
+{
+  "workflow": "document_to_findings",
+  "model": {
+    "provider": "gemini",
+    "model": "gemini-2.5-flash",
+    "fallback_reason": null
+  },
+  "sets": [
+    {
+      "set": "Brake corner module (sample, rev A)",
+      "status": "completed",
+      "provider": {
+        "provider": "gemini",
+        "model": "gemini-2.5-flash",
+        "fallback_reason": null
+      },
+      "duration_ms": 167935,
+      "quality": {
+        "gap_detection": {
+          "tp": 6,
+          "fp": 0,
+          "fn": 0,
+          "tn": 3,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "classification_accuracy": 1.0,
+        "control_links": {
+          "precision": 1.0,
+          "recall": 1.0
+        },
+        "confusion_matrix": {
+          "labels": [
+            "documented_coverage",
+            "potentially_inadequate",
+            "no_matching_control",
+            "requires_review"
+          ],
+          "columns": [
+            "documented_coverage",
+            "potentially_inadequate",
+            "no_matching_control",
+            "requires_review",
+            "missing"
+          ],
+          "matrix": [
+            [
+              3,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              2,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              1,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              3,
+              0
+            ]
+          ]
+        }
+      },
+      "tool_usage": {
+        "tool_calls": 68,
+        "rejected_calls": 1,
+        "rejection_rate": 0.0147,
+        "by_tool": {
+          "list_failure_modes": {
+            "calls": 1,
+            "rejected": 0
+          },
+          "record_inspectability": {
+            "calls": 14,
+            "rejected": 1
+          },
+          "list_pending_failure_modes": {
+            "calls": 2,
+            "rejected": 0
+          },
+          "get_candidate_controls": {
+            "calls": 9,
+            "rejected": 0
+          },
+          "record_relation": {
+            "calls": 26,
+            "rejected": 0
+          },
+          "mark_failure_mode_judged": {
+            "calls": 9,
+            "rejected": 0
+          },
+          "get_findings_to_explain": {
+            "calls": 1,
+            "rejected": 0
+          },
+          "submit_explanation": {
+            "calls": 6,
+            "rejected": 0
+          }
+        },
+        "order_violations": 0,
+        "unknown_id_calls": 1,
+        "relation_quote_verification_rate": 1.0,
+        "inspectability_evidence_rate": 1.0,
+        "explanations_grounded": 6,
+        "explanations_rejected": 0,
+        "failure_modes_judged_by_agent": 9,
+        "failure_modes_total": 9,
+        "agent_coverage": 1.0,
+        "loop_rounds": 1,
+        "loop_within_bound": true,
+        "fallback_used": false,
+        "llm_calls": 54
+      }
+    },
+    {
+      "set": "Brake corner module (sample, rev B)",
+      "status": "completed",
+      "provider": {
+        "provider": "gemini",
+        "model": "gemini-2.5-flash",
+        "fallback_reason": null
+      },
+      "duration_ms": 110300,
+      "quality": {
+        "gap_detection": {
+          "tp": 3,
+          "fp": 0,
+          "fn": 0,
+          "tn": 6,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "classification_accuracy": 1.0,
+        "control_links": {
+          "precision": 0.9,
+          "recall": 1.0
+        },
+        "confusion_matrix": {
+          "labels": [
+            "documented_coverage",
+            "potentially_inadequate",
+            "no_matching_control",
+            "requires_review"
+          ],
+          "columns": [
+            "documented_coverage",
+            "potentially_inadequate",
+            "no_matching_control",
+            "requires_review",
+            "missing"
+          ],
+          "matrix": [
+            [
+              6,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              3,
+              0
+            ]
+          ]
+        }
+      },
+      "tool_usage": {
+        "tool_calls": 63,
+        "rejected_calls": 1,
+        "rejection_rate": 0.0159,
+        "by_tool": {
+          "list_failure_modes": {
+            "calls": 1,
+            "rejected": 0
+          },
+          "record_inspectability": {
+            "calls": 10,
+            "rejected": 1
+          },
+          "list_pending_failure_modes": {
+            "calls": 2,
+            "rejected": 0
+          },
+          "get_candidate_controls": {
+            "calls": 9,
+            "rejected": 0
+          },
+          "record_relation": {
+            "calls": 28,
+            "rejected": 0
+          },
+          "mark_failure_mode_judged": {
+            "calls": 9,
+            "rejected": 0
+          },
+          "get_findings_to_explain": {
+            "calls": 1,
+            "rejected": 0
+          },
+          "submit_explanation": {
+            "calls": 3,
+            "rejected": 0
+          }
+        },
+        "order_violations": 0,
+        "unknown_id_calls": 1,
+        "relation_quote_verification_rate": 1.0,
+        "inspectability_evidence_rate": 1.0,
+        "explanations_grounded": 3,
+        "explanations_rejected": 0,
+        "failure_modes_judged_by_agent": 9,
+        "failure_modes_total": 9,
+        "agent_coverage": 1.0,
+        "loop_rounds": 1,
+        "loop_within_bound": true,
+        "fallback_used": false,
+        "llm_calls": 37
+      }
+    },
+    {
+      "set": "Electric coolant pump (held-out set)",
+      "status": "completed",
+      "provider": {
+        "provider": "gemini",
+        "model": "gemini-2.5-flash",
+        "fallback_reason": null
+      },
+      "duration_ms": 232926,
+      "quality": {
+        "gap_detection": {
+          "tp": 7,
+          "fp": 0,
+          "fn": 1,
+          "tn": 6,
+          "precision": 1.0,
+          "recall": 0.875,
+          "f1": 0.9333
+        },
+        "classification_accuracy": 0.8571,
+        "control_links": {
+          "precision": 0.7059,
+          "recall": 1.0
+        },
+        "confusion_matrix": {
+          "labels": [
+            "documented_coverage",
+            "potentially_inadequate",
+            "no_matching_control",
+            "requires_review"
+          ],
+          "columns": [
+            "documented_coverage",
+            "potentially_inadequate",
+            "no_matching_control",
+            "requires_review",
+            "missing"
+          ],
+          "matrix": [
+            [
+              6,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              3,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              1,
+              1,
+              0
+            ],
+            [
+              1,
+              0,
+              0,
+              2,
+              0
+            ]
+          ]
+        }
+      },
+      "tool_usage": {
+        "tool_calls": 88,
+        "rejected_calls": 1,
+        "rejection_rate": 0.0114,
+        "by_tool": {
+          "list_failure_modes": {
+            "calls": 1,
+            "rejected": 0
+          },
+          "record_inspectability": {
+            "calls": 15,
+            "rejected": 1
+          },
+          "list_pending_failure_modes": {
+            "calls": 2,
+            "rejected": 0
+          },
+          "get_candidate_controls": {
+            "calls": 14,
+            "rejected": 0
+          },
+          "record_relation": {
+            "calls": 34,
+            "rejected": 0
+          },
+          "mark_failure_mode_judged": {
+            "calls": 14,
+            "rejected": 0
+          },
+          "get_findings_to_explain": {
+            "calls": 1,
+            "rejected": 0
+          },
+          "submit_explanation": {
+            "calls": 7,
+            "rejected": 0
+          }
+        },
+        "order_violations": 0,
+        "unknown_id_calls": 1,
+        "relation_quote_verification_rate": 1.0,
+        "inspectability_evidence_rate": 1.0,
+        "explanations_grounded": 7,
+        "explanations_rejected": 0,
+        "failure_modes_judged_by_agent": 14,
+        "failure_modes_total": 14,
+        "agent_coverage": 1.0,
+        "loop_rounds": 1,
+        "loop_within_bound": true,
+        "fallback_used": false,
+        "llm_calls": 72
+      }
+    },
+    {
+      "set": "Door handle (sample, rev A, AIAG-VDA / AIAG schemas)",
+      "status": "completed",
+      "provider": {
+        "provider": "gemini",
+        "model": "gemini-2.5-flash",
+        "fallback_reason": null
+      },
+      "duration_ms": 151788,
+      "quality": {
+        "gap_detection": {
+          "tp": 4,
+          "fp": 0,
+          "fn": 1,
+          "tn": 3,
+          "precision": 1.0,
+          "recall": 0.8,
+          "f1": 0.8889
+        },
+        "classification_accuracy": 0.75,
+        "control_links": {
+          "precision": 0.4118,
+          "recall": 1.0
+        },
+        "confusion_matrix": {
+          "labels": [
+            "documented_coverage",
+            "potentially_inadequate",
+            "no_matching_control",
+            "requires_review"
+          ],
+          "columns": [
+            "documented_coverage",
+            "potentially_inadequate",
+            "no_matching_control",
+            "requires_review",
+            "missing"
+          ],
+          "matrix": [
+            [
+              3,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              1,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              1,
+              0
+            ],
+            [
+              1,
+              0,
+              0,
+              2,
+              0
+            ]
+          ]
+        }
+      },
+      "tool_usage": {
+        "tool_calls": 66,
+        "rejected_calls": 4,
+        "rejection_rate": 0.0606,
+        "by_tool": {
+          "list_failure_modes": {
+            "calls": 1,
+            "rejected": 0
+          },
+          "record_inspectability": {
+            "calls": 10,
+            "rejected": 2
+          },
+          "list_pending_failure_modes": {
+            "calls": 8,
+            "rejected": 0
+          },
+          "get_candidate_controls": {
+            "calls": 8,
+            "rejected": 0
+          },
+          "record_relation": {
+            "calls": 25,
+            "rejected": 1
+          },
+          "mark_failure_mode_judged": {
+            "calls": 8,
+            "rejected": 0
+          },
+          "get_findings_to_explain": {
+            "calls": 1,
+            "rejected": 0
+          },
+          "submit_explanation": {
+            "calls": 5,
+            "rejected": 1
+          }
+        },
+        "order_violations": 0,
+        "unknown_id_calls": 4,
+        "relation_quote_verification_rate": 1.0,
+        "inspectability_evidence_rate": 1.0,
+        "explanations_grounded": 4,
+        "explanations_rejected": 1,
+        "failure_modes_judged_by_agent": 8,
+        "failure_modes_total": 8,
+        "agent_coverage": 1.0,
+        "loop_rounds": 1,
+        "loop_within_bound": true,
+        "fallback_used": false,
+        "llm_calls": 61
+      }
+    },
+    {
+      "set": "Door handle (sample, rev B)",
+      "status": "completed",
+      "provider": {
+        "provider": "gemini",
+        "model": "gemini-2.5-flash",
+        "fallback_reason": null
+      },
+      "duration_ms": 139989,
+      "quality": {
+        "gap_detection": {
+          "tp": 2,
+          "fp": 0,
+          "fn": 0,
+          "tn": 6,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "classification_accuracy": 1.0,
+        "control_links": {
+          "precision": 0.5,
+          "recall": 1.0
+        },
+        "confusion_matrix": {
+          "labels": [
+            "documented_coverage",
+            "potentially_inadequate",
+            "no_matching_control",
+            "requires_review"
+          ],
+          "columns": [
+            "documented_coverage",
+            "potentially_inadequate",
+            "no_matching_control",
+            "requires_review",
+            "missing"
+          ],
+          "matrix": [
+            [
+              6,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              2,
+              0
+            ]
+          ]
+        }
+      },
+      "tool_usage": {
+        "tool_calls": 66,
+        "rejected_calls": 2,
+        "rejection_rate": 0.0303,
+        "by_tool": {
+          "list_failure_modes": {
+            "calls": 1,
+            "rejected": 0
+          },
+          "record_inspectability": {
+            "calls": 10,
+            "rejected": 2
+          },
+          "list_pending_failure_modes": {
+            "calls": 1,
+            "rejected": 0
+          },
+          "get_candidate_controls": {
+            "calls": 8,
+            "rejected": 0
+          },
+          "record_relation": {
+            "calls": 35,
+            "rejected": 0
+          },
+          "mark_failure_mode_judged": {
+            "calls": 8,
+            "rejected": 0
+          },
+          "get_findings_to_explain": {
+            "calls": 1,
+            "rejected": 0
+          },
+          "submit_explanation": {
+            "calls": 2,
+            "rejected": 0
+          }
+        },
+        "order_violations": 0,
+        "unknown_id_calls": 2,
+        "relation_quote_verification_rate": 0.9714,
+        "inspectability_evidence_rate": 1.0,
+        "explanations_grounded": 2,
+        "explanations_rejected": 0,
+        "failure_modes_judged_by_agent": 8,
+        "failure_modes_total": 8,
+        "agent_coverage": 1.0,
+        "loop_rounds": 1,
+        "loop_within_bound": true,
+        "fallback_used": false,
+        "llm_calls": 60
+      }
+    }
+  ],
+  "runtime_s": 820.5
+}

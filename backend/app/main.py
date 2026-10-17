@@ -58,6 +58,9 @@ def system_status():
         "environment": s.environment,
         "llm": llm_status(),
         "storage": {"backend": s.storage_backend, "bucket": s.gcs_bucket if s.storage_backend == "gcs" else None},
+        "database": {"backend": s.database_backend},
+        "image_generation": {"provider": s.image_provider,
+                             "model": s.gemini_image_model if s.image_provider == "gemini_image" else None},
         "limits": {"max_upload_mb": s.max_upload_mb, "max_model_upload_mb": s.max_model_upload_mb},
     }
 
