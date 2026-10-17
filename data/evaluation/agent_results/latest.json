@@ -14,7 +14,7 @@
         "model": "gemini-2.5-flash",
         "fallback_reason": null
       },
-      "duration_ms": 167935,
+      "duration_ms": 120924,
       "quality": {
         "gap_detection": {
           "tp": 6,
@@ -27,7 +27,7 @@
         },
         "classification_accuracy": 1.0,
         "control_links": {
-          "precision": 1.0,
+          "precision": 0.8889,
           "recall": 1.0
         },
         "confusion_matrix": {
@@ -76,17 +76,18 @@
           ]
         }
       },
+      "errors": [],
       "tool_usage": {
-        "tool_calls": 68,
+        "tool_calls": 64,
         "rejected_calls": 1,
-        "rejection_rate": 0.0147,
+        "rejection_rate": 0.0156,
         "by_tool": {
           "list_failure_modes": {
             "calls": 1,
             "rejected": 0
           },
           "record_inspectability": {
-            "calls": 14,
+            "calls": 10,
             "rejected": 1
           },
           "list_pending_failure_modes": {
@@ -117,7 +118,7 @@
         "order_violations": 0,
         "unknown_id_calls": 1,
         "relation_quote_verification_rate": 1.0,
-        "inspectability_evidence_rate": 1.0,
+        "inspectability_evidence_rate": 0.3333,
         "explanations_grounded": 6,
         "explanations_rejected": 0,
         "failure_modes_judged_by_agent": 9,
@@ -126,7 +127,7 @@
         "loop_rounds": 1,
         "loop_within_bound": true,
         "fallback_used": false,
-        "llm_calls": 54
+        "llm_calls": 45
       }
     },
     {
@@ -137,7 +138,7 @@
         "model": "gemini-2.5-flash",
         "fallback_reason": null
       },
-      "duration_ms": 110300,
+      "duration_ms": 175930,
       "quality": {
         "gap_detection": {
           "tp": 3,
@@ -150,7 +151,7 @@
         },
         "classification_accuracy": 1.0,
         "control_links": {
-          "precision": 0.9,
+          "precision": 1.0,
           "recall": 1.0
         },
         "confusion_matrix": {
@@ -199,21 +200,22 @@
           ]
         }
       },
+      "errors": [],
       "tool_usage": {
-        "tool_calls": 63,
-        "rejected_calls": 1,
-        "rejection_rate": 0.0159,
+        "tool_calls": 65,
+        "rejected_calls": 2,
+        "rejection_rate": 0.0308,
         "by_tool": {
           "list_failure_modes": {
             "calls": 1,
             "rejected": 0
           },
           "record_inspectability": {
-            "calls": 10,
-            "rejected": 1
+            "calls": 11,
+            "rejected": 2
           },
           "list_pending_failure_modes": {
-            "calls": 2,
+            "calls": 3,
             "rejected": 0
           },
           "get_candidate_controls": {
@@ -238,9 +240,9 @@
           }
         },
         "order_violations": 0,
-        "unknown_id_calls": 1,
+        "unknown_id_calls": 2,
         "relation_quote_verification_rate": 1.0,
-        "inspectability_evidence_rate": 1.0,
+        "inspectability_evidence_rate": 0.3333,
         "explanations_grounded": 3,
         "explanations_rejected": 0,
         "failure_modes_judged_by_agent": 9,
@@ -249,7 +251,7 @@
         "loop_rounds": 1,
         "loop_within_bound": true,
         "fallback_used": false,
-        "llm_calls": 37
+        "llm_calls": 38
       }
     },
     {
@@ -260,7 +262,7 @@
         "model": "gemini-2.5-flash",
         "fallback_reason": null
       },
-      "duration_ms": 232926,
+      "duration_ms": 152236,
       "quality": {
         "gap_detection": {
           "tp": 7,
@@ -273,7 +275,7 @@
         },
         "classification_accuracy": 0.8571,
         "control_links": {
-          "precision": 0.7059,
+          "precision": 0.6667,
           "recall": 1.0
         },
         "confusion_matrix": {
@@ -322,6 +324,32 @@
           ]
         }
       },
+      "errors": [
+        {
+          "fmea_key": "E-03",
+          "scenario": "No matching control",
+          "expected": "no_matching_control",
+          "predicted": "requires_review",
+          "expected_controls": [],
+          "predicted_controls": [
+            "CPE-30",
+            "CPE-60"
+          ]
+        },
+        {
+          "fmea_key": "E-04",
+          "scenario": "Non-specific acceptance criterion ('Per drawing')",
+          "expected": "requires_review",
+          "predicted": "documented_coverage",
+          "expected_controls": [
+            "CPE-30"
+          ],
+          "predicted_controls": [
+            "CPE-30",
+            "CPE-60"
+          ]
+        }
+      ],
       "tool_usage": {
         "tool_calls": 88,
         "rejected_calls": 1,
@@ -372,7 +400,7 @@
         "loop_rounds": 1,
         "loop_within_bound": true,
         "fallback_used": false,
-        "llm_calls": 72
+        "llm_calls": 52
       }
     },
     {
@@ -383,20 +411,20 @@
         "model": "gemini-2.5-flash",
         "fallback_reason": null
       },
-      "duration_ms": 151788,
+      "duration_ms": 120772,
       "quality": {
         "gap_detection": {
-          "tp": 4,
+          "tp": 5,
           "fp": 0,
-          "fn": 1,
+          "fn": 0,
           "tn": 3,
           "precision": 1.0,
-          "recall": 0.8,
-          "f1": 0.8889
+          "recall": 1.0,
+          "f1": 1.0
         },
-        "classification_accuracy": 0.75,
+        "classification_accuracy": 0.875,
         "control_links": {
-          "precision": 0.4118,
+          "precision": 0.4667,
           "recall": 1.0
         },
         "confusion_matrix": {
@@ -436,19 +464,31 @@
               0
             ],
             [
-              1,
               0,
               0,
-              2,
+              0,
+              3,
               0
             ]
           ]
         }
       },
+      "errors": [
+        {
+          "fmea_key": "DH-08",
+          "scenario": "No control at the degating step",
+          "expected": "no_matching_control",
+          "predicted": "requires_review",
+          "expected_controls": [],
+          "predicted_controls": [
+            "C-04"
+          ]
+        }
+      ],
       "tool_usage": {
-        "tool_calls": 66,
-        "rejected_calls": 4,
-        "rejection_rate": 0.0606,
+        "tool_calls": 65,
+        "rejected_calls": 2,
+        "rejection_rate": 0.0308,
         "by_tool": {
           "list_failure_modes": {
             "calls": 1,
@@ -467,8 +507,8 @@
             "rejected": 0
           },
           "record_relation": {
-            "calls": 25,
-            "rejected": 1
+            "calls": 24,
+            "rejected": 0
           },
           "mark_failure_mode_judged": {
             "calls": 8,
@@ -480,22 +520,22 @@
           },
           "submit_explanation": {
             "calls": 5,
-            "rejected": 1
+            "rejected": 0
           }
         },
         "order_violations": 0,
-        "unknown_id_calls": 4,
+        "unknown_id_calls": 2,
         "relation_quote_verification_rate": 1.0,
         "inspectability_evidence_rate": 1.0,
-        "explanations_grounded": 4,
-        "explanations_rejected": 1,
+        "explanations_grounded": 5,
+        "explanations_rejected": 0,
         "failure_modes_judged_by_agent": 8,
         "failure_modes_total": 8,
         "agent_coverage": 1.0,
         "loop_rounds": 1,
         "loop_within_bound": true,
         "fallback_used": false,
-        "llm_calls": 61
+        "llm_calls": 40
       }
     },
     {
@@ -506,7 +546,7 @@
         "model": "gemini-2.5-flash",
         "fallback_reason": null
       },
-      "duration_ms": 139989,
+      "duration_ms": 115275,
       "quality": {
         "gap_detection": {
           "tp": 2,
@@ -519,7 +559,7 @@
         },
         "classification_accuracy": 1.0,
         "control_links": {
-          "precision": 0.5,
+          "precision": 0.4706,
           "recall": 1.0
         },
         "confusion_matrix": {
@@ -568,6 +608,7 @@
           ]
         }
       },
+      "errors": [],
       "tool_usage": {
         "tool_calls": 66,
         "rejected_calls": 2,
@@ -608,7 +649,7 @@
         },
         "order_violations": 0,
         "unknown_id_calls": 2,
-        "relation_quote_verification_rate": 0.9714,
+        "relation_quote_verification_rate": 1.0,
         "inspectability_evidence_rate": 1.0,
         "explanations_grounded": 2,
         "explanations_rejected": 0,
@@ -618,9 +659,9 @@
         "loop_rounds": 1,
         "loop_within_bound": true,
         "fallback_used": false,
-        "llm_calls": 60
+        "llm_calls": 34
       }
     }
   ],
-  "runtime_s": 820.5
+  "runtime_s": 693.6
 }

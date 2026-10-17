@@ -527,7 +527,8 @@ def build_workflow(env: Env):
 
 def run_document_to_findings(db: Database, storage: Storage, project_id: str, fmea_doc_id: str, cp_doc_id: str,
                              actor: str = "engineer", ctx: JobContext | None = None,
-                             config: AuditConfig | None = None, agent_run: AgentRun | None = None) -> AgentRun:
+                             config: AuditConfig | None = None, agent_run: AgentRun | None = None,
+                             baseline_run_id: str | None = None) -> AgentRun:
     """Execute Workflow 1. On a live-model failure the run is repeated with deterministic nodes and the
     fallback reason is recorded (never silent)."""
     fmea_doc, cp_doc = db.get(Document, fmea_doc_id), db.get(Document, cp_doc_id)
@@ -544,7 +545,8 @@ def run_document_to_findings(db: Database, storage: Storage, project_id: str, fm
         rec = Recorder(db, run)
         cfg = config or AuditConfig()
         stub = AuditRun(project_id=project_id, fmea_document_id=fmea_doc_id, control_plan_document_id=cp_doc_id,
-                        mode=AuditMode.hybrid, config=cfg, provenance=model_provenance(attempt_model))
+                        mode=AuditMode.hybrid, config=cfg, provenance=model_provenance(attempt_model),
+                        baseline_run_id=baseline_run_id)
         if attempt_model is None and model is not None:
             stub.provenance.fallback_reason = run.error
             run.provider = Provenance(provider="local_rules", fallback_reason=run.error)

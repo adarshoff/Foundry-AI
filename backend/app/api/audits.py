@@ -63,8 +63,11 @@ def _views(db: Database, findings: list[Finding]) -> list[FindingView]:
 def create_audit(project_id: str, body: AuditRequest, db: Database = Depends(db_dep),
                  llm: GeminiClient | None = Depends(llm_dep), actor: str = Depends(actor_dep)):
     require_project(db, project_id)
-    run, _ = execute_audit(db, llm, project_id, body.fmea_document_id, body.control_plan_document_id, body.mode,
-                           body.config, actor=actor)
+    # Gemini reasoning for the hybrid audit runs in the ADK agent workflow (POST /agent-runs). This endpoint
+    # computes the deterministic hybrid / keyword baselines and calls Gemini directly only for the LLM-only
+    # baseline, whose purpose is to measure an un-orchestrated model.
+    run, _ = execute_audit(db, llm if body.mode == AuditMode.llm_only else None, project_id, body.fmea_document_id,
+                           body.control_plan_document_id, body.mode, body.config, actor=actor)
     return run
 
 

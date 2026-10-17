@@ -278,13 +278,31 @@ def execute_audit(db: Database, llm: GeminiClient | None, project_id: str, fmea_
     return run, findings
 
 
+def storage_for_revalidation() -> Storage:
+    from ..storage import get_storage
+
+    return get_storage()
+
+
 def revalidate(db: Database, llm: GeminiClient | None, project_id: str, baseline_run_id: str,
                revised_cp_doc_id: str, actor: str = "engineer") -> tuple[AuditRun, RevalidationReport]:
     baseline = db.get(AuditRun, baseline_run_id)
     if baseline is None or baseline.project_id != project_id:
         raise HTTPException(404, "Baseline run not found")
-    run, after = execute_audit(db, llm, project_id, baseline.fmea_document_id, revised_cp_doc_id, baseline.mode,
-                               baseline.config, baseline_run_id=baseline.id, actor=actor)
+    if baseline.mode == AuditMode.hybrid:
+        # Same pipeline as the baseline: ADK Workflow 1 on the revised control plan, linked to the baseline.
+        from .agents.document_workflow import run_document_to_findings
+
+        agent_run = run_document_to_findings(db, storage_for_revalidation(), project_id, baseline.fmea_document_id,
+                                             revised_cp_doc_id, actor=actor, config=baseline.config,
+                                             baseline_run_id=baseline.id)
+        if agent_run.status != "completed":
+            raise HTTPException(409, "The revised control plan needs column-mapping review before revalidation")
+        run = db.get(AuditRun, agent_run.outputs["audit_run_id"])
+        after = None
+    else:
+        run, after = execute_audit(db, llm, project_id, baseline.fmea_document_id, revised_cp_doc_id, baseline.mode,
+                                   baseline.config, baseline_run_id=baseline.id, actor=actor)
     report = build_revalidation_report(db, baseline, run, after)
     for ca in db.list(CorrectiveAction, project_id=project_id):
         if ca.run_id == baseline.id:

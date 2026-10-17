@@ -23,13 +23,13 @@ CATALOG = [
      "agents": ["schema_mapper", "inspectability_assessor", "relation_judge", "finding_explainer"],
      "description": "Uploaded FMEA + control plan → column interpretation → visual inspectability → coverage "
                     "relations → deterministic classification → grounded explanations → findings"},
-    {"workflow": "defect_specification", "status": "planned", "agents": ["defect_spec_agent"],
+    {"workflow": "defect_specification", "status": "implemented", "agents": ["defect_spec_agent"],
      "description": "Approved failure mode + region → synthetic-defect specification (engineer approval gate)"},
-    {"workflow": "plausibility_review", "status": "planned", "agents": ["plausibility_reviewer"],
+    {"workflow": "plausibility_review", "status": "implemented", "agents": ["plausibility_reviewer"],
      "description": "Synthetic sample screening after deterministic Stage-A checks"},
-    {"workflow": "performance_feedback", "status": "planned", "agents": ["performance_interpreter"],
+    {"workflow": "performance_feedback", "status": "implemented", "agents": ["performance_interpreter"],
      "description": "Interpretation of measured real-defect performance per failure mode"},
-    {"workflow": "corrective_action", "status": "planned", "agents": ["corrective_action_agent"],
+    {"workflow": "corrective_action", "status": "implemented", "agents": ["corrective_action_agent"],
      "description": "Draft corrective actions and revalidation support (engineer approval gate)"},
 ]
 
