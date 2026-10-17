@@ -6,3 +6,5 @@
 *.jpg binary
 *.pt binary
 *.db binary
+*.sh text eol=lf
+Dockerfile text eol=lf
