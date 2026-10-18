@@ -1,0 +1,102 @@
+{
+ "project_id": "prj_78a69b3c6645",
+ "w1_minutes": 27.3,
+ "agreement": 968,
+ "findings": 1000,
+ "fallback": 0,
+ "classes": {
+  "potentially_inadequate": 164,
+  "no_matching_control": 51,
+  "requires_review": 100,
+  "documented_coverage": 685
+ },
+ "llm_calls": 6294,
+ "tool_calls": 14163,
+ "rejected": 151,
+ "steps": [
+  {
+   "node": "understand_documents",
+   "kind": "function",
+   "status": "completed",
+   "detail": "0 column(s) not resolved by rules; route=rules",
+   "at": "2026-10-18T08:22:13.710040Z"
+  },
+  {
+   "node": "apply_mappings",
+   "kind": "function",
+   "status": "completed",
+   "detail": "1000 failure modes, 867 controls",
+   "at": "2026-10-18T08:22:16.648829Z"
+  },
+  {
+   "node": "inspectability_assessor",
+   "kind": "agent",
+   "status": "completed",
+   "detail": "1000 failure modes in 100 parallel batches of up to 10 (16 at a time)",
+   "at": "2026-10-18T08:27:38.559994Z"
+  },
+  {
+   "node": "prepare_candidates",
+   "kind": "function",
+   "status": "completed",
+   "detail": "candidates for 1000 failure modes (9000 pairs)",
+   "at": "2026-10-18T08:27:41.275462Z"
+  },
+  {
+   "node": "relation_judge",
+   "kind": "agent",
+   "status": "completed",
+   "detail": "1000 failure modes in 250 parallel batches of up to 4 (16 at a time); 62 batch(es) failed: RuntimeError: RESOURCE_EXHAUSTED: \nOn how to mitigate this issue, please refer to:\n\nhttps://google.github.io/adk-docs/agents/models/go",
+   "at": "2026-10-18T08:44:49.523927Z"
+  },
+  {
+   "node": "coverage_check",
+   "kind": "function",
+   "status": "completed",
+   "detail": "round 1: 132 failure mode(s) not yet judged",
+   "at": "2026-10-18T08:44:49.602878Z"
+  },
+  {
+   "node": "relation_judge",
+   "kind": "agent",
+   "status": "completed",
+   "detail": "132 failure modes in 33 parallel batches of up to 4 (16 at a time); 6 batch(es) failed: RuntimeError: RESOURCE_EXHAUSTED: \nOn how to mitigate this issue, please refer to:\n\nhttps://google.github.io/adk-docs/agents/models/go",
+   "at": "2026-10-18T08:47:36.034193Z"
+  },
+  {
+   "node": "coverage_check",
+   "kind": "function",
+   "status": "completed",
+   "detail": "round 2: 15 failure mode(s) not yet judged",
+   "at": "2026-10-18T08:47:36.151143Z"
+  },
+  {
+   "node": "relation_judge",
+   "kind": "agent",
+   "status": "completed",
+   "detail": "15 failure modes in 4 parallel batches of up to 4 (4 at a time)",
+   "at": "2026-10-18T08:48:47.879291Z"
+  },
+  {
+   "node": "coverage_check",
+   "kind": "function",
+   "status": "completed",
+   "detail": "round 3: classified 1000 failure modes (0 by fallback)",
+   "at": "2026-10-18T08:48:48.117164Z"
+  },
+  {
+   "node": "finding_explainer",
+   "kind": "agent",
+   "status": "completed",
+   "detail": "315 failure modes in 40 parallel batches of up to 8 (16 at a time)",
+   "at": "2026-10-18T08:49:18.602514Z"
+  },
+  {
+   "node": "persist_findings",
+   "kind": "function",
+   "status": "completed",
+   "detail": "audit run run_cb823c65f3d9",
+   "at": "2026-10-18T08:49:20.809349Z"
+  }
+ ]
+}

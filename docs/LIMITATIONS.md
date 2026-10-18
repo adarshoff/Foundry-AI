@@ -26,6 +26,12 @@
   The runner now checkpoints each seed. Run benchmarks without concurrent heavy jobs.
 
 ## Documents and audit
+- Large documents work but take time. On Cloud Run, a 1,000-failure-mode PFMEA takes about 27 minutes of agent
+  analysis. Gemini quota is the limit: rate-limited batches are retried in the bounded review rounds, and failure
+  modes still unjudged after round 3 are judged by the rules adapter, labelled as such. Parallelism is set by
+  `FOUNDRY_AGENT_PARALLELISM` (default 16).
+- Identifier cells wrapped by narrow PDF columns are rejoined by a conservative rule (a code fragment followed by
+  a digits/capitals line). A wrap that matches the rule but is not an identifier would be joined wrongly.
 - Scanned PDFs (no OCR) are not supported. Free-text PDFs need Gemini.
 - Header terminology rules cover English AIAG-4 / AIAG-VDA vocabulary. Other languages and templates go through
   structural header detection, then Gemini or engineer mapping, and are remembered per project.

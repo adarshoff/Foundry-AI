@@ -120,6 +120,34 @@ rules-only path on the same documents. Agent numbers: `data/evaluation/agent_res
   related controls, although the final classifications are correct.
 * Only the coolant-pump set is held out; the others were used during development.
 
+### Large documents: 1,000 failure modes on Cloud Run
+
+The test set is a generated PFMEA with 1,000 failure modes (58-page PDF) and a control plan with 867 items
+(42-page PDF), with labels by construction. Generator: `backend/scripts/generate_large_docs.py`. It was run through
+the deployed service: upload, extraction, then ADK Workflow 1 on Gemini 2.5 Flash
+(`data/evaluation/scale_cloud_report.json`).
+
+| Step | Result |
+|---|---|
+| Extraction (both PDFs) | 42 s; 1,000 + 867 records |
+| Agent analysis, 1,000 failure modes | **27 min**, 16 parallel agent conversations |
+| Judged by Gemini (no rules fallback) | 1,000 / 1,000 |
+| Documented vs. gap agreement with the labels | **96.8 %** (968 / 1,000) |
+| Model calls / tool calls / rejected by validation | 6,294 / 14,163 / 151 |
+
+**How it scales:**
+* The per-failure-mode agents run as short parallel ADK conversations over batches of 4–10 failure modes, so a
+  conversation does not grow with the document.
+* Tool calls are stored in chunks, and the UI shows live progress.
+* Before these changes, candidate matching alone took 9.7 minutes on this set; it now takes 15 seconds.
+
+**The limit is Gemini quota.** 62 of 250 relation-judge batches hit `RESOURCE_EXHAUSTED` and were judged in
+the next review rounds. A higher Vertex AI quota would shorten the 27 minutes.
+
+**Caveats:**
+* These are synthetic documents, with templated wording that is more regular than a real FMEA.
+* Agreement is binary (documented vs. gap), not the 4-class accuracy above.
+
 ---
 
 ## Architecture
