@@ -354,3 +354,23 @@ def test_fmea_record_supports_new_fields():
     rec = FMEARecord(project_id="p", document_id="d", failure_mode="x", defect_type="crack",
                      defect_location="joint", product_id="P1", source=fm().source)
     assert rec.defect_type == "crack" and rec.product_id == "P1"
+
+
+def test_wrapped_identifier_cells_are_rejoined():
+    from app.services.parsing import join_wrapped_identifier as j
+
+    assert j("PF-000\n1") == "PF-0001" and j("BRG-\n210") == "BRG-210"
+    for untouched in ("OP20\nInjection", "40\n50", "Max gap\n0.3 mm", "OP\n20", "Visual\ninspection"):
+        assert j(untouched) == untouched
+
+
+def test_parse_cache_returns_independent_copies():
+    from app.schemas import DocumentKind
+    from app.services.extraction import header_scorer
+    from app.services.parsing import parse_document
+
+    data = (DOOR / "PFMEA_DoorHandle_DH2210_AIAG-VDA.xlsx").read_bytes()
+    a = parse_document(data, "xlsx", header_scorer(DocumentKind.fmea))
+    a.tables[0].rows.clear()
+    b = parse_document(data, "xlsx", header_scorer(DocumentKind.fmea))
+    assert b.tables[0].rows, "a caller's mutation must not leak into the cache"

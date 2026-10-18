@@ -275,8 +275,18 @@ def engine_b(api: Api, gemini_images: int) -> dict:
               f"{len(ds.get('items', []))} items, leakage {sum(c.get('passed', False) for c in lc)}/{len(lc)}")
         datasets[key] = ds
 
-    models = {}
+    out["batches"] = batches
+    out |= engine_b_models(api, pid, imgs, datasets)
+    return out
+
+
+def engine_b_models(api: Api, pid: str, imgs: list, datasets: dict, ready: dict | None = None) -> dict:
+    """Training onward (B10-B20). ``ready`` holds models already trained in this project (resume)."""
+    out: dict = {}
+    models = dict(ready or {})
     for key in ("A", "B", "C"):
+        if key in models:
+            continue
         m = api.req("POST", f"/projects/{pid}/models", json={"dataset_version_id": datasets[key]["id"],
                                                             "name": f"E2E {key}", "seed": 0, "config": {}})
         jm = api.wait_job(pid, m["job_id"], f"train {key}")
@@ -284,10 +294,10 @@ def engine_b(api: Api, gemini_images: int) -> dict:
         check(f"B10 train model {key} ({m['method']})", jm["status"] == "succeeded" and m["status"] == "ready",
               jm.get("error") or f"threshold={m.get('threshold')}")
         models[key] = m
-    fused = api.req("POST", f"/projects/{pid}/models", json={
+    fused = models.get("C_fused") or api.req("POST", f"/projects/{pid}/models", json={
         "dataset_version_id": datasets["C"]["id"], "name": "E2E C fused", "seed": 0,
         "config": {**models["C"]["config"], "fusion_of": {"patchcore": models["A"]["id"], "classifier": models["C"]["id"]}}})
-    jf = api.wait_job(pid, fused["job_id"], "fuse C")
+    jf = api.wait_job(pid, fused["job_id"], "fuse C") if fused.get("status") != "ready" else {"status": "succeeded"}
     check("B11 fused model (PatchCore A + classifier C)", jf["status"] == "succeeded", jf.get("error") or "")
     models["C_fused"] = fused
 
@@ -312,7 +322,7 @@ def engine_b(api: Api, gemini_images: int) -> dict:
     if fbs:
         r = api.req("POST", f"/projects/{pid}/inspection-feedback/{fbs[0]['id']}/review",
                     json={"status": "accepted", "note": "E2E"})
-        check("B14 engineer accepts feedback", r["status"] == "accepted", r["status"])
+        check("B14 engineer accepts feedback", r["review_status"] == "accepted", r["review_status"])
     low = next((f for f in fbs if f["adequate"] is False), None)
     if low:
         ca = api.req("POST", f"/projects/{pid}/inspection-feedback/{low['id']}/corrective-action")
@@ -354,8 +364,21 @@ def engine_b(api: Api, gemini_images: int) -> dict:
         t = n.get("type") or n.get("data", {}).get("type")
         types[t] = types.get(t, 0) + 1
     check("B20 graph links failure modes to specs, models and evaluations", len(g["nodes"]) > 0, types)
-    out["batches"], out["models"] = batches, {k: v["id"] for k, v in models.items()}
+    out["models"] = {k: v["id"] for k, v in models.items()}
     return out
+
+
+def resume_b(api: Api, pid: str) -> dict:
+    """Continue a benchmark project whose datasets 'E2E A/B/C' exist: reuse ready models, train the rest."""
+    imgs = api.req("GET", f"/projects/{pid}/images")
+    datasets = {d["name"].split()[-1]: d for d in api.req("GET", f"/projects/{pid}/datasets")
+                if d["name"] in ("E2E A", "E2E B", "E2E C")}
+    names = {"E2E A": "A", "E2E B": "B", "E2E C": "C", "E2E C fused": "C_fused"}
+    ready = {names[m["name"]]: m for m in api.req("GET", f"/projects/{pid}/models")
+             if m["status"] == "ready" and m["name"] in names}
+    check("B resume: datasets found", set(datasets) == {"A", "B", "C"},
+          f"datasets={sorted(datasets)} ready models={sorted(ready)}")
+    return {"project_id": pid, **engine_b_models(api, pid, imgs, datasets, ready)}
 
 
 def main():
@@ -364,6 +387,7 @@ def main():
     ap.add_argument("--admin-key")
     ap.add_argument("--gemini-images", type=int, default=8)
     ap.add_argument("--only", choices=["A", "B"])
+    ap.add_argument("--resume-b", metavar="PROJECT_ID", help="continue Engine B from training in this project")
     ap.add_argument("--out", default=str(REPO / "data" / "evaluation" / f"full_e2e_{time.strftime('%Y%m%dT%H%M%S')}.json"))
     a = ap.parse_args()
     key = a.admin_key or subprocess.check_output(
@@ -376,7 +400,8 @@ def main():
           and st["storage"]["backend"] == "gcs", {k: st[k] for k in ("llm", "database", "storage", "image_generation")})
     home = httpx.get(a.url, timeout=60)
     check("0 web app served", home.status_code == 200 and "<div id=\"root\"" in home.text, home.status_code)
-    for name, fn in (("A", lambda: engine_a(api)), ("B", lambda: engine_b(api, a.gemini_images))):
+    run_b = (lambda: resume_b(api, a.resume_b)) if a.resume_b else (lambda: engine_b(api, a.gemini_images))
+    for name, fn in (("A", lambda: engine_a(api)), ("B", run_b)):
         if a.only and a.only != name:
             continue
         try:

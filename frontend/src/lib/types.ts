@@ -456,7 +456,10 @@ export interface AgentRun {
   provider: Provenance
   adk_version: string
   steps: AgentStep[]
-  tool_calls: AgentToolCall[]
+  tool_calls: AgentToolCall[] // empty in run lists; GET /agent-runs/{id} returns them
+  tool_call_count: number
+  rejected_tool_calls: number
+  progress: string
   outputs: Record<string, unknown>
   llm_calls: number
   loop_rounds: number

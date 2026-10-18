@@ -1,0 +1,243 @@
+{
+  "url": "https://foundry-ai-965593940167.us-central1.run.app",
+  "started": "2026-10-18T04:34:52",
+  "status": {
+    "version": "3.0.0",
+    "environment": "production",
+    "llm": {
+      "provider": "gemini",
+      "model": "gemini-2.5-flash",
+      "project": "project-09206694-a5aa-4aef-a6a",
+      "location": "us-central1",
+      "detail": "Gemini on Vertex AI"
+    },
+    "storage": {
+      "backend": "gcs",
+      "bucket": "project-09206694-a5aa-4aef-a6a-foundry"
+    },
+    "database": {
+      "backend": "firestore"
+    },
+    "image_generation": {
+      "provider": "gemini_image",
+      "model": "gemini-3.1-flash-image"
+    },
+    "limits": {
+      "max_upload_mb": 15,
+      "max_model_upload_mb": 40
+    },
+    "public_demo": {
+      "enabled": true,
+      "costly_requests_per_hour": 12,
+      "costly_requests_per_day": 150,
+      "paid_images_per_batch": 8,
+      "paid_images_per_day": 40,
+      "used_today": {
+        "costly_requests": 10,
+        "paid_images": 8
+      }
+    }
+  },
+  "engine_B": {
+    "project_id": "prj_e7c18f96a3b8",
+    "evaluation": {
+      "C_fused": {
+        "image_auroc": 0.9637,
+        "recall": 0.8257,
+        "precision": 0.9783,
+        "false_reject_rate": 0.087,
+        "false_negatives": 19,
+        "latency_ms_per_image": 90.3
+      },
+      "C": {
+        "image_auroc": 0.6893,
+        "recall": 0.2294,
+        "precision": 1.0,
+        "false_reject_rate": 0.0,
+        "false_negatives": 84,
+        "latency_ms_per_image": 64.9
+      },
+      "B": {
+        "image_auroc": 0.7204,
+        "recall": 0.3853,
+        "precision": 1.0,
+        "false_reject_rate": 0.0,
+        "false_negatives": 67,
+        "latency_ms_per_image": 64.6
+      },
+      "A": {
+        "image_auroc": 0.9793,
+        "recall": 0.8165,
+        "precision": 0.9889,
+        "false_reject_rate": 0.0435,
+        "false_negatives": 20,
+        "latency_ms_per_image": 90.7
+      }
+    },
+    "models": {
+      "C_fused": "mdl_fec727e45cd4",
+      "C": "mdl_314952a2cb6a",
+      "B": "mdl_7a5e59422f21",
+      "A": "mdl_49d63eb8f38e"
+    }
+  },
+  "checks": [
+    {
+      "step": "0 service status",
+      "ok": true,
+      "detail": {
+        "llm": {
+          "provider": "gemini",
+          "model": "gemini-2.5-flash",
+          "project": "project-09206694-a5aa-4aef-a6a",
+          "location": "us-central1",
+          "detail": "Gemini on Vertex AI"
+        },
+        "database": {
+          "backend": "firestore"
+        },
+        "storage": {
+          "backend": "gcs",
+          "bucket": "project-09206694-a5aa-4aef-a6a-foundry"
+        },
+        "image_generation": {
+          "provider": "gemini_image",
+          "model": "gemini-3.1-flash-image"
+        }
+      },
+      "t": 24.3
+    },
+    {
+      "step": "0 web app served",
+      "ok": true,
+      "detail": 200,
+      "t": 25.2
+    },
+    {
+      "step": "B resume: datasets found",
+      "ok": true,
+      "detail": "datasets=['A', 'B', 'C'] ready models=['A', 'B', 'C', 'C_fused']",
+      "t": 27.6
+    },
+    {
+      "step": "B11 fused model (PatchCore A + classifier C)",
+      "ok": true,
+      "detail": "",
+      "t": 27.6
+    },
+    {
+      "step": "B12 held-out real-defect evaluation of A / B / C / C-fused",
+      "ok": true,
+      "detail": {
+        "C_fused": {
+          "image_auroc": 0.9637,
+          "recall": 0.8257,
+          "precision": 0.9783,
+          "false_reject_rate": 0.087,
+          "false_negatives": 19,
+          "latency_ms_per_image": 90.3
+        },
+        "C": {
+          "image_auroc": 0.6893,
+          "recall": 0.2294,
+          "precision": 1.0,
+          "false_reject_rate": 0.0,
+          "false_negatives": 84,
+          "latency_ms_per_image": 64.9
+        },
+        "B": {
+          "image_auroc": 0.7204,
+          "recall": 0.3853,
+          "precision": 1.0,
+          "false_reject_rate": 0.0,
+          "false_negatives": 67,
+          "latency_ms_per_image": 64.6
+        },
+        "A": {
+          "image_auroc": 0.9793,
+          "recall": 0.8165,
+          "precision": 0.9889,
+          "false_reject_rate": 0.0435,
+          "false_negatives": 20,
+          "latency_ms_per_image": 90.7
+        }
+      },
+      "t": 206.0
+    },
+    {
+      "step": "B13 per-failure-mode feedback with W5 interpretation",
+      "ok": true,
+      "detail": "40/40 interpreted; providers=['gemini']",
+      "t": 207.4
+    },
+    {
+      "step": "B14 engineer accepts feedback",
+      "ok": true,
+      "detail": "accepted",
+      "t": 207.8
+    },
+    {
+      "step": "B15 W6 action from below-target feedback",
+      "ok": true,
+      "detail": "{'provider': 'gemini', 'model': 'gemini-2.5-flash', 'fallback_reason': None} valid=True | Quality-engineering review of the detection control for this failure mode: do not rely on the experimental inspection mo",
+      "t": 215.0
+    },
+    {
+      "step": "B16 duplicate action refused",
+      "ok": true,
+      "detail": "POST /projects/prj_e7c18f96a3b8/inspection-feedback/fb_518e6b2d8fca/corrective-action -> 409: {\"detail\":\"An open correct",
+      "t": 215.3
+    },
+    {
+      "step": "B17 engineer approves vision action",
+      "ok": true,
+      "detail": "approved",
+      "t": 215.7
+    },
+    {
+      "step": "B18 inspect held-out defect",
+      "ok": true,
+      "detail": "outcome=manual_inspection score=6.34927 thr=6.749992465972901 latency=119.4ms heatmap=85297B",
+      "t": 221.7
+    },
+    {
+      "step": "B19 engineer decision on held-out defect",
+      "ok": true,
+      "detail": "decision=confirmed_defect draft_ncr=yes",
+      "t": 222.1
+    },
+    {
+      "step": "B18 inspect held-out normal",
+      "ok": true,
+      "detail": "outcome=pass_candidate score=4.29025 thr=6.749992465972901 latency=87.5ms heatmap=84642B",
+      "t": 227.8
+    },
+    {
+      "step": "B19 engineer decision on held-out normal",
+      "ok": true,
+      "detail": "decision=no_defect draft_ncr=no",
+      "t": 228.1
+    },
+    {
+      "step": "B20 graph links failure modes to specs, models and evaluations",
+      "ok": true,
+      "detail": {
+        "failure_mode": 6,
+        "evidence": 11,
+        "process_step": 4,
+        "component": 3,
+        "cause": 6,
+        "control": 5,
+        "action": 1,
+        "defect_spec": 5,
+        "dataset": 1,
+        "model": 4,
+        "evaluation": 40
+      },
+      "t": 228.8
+    }
+  ],
+  "passed": 15,
+  "failed": 0,
+  "seconds": 229
+}

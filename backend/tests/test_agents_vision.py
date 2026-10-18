@@ -8,7 +8,7 @@ from google.adk.models import BaseLlm, LlmRequest, LlmResponse
 from google.genai import types
 
 from app.schemas import AgentRun, DefectSpec, SyntheticImage
-from app.services.agents.runtime import set_agent_model
+from app.services.agents.runtime import load_agent_run, set_agent_model
 from test_agents import _project_with_door_docs, call
 from test_vision import PART, TINY, _upload_image, client, product  # noqa: F401
 
@@ -79,7 +79,8 @@ def test_w3_defect_spec_agent_validated_and_left_for_engineer_approval(isolated)
     assert spec["status"] == "draft" and spec["provenance"]["provider"] == "gemini"
     assert spec["appearance"] == "narrow dark fracture line starting at the joint edge"
     assert (spec["variation"]["size_min"], spec["variation"]["size_max"]) == (0.06, 0.14)
-    run = [r for r in isolated.list(AgentRun, project_id=pid) if r.workflow == "defect_specification"][0]
+    run = load_agent_run(isolated, [r for r in isolated.list(AgentRun, project_id=pid)
+                                    if r.workflow == "defect_specification"][0].id)
     assert run.status == "awaiting_review" and run.outputs["spec_ids"] == [spec["id"]]
     rejected = {c_.reason for c_ in run.tool_calls if not c_.accepted}
     assert {"unknown request", "size bounds out of range"} <= rejected
@@ -119,7 +120,8 @@ def test_w4_plausibility_reviewer_sees_images_and_records_screening(isolated):
     assert set(model.images_seen) == {3}  # source, generated, intended region
     assert screened[0].gemini_review.provenance.provider == "gemini"
     assert any(not s.gemini_review.plausible_for_material for s in screened)
-    run = next(r for r in isolated.list(AgentRun, project_id=pid) if r.workflow == "plausibility_review")
+    run = load_agent_run(isolated, next(r.id for r in isolated.list(AgentRun, project_id=pid)
+                                        if r.workflow == "plausibility_review"))
     assert run.status == "awaiting_review" and run.outputs["reviewed"] == len(screened)
     assert any(c_.reason == "not the presented sample" for c_ in run.tool_calls if not c_.accepted)
     assert all(s.status == "candidate" for s in samples)  # Stage C (engineer) still decides admission
@@ -168,7 +170,8 @@ def test_w6_corrective_action_agent_retries_after_validation_and_stays_draft(iso
     ca = ca.json()
     assert ca["status"] == "draft" and ca["provenance"]["provider"] == "gemini" and ca["validation"]["passed"]
     assert "45" not in ca["current"]["proposed_improvement"] and "certif" not in ca["current"]["proposed_improvement"]
-    run = next(x for x in isolated.list(AgentRun, project_id=pid) if x.workflow == "corrective_action")
+    run = load_agent_run(isolated, next(x.id for x in isolated.list(AgentRun, project_id=pid)
+                                        if x.workflow == "corrective_action"))
     first = [c_ for c_ in run.tool_calls if c_.tool == "submit_draft"]
     assert [c_.accepted for c_ in first] == [False, True]  # invented torque + certification + bad ref, then fixed
     assert run.status == "awaiting_review" and run.outputs["action_id"] == ca["id"]

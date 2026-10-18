@@ -7,7 +7,12 @@ back to its exact origin.
 
 from __future__ import annotations
 
+import copy
+import hashlib
 import io
+import re
+import threading
+from collections import OrderedDict
 from dataclasses import dataclass, field
 from typing import Callable
 
@@ -131,12 +136,34 @@ def detect_header(grid: list[list[str | None]], header_score: HeaderScorer, *, s
     return None
 
 
+_CACHE: OrderedDict[tuple, ParsedDocument] = OrderedDict()
+_CACHE_SIZE = 6
+_cache_lock = threading.Lock()
+
+
 def parse_document(data: bytes, file_type: str, header_score: HeaderScorer) -> ParsedDocument:
+    """Parse a stored document. Results for identical bytes are cached (a 100-page PDF takes about a minute and
+    the upload, re-extraction and agent workflow parse the same file); callers get their own copy."""
+    key_part = getattr(header_score, "cache_key", None)
+    key = (hashlib.sha256(data).hexdigest(), file_type, key_part) if key_part else None
+    if key is not None:
+        with _cache_lock:
+            hit = _CACHE.get(key)
+            if hit is not None:
+                _CACHE.move_to_end(key)
+                return copy.deepcopy(hit)
     if file_type == "pdf":
-        return parse_pdf(data, header_score)
-    if file_type == "xlsx":
-        return parse_xlsx(data, header_score)
-    raise ParseError(f"Unsupported file type: {file_type}")
+        parsed = parse_pdf(data, header_score)
+    elif file_type == "xlsx":
+        parsed = parse_xlsx(data, header_score)
+    else:
+        raise ParseError(f"Unsupported file type: {file_type}")
+    if key is not None:
+        with _cache_lock:
+            _CACHE[key] = copy.deepcopy(parsed)
+            while len(_CACHE) > _CACHE_SIZE:
+                _CACHE.popitem(last=False)
+    return parsed
 
 
 # ---------------------------------------------------------------------------
@@ -197,6 +224,29 @@ def parse_xlsx(data: bytes, header_score: HeaderScorer, scan_rows: int = 25) -> 
 # ---------------------------------------------------------------------------
 
 
+_ID_HEAD = re.compile(r"^(?=\S*[A-Za-z])(?=\S*(\d|[-_./]$))\S+$")  # letters with digits, or ends in - _ . /
+_ID_TAIL = re.compile(r"^(?=.*\d)[0-9A-Z._/-]+$")
+
+
+def join_wrapped_identifier(cell: object) -> object:
+    r"""Undo a line wrap inside an identifier cell: 'PF-000\n1' -> 'PF-0001'.
+
+    Narrow PDF columns wrap codes onto a second line, which would otherwise read as 'PF-000 1'. Lines are joined
+    without a space only when the first is a code fragment (letters with digits, or ending in - _ . /) and the next
+    holds only digits / capitals / separators, so 'OP20\nInjection' and number pairs like '40\n50' are untouched.
+    """
+    if not isinstance(cell, str) or "\n" not in cell:
+        return cell
+    lines = [ln.strip() for ln in cell.split("\n")]
+    out = [lines[0]]
+    for ln in lines[1:]:
+        if _ID_HEAD.match(out[-1]) and _ID_TAIL.match(ln):
+            out[-1] += ln
+        else:
+            out.append(ln)
+    return "\n".join(out)
+
+
 def parse_pdf(data: bytes, header_score: HeaderScorer) -> ParsedDocument:
     import pymupdf as fitz
 
@@ -218,7 +268,7 @@ def parse_pdf(data: bytes, header_score: HeaderScorer) -> ParsedDocument:
             doc.warnings.append(f"Table detection failed on page {page_index}")
             continue
         for t_index, table in enumerate(found.tables, start=1):
-            grid = [[clean(c) for c in row] for row in table.extract()]
+            grid = [[clean(join_wrapped_identifier(c)) for c in row] for row in table.extract()]
             grid = [row for row in grid if any(row)]
             if not grid:
                 continue

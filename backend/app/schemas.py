@@ -788,7 +788,13 @@ class AgentRun(BaseModel):
     provider: Provenance
     adk_version: str = ""
     steps: list[AgentStep] = Field(default_factory=list)
+    # Stored in AgentToolCallChunk documents (a run on a large FMEA makes thousands of calls; one Firestore
+    # document holds at most 1 MiB). Lists omit them; the run detail endpoint reassembles them.
     tool_calls: list[AgentToolCall] = Field(default_factory=list)
+    tool_call_count: int = 0
+    rejected_tool_calls: int = 0
+    tool_call_chunks: int = 0
+    progress: str = ""  # live status of the running workflow, e.g. "relation_judge: 340/1000 failure modes"
     outputs: dict[str, Any] = Field(default_factory=dict)
     llm_calls: int = 0
     loop_rounds: int = 0
@@ -796,6 +802,15 @@ class AgentRun(BaseModel):
     created_by: str = "engineer"
     created_at: datetime = Field(default_factory=utcnow)
     finished_at: datetime | None = None
+
+
+class AgentToolCallChunk(BaseModel):
+    """A block of an agent run's tool calls (kept out of the AgentRun document so it stays small)."""
+    id: str  # <run id>_<index>
+    project_id: str
+    run_id: str
+    index: int
+    calls: list[AgentToolCall] = Field(default_factory=list)
 
 
 class UsageCounter(BaseModel):

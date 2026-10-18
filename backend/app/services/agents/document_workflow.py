@@ -9,6 +9,12 @@ Graph (google.adk.workflow.Workflow; SequentialAgent/LoopAgent are deprecated in
   coverage_check ─┬ "again"  → relation_judge                        (bounded review loop)
                   └ "done"   → finding_explainer → persist_findings
 
+The per-failure-mode agents (inspectability_assessor, relation_judge, finding_explainer) fan out: each batch of a
+few failure modes is its own short ADK conversation, and batches run in parallel. Conversation length therefore does
+not grow with the document, so a 1,000-row FMEA takes the same time per batch as a 10-row one. A failed batch is
+retried; failure modes still unjudged after the bounded loop are judged by the local adapter, visibly. When every
+batch fails (for example a permission error), the whole run falls back to deterministic nodes with the reason.
+
 Without a Gemini model the same graph runs with deterministic nodes in the agent positions (local_rules
 provenance). Agents only act through the tools below; each tool validates ids, schema fields, verbatim quotes
 and numbers against stored project evidence and records the call (accepted / rejected + reason).
@@ -17,9 +23,12 @@ and numbers against stored project evidence and records the call (accepted / rej
 from __future__ import annotations
 
 import logging
+import time
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from dataclasses import dataclass, field
 from typing import Any
 
+from ...config import get_settings
 from ...db import Database
 from ...jobs import JobContext
 from ...schemas import (
@@ -29,20 +38,26 @@ from ...schemas import (
 from ...storage import Storage
 from ..auditor import classify, deterministic_explanation, next_action, priority
 from ..extraction import header_scorer, propose_mapping, schema_fields
-from ..matching import cp_full_text, fm_full_text, generate_candidates, infer_control_type, local_judge
+from ..matching import (
+    control_features, cp_full_text, fm_full_text, generate_candidates, infer_control_type, local_judge,
+)
 from ..parsing import ParseError, parse_document
 from ..text import quote_in, unsupported_values
 from ..validation import risk_profile, validate_fmea
 from ..visual import local_assessment
 from ..workflow import _file_type, process_document, project_memory, record_event, records_for
 from .runtime import (
-    SECURITY_INSTRUCTION, Recorder, adk_version, agent_model, model_provenance, run_workflow,
+    SECURITY_INSTRUCTION, Recorder, adk_version, agent_model, load_agent_run, model_provenance, run_workflow,
 )
 
 log = logging.getLogger("foundry.agents.w1")
 WORKFLOW = "document_to_findings"
 MAX_JUDGE_ROUNDS = 3
 PENDING_PAGE = 8
+# Failure modes per agent conversation. Small batches keep each conversation short and its context bounded.
+BATCH_SIZE = {"inspectability_assessor": 10, "relation_judge": 4, "finding_explainer": 8}
+BATCH_ATTEMPTS = 3
+BATCH_RETRY_WAIT_S = 5.0  # x 1, 3, 9: rides out short rate-limit windows
 
 
 @dataclass
@@ -66,6 +81,7 @@ class Env:
     rounds: int = 0
     findings: dict[str, Finding] = field(default_factory=dict)
     run_stub: AuditRun | None = None
+    job: JobContext | None = None
 
     @property
     def provenance(self) -> Provenance:
@@ -161,8 +177,10 @@ def _prepare(env: Env, ctx) -> dict:
     missing = [local_assessment(fm, fallback_reason="Not assessed by the agent") for fid, fm in env.fmeas.items()
                if fid not in have]
     _store_assessments(env, missing)
+    controls = list(env.controls.values())
+    features = [control_features(cp) for cp in controls]
     for fid, fm in env.fmeas.items():
-        cands = generate_candidates(fm, list(env.controls.values()), env.config.candidate_top_k)
+        cands = generate_candidates(fm, controls, env.config.candidate_top_k, features)
         env.candidates[fid] = {f"C{i + 1}": (cp, s) for i, (cp, s) in enumerate(cands)}
         env.links[fid] = []
         if not cands:
@@ -247,8 +265,12 @@ def _persist(env: Env, ctx) -> dict:
 # ---------------------------------------------------------------------------
 
 
-def _tools(env: Env) -> dict[str, list]:
+def _tools(env: Env, scope: set[str] | None = None) -> dict[str, list]:
+    """Agent tools. ``scope`` limits the failure modes one batch conversation may see and change."""
     rec = env.rec
+
+    def in_scope(fmea_record_id: str) -> bool:
+        return scope is None or fmea_record_id in scope
 
     # -- schema_mapper ------------------------------------------------------------------------------------
     def list_unresolved_columns() -> dict:
@@ -288,7 +310,7 @@ def _tools(env: Env) -> dict[str, list]:
         items = [{"fmea_record_id": fm.id, "id_in_document": fm.key, "failure_mode": fm.failure_mode,
                   "defect_type": fm.defect_type, "defect_location": fm.defect_location, "cause": fm.potential_cause,
                   "effect": fm.failure_effect, "component": fm.component_id, "process_step": fm.process_step}
-                 for fm in env.fmeas.values()]
+                 for fm in env.fmeas.values() if in_scope(fm.id)]
         rec.tool("inspectability_assessor", "list_failure_modes", {}, True, f"{len(items)} failure modes")
         return {"failure_modes": items}
 
@@ -300,7 +322,7 @@ def _tools(env: Env) -> dict[str, list]:
         args = {"fmea_record_id": fmea_record_id, "camera_inspectable": camera_inspectable,
                 "defect_category": defect_category, "location_quote": location_quote,
                 "evidence_quote": evidence_quote}
-        fm = env.fmeas.get(fmea_record_id)
+        fm = env.fmeas.get(fmea_record_id) if in_scope(fmea_record_id) else None
         if fm is None or camera_inspectable not in ("yes", "no", "uncertain"):
             rec.tool("inspectability_assessor", "record_inspectability", args, False, "unknown id or verdict")
             return {"accepted": False, "error": "Unknown fmea_record_id or invalid camera_inspectable"}
@@ -325,14 +347,15 @@ def _tools(env: Env) -> dict[str, list]:
     # -- relation_judge ---------------------------------------------------------------------------------------
     def list_pending_failure_modes() -> dict:
         """List failure modes whose control relations are not judged yet (at most 8 per call)."""
-        pending = [fid for fid in env.fmeas if fid not in env.done][:PENDING_PAGE]
+        mine = [fid for fid in env.fmeas if fid not in env.done and in_scope(fid)]
+        pending = mine[:PENDING_PAGE]
         rec.tool("relation_judge", "list_pending_failure_modes", {}, True, f"{len(pending)} pending")
         return {"pending": [{"fmea_record_id": fid, "failure_mode": env.fmeas[fid].failure_mode} for fid in pending],
-                "remaining_total": sum(1 for f in env.fmeas if f not in env.done)}
+                "remaining_total": len(mine)}
 
     def get_candidate_controls(fmea_record_id: str) -> dict:
         """Return the failure-mode record and its candidate control-plan items (deterministically pre-selected)."""
-        fm = env.fmeas.get(fmea_record_id)
+        fm = env.fmeas.get(fmea_record_id) if in_scope(fmea_record_id) else None
         if fm is None:
             rec.tool("relation_judge", "get_candidate_controls", {"fmea_record_id": fmea_record_id}, False, "unknown id")
             return {"error": "Unknown fmea_record_id"}
@@ -351,7 +374,7 @@ def _tools(env: Env) -> dict[str, list]:
         Quotes must be short verbatim spans from the failure-mode record and the control."""
         args = {"fmea_record_id": fmea_record_id, "candidate_id": candidate_id, "relation": relation,
                 "control_type": control_type, "fmea_quote": fmea_quote, "control_quote": control_quote}
-        if fmea_record_id not in env.fmeas:
+        if fmea_record_id not in env.fmeas or not in_scope(fmea_record_id):
             rec.tool("relation_judge", "record_relation", args, False, "unknown failure mode")
             return {"accepted": False, "error": "Unknown fmea_record_id"}
         if fmea_record_id not in env.fetched:
@@ -378,19 +401,19 @@ def _tools(env: Env) -> dict[str, list]:
 
     def mark_failure_mode_judged(fmea_record_id: str) -> dict:
         """Mark a failure mode as fully judged (candidates you did not record are treated as unrelated)."""
-        ok = fmea_record_id in env.fmeas and fmea_record_id in env.fetched
+        ok = fmea_record_id in env.fmeas and fmea_record_id in env.fetched and in_scope(fmea_record_id)
         if ok:
             env.done.add(fmea_record_id)
         rec.tool("relation_judge", "mark_failure_mode_judged", {"fmea_record_id": fmea_record_id}, ok,
                  "" if ok else "unknown id or candidates never retrieved")
-        return {"accepted": ok, "remaining": sum(1 for f in env.fmeas if f not in env.done)}
+        return {"accepted": ok, "remaining": sum(1 for f in env.fmeas if f not in env.done and in_scope(f))}
 
     # -- finding_explainer ------------------------------------------------------------------------------------
     def get_findings_to_explain() -> dict:
         """Return findings that need an explanation, with the deterministic facts and source records."""
         items = []
         for f in env.findings.values():
-            if f.classification == CoverageClass.documented:
+            if f.classification == CoverageClass.documented or not in_scope(f.fmea_record_id):
                 continue
             fm = env.fmeas[f.fmea_record_id]
             primary = env.controls.get(f.primary_control_id or "")
@@ -404,7 +427,7 @@ def _tools(env: Env) -> dict[str, list]:
     def submit_explanation(finding_ref: str, explanation: str) -> dict:
         """Submit a 2-4 sentence explanation for one finding using only the provided facts (no new numbers)."""
         args = {"finding_ref": finding_ref, "explanation": explanation}
-        f = env.findings.get(finding_ref)
+        f = env.findings.get(finding_ref) if in_scope(finding_ref) else None
         if f is None:
             rec.tool("finding_explainer", "submit_explanation", args, False, "unknown finding")
             return {"accepted": False, "error": "Unknown finding_ref"}
@@ -462,6 +485,75 @@ the facts. Do not claim the process is unsafe or certified; this is a documentat
 
 
 # ---------------------------------------------------------------------------
+# Parallel batches for the per-failure-mode agents
+# ---------------------------------------------------------------------------
+
+
+def _batch_ids(env: Env, agent_name: str) -> list[str]:
+    if agent_name == "inspectability_assessor":
+        return list(env.fmeas)
+    if agent_name == "relation_judge":
+        return [fid for fid in env.fmeas if fid not in env.done]
+    return [fid for fid, f in env.findings.items() if f.classification != CoverageClass.documented]
+
+
+def _fan_out(env: Env, agent_name: str, make_agent) -> dict:
+    """Run ``agent_name`` as one short ADK conversation per batch of failure modes, batches in parallel.
+
+    A batch that raises is retried with backoff. If every batch fails, the error is raised so the whole run falls back
+    to deterministic nodes with the reason recorded; partial failures leave those failure modes for the bounded
+    review loop (relation_judge) or the deterministic text / adapter (other agents), visibly.
+    """
+    from google.adk.workflow import START, Workflow
+
+    ids = _batch_ids(env, agent_name)
+    size = BATCH_SIZE[agent_name]
+    batches = [ids[i:i + size] for i in range(0, len(ids), size)]
+    if not batches:
+        env.rec.step(agent_name, kind="agent", detail="nothing to process")
+        return {"batches": 0}
+    workers = max(1, min(get_settings().agent_parallelism, len(batches)))
+
+    def one(batch: list[str]) -> Exception | None:
+        err: Exception | None = None
+        for attempt in range(BATCH_ATTEMPTS):
+            # A fresh model per batch: each batch runs its own event loop, and a Gemini client is bound to the
+            # loop that first used it.
+            fresh = agent_model()
+            try:
+                agent = make_agent(agent_name, _tools(env, set(batch))[agent_name], fresh or env.model)
+                run_workflow(Workflow(name=f"{agent_name}_batch", edges=[(START, agent)]), app_name="foundry",
+                             close_models=[fresh] if fresh is not None and fresh is not env.model else None)
+                return None
+            except Exception as exc:  # recorded below; retried with backoff
+                err = exc
+                log.warning("%s batch failed (attempt %d): %s", agent_name, attempt + 1, type(exc).__name__)
+                if attempt + 1 < BATCH_ATTEMPTS:
+                    time.sleep(BATCH_RETRY_WAIT_S * 3 ** attempt)
+        return err
+
+    failed: list[Exception] = []
+    done_batches = 0
+    with ThreadPoolExecutor(max_workers=workers, thread_name_prefix=agent_name) as pool:
+        futures = [pool.submit(one, b) for b in batches]
+        for fut in as_completed(futures):
+            done_batches += 1
+            if (err := fut.result()) is not None:
+                failed.append(err)
+            text = f"{agent_name}: {min(done_batches * size, len(ids))}/{len(ids)} failure modes"
+            env.rec.progress(text)
+            if env.job:
+                env.job.update(stage=f"ADK {text}")
+    if len(failed) == len(batches):
+        raise failed[0]
+    detail = f"{len(ids)} failure modes in {len(batches)} parallel batches of up to {size} ({workers} at a time)"
+    if failed:
+        detail += f"; {len(failed)} batch(es) failed: {type(failed[0]).__name__}: {str(failed[0])[:120]}"
+    env.rec.step(agent_name, kind="agent", detail=detail, status="completed")
+    return {"batches": len(batches), "failed_batches": len(failed)}
+
+
+# ---------------------------------------------------------------------------
 # Graph construction and execution
 # ---------------------------------------------------------------------------
 
@@ -489,18 +581,22 @@ def build_workflow(env: Env):
         tools = _tools(env)
 
         def count_llm(callback_context, llm_response):  # after_model_callback: counts model calls
-            env.rec.run.llm_calls += 1
+            env.rec.count_llm_call()
             return None
 
-        def agent(name: str):
-            return LlmAgent(name=name, model=env.model, global_instruction=SECURITY_INSTRUCTION,
-                            instruction=INSTRUCTIONS[name], tools=[FunctionTool(t) for t in tools[name]],
+        def agent(name: str, agent_tools: list | None = None, model: object | None = None):
+            return LlmAgent(name=name, model=model or env.model, global_instruction=SECURITY_INSTRUCTION,
+                            instruction=INSTRUCTIONS[name],
+                            tools=[FunctionTool(t) for t in (agent_tools or tools[name])],
                             after_model_callback=count_llm,
                             generate_content_config=types.GenerateContentConfig(temperature=0.0))
 
-        mapper, assessor, judge, explainer = (agent(n) for n in
-                                              ("schema_mapper", "inspectability_assessor", "relation_judge",
-                                               "finding_explainer"))
+        def fan_out(name: str):
+            return fn(name, lambda env_, ctx: _fan_out(env_, name, agent))
+
+        mapper = agent("schema_mapper")
+        assessor, judge, explainer = (fan_out(n) for n in
+                                      ("inspectability_assessor", "relation_judge", "finding_explainer"))
         edges = [
             (START, understand),
             (understand, {"llm": mapper, "rules": apply_}),
@@ -551,7 +647,8 @@ def run_document_to_findings(db: Database, storage: Storage, project_id: str, fm
             stub.provenance.fallback_reason = run.error
             run.provider = Provenance(provider="local_rules", fallback_reason=run.error)
         env = Env(db=db, storage=storage, project_id=project_id, fmea_doc=db.get(Document, fmea_doc_id),  # type: ignore[arg-type]
-                  cp_doc=db.get(Document, cp_doc_id), rec=rec, model=attempt_model, config=cfg, run_stub=stub)  # type: ignore[arg-type]
+                  cp_doc=db.get(Document, cp_doc_id), rec=rec, model=attempt_model, config=cfg, run_stub=stub,  # type: ignore[arg-type]
+                  job=ctx)
         if ctx:
             ctx.update(stage="Running ADK agent workflow", progress=0.1)
         try:
@@ -565,4 +662,4 @@ def run_document_to_findings(db: Database, storage: Storage, project_id: str, fm
             if attempt_model is None:
                 rec.finish("failed", error=msg)
                 raise
-    return db.get(AgentRun, run.id) or run
+    return load_agent_run(db, run.id) or run

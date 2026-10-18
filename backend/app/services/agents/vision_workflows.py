@@ -28,7 +28,9 @@ from ...storage import Storage
 from ..text import unsupported_values
 from ..vision import workflow as vw
 from ..vision.imaging import decode, encode_png
-from .runtime import SECURITY_INSTRUCTION, Recorder, adk_version, agent_model, model_provenance, run_workflow
+from .runtime import (
+    SECURITY_INSTRUCTION, Recorder, adk_version, agent_model, load_agent_run, model_provenance, run_workflow,
+)
 
 W3 = "defect_specification"
 W4 = "plausibility_review"
@@ -201,7 +203,7 @@ def run_defect_specification(db: Database, project_id: str, items: list[dict], a
                 raise
             run.provider = model_provenance(None)
             run.provider.fallback_reason = msg
-    run = db.get(AgentRun, run.id) or run
+    run = load_agent_run(db, run.id) or run
     return run, [db.get(DefectSpec, sid) for sid in run.outputs.get("spec_ids", [])]  # type: ignore[misc]
 
 
@@ -338,7 +340,7 @@ def run_plausibility_review(db: Database, storage: Storage, project_id: str, bat
     except Exception as exc:
         rec.finish("failed", error=f"{type(exc).__name__}: {str(exc)[:300]}")
         raise
-    return db.get(AgentRun, run.id) or run
+    return load_agent_run(db, run.id) or run
 
 
 __all__ = ["run_defect_specification", "run_plausibility_review"]

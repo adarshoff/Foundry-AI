@@ -1,0 +1,152 @@
+{
+  "url": "https://foundry-ai-965593940167.us-central1.run.app",
+  "started": "2026-10-18T03:59:23",
+  "status": {
+    "version": "3.0.0",
+    "environment": "production",
+    "llm": {
+      "provider": "gemini",
+      "model": "gemini-2.5-flash",
+      "project": "project-09206694-a5aa-4aef-a6a",
+      "location": "us-central1",
+      "detail": "Gemini on Vertex AI"
+    },
+    "storage": {
+      "backend": "gcs",
+      "bucket": "project-09206694-a5aa-4aef-a6a-foundry"
+    },
+    "database": {
+      "backend": "firestore"
+    },
+    "image_generation": {
+      "provider": "gemini_image",
+      "model": "gemini-3.1-flash-image"
+    },
+    "limits": {
+      "max_upload_mb": 15,
+      "max_model_upload_mb": 40
+    },
+    "public_demo": {
+      "enabled": true,
+      "costly_requests_per_hour": 12,
+      "costly_requests_per_day": 150,
+      "paid_images_per_batch": 8,
+      "paid_images_per_day": 40,
+      "used_today": {
+        "costly_requests": 10,
+        "paid_images": 8
+      }
+    }
+  },
+  "checks": [
+    {
+      "step": "0 service status",
+      "ok": true,
+      "detail": {
+        "llm": {
+          "provider": "gemini",
+          "model": "gemini-2.5-flash",
+          "project": "project-09206694-a5aa-4aef-a6a",
+          "location": "us-central1",
+          "detail": "Gemini on Vertex AI"
+        },
+        "database": {
+          "backend": "firestore"
+        },
+        "storage": {
+          "backend": "gcs",
+          "bucket": "project-09206694-a5aa-4aef-a6a-foundry"
+        },
+        "image_generation": {
+          "provider": "gemini_image",
+          "model": "gemini-3.1-flash-image"
+        }
+      },
+      "t": 15.2
+    },
+    {
+      "step": "0 web app served",
+      "ok": true,
+      "detail": 200,
+      "t": 16.3
+    },
+    {
+      "step": "B resume: datasets found",
+      "ok": true,
+      "detail": "datasets=['A', 'B', 'C'] ready models=['A']",
+      "t": 18.6
+    },
+    {
+      "step": "B10 train model B (patch_classifier_resnet18)",
+      "ok": true,
+      "detail": "threshold=0.9077032625675201",
+      "t": 297.5
+    },
+    {
+      "step": "B10 train model C (patch_classifier_resnet18)",
+      "ok": true,
+      "detail": "threshold=0.8405105888843536",
+      "t": 537.3
+    },
+    {
+      "step": "B11 fused model (PatchCore A + classifier C)",
+      "ok": true,
+      "detail": "",
+      "t": 559.2
+    },
+    {
+      "step": "B12 held-out real-defect evaluation of A / B / C / C-fused",
+      "ok": true,
+      "detail": {
+        "A": {
+          "image_auroc": 0.9793,
+          "recall": 0.8165,
+          "precision": 0.9889,
+          "false_reject_rate": 0.0435,
+          "false_negatives": 20,
+          "latency_ms_per_image": 67.0
+        },
+        "B": {
+          "image_auroc": 0.7204,
+          "recall": 0.3853,
+          "precision": 1.0,
+          "false_reject_rate": 0.0,
+          "false_negatives": 67,
+          "latency_ms_per_image": 51.2
+        },
+        "C": {
+          "image_auroc": 0.6893,
+          "recall": 0.2294,
+          "precision": 1.0,
+          "false_reject_rate": 0.0,
+          "false_negatives": 84,
+          "latency_ms_per_image": 49.5
+        },
+        "C_fused": {
+          "image_auroc": 0.9637,
+          "recall": 0.8257,
+          "precision": 0.9783,
+          "false_reject_rate": 0.087,
+          "false_negatives": 19,
+          "latency_ms_per_image": 64.7
+        }
+      },
+      "t": 687.8
+    },
+    {
+      "step": "B13 per-failure-mode feedback with W5 interpretation",
+      "ok": true,
+      "detail": "20/20 interpreted; providers=['gemini']",
+      "t": 688.6
+    },
+    {
+      "step": "B engine aborted",
+      "ok": false,
+      "detail": "KeyError: 'status'",
+      "t": 689.0
+    }
+  ],
+  "passed": 8,
+  "failed": 1,
+  "seconds": 689
+}

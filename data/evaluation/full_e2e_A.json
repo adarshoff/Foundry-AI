@@ -1,0 +1,212 @@
+{
+  "url": "https://foundry-ai-965593940167.us-central1.run.app",
+  "started": "2026-10-18T02:51:08",
+  "status": {
+    "version": "3.0.0",
+    "environment": "production",
+    "llm": {
+      "provider": "gemini",
+      "model": "gemini-2.5-flash",
+      "project": "project-09206694-a5aa-4aef-a6a",
+      "location": "us-central1",
+      "detail": "Gemini on Vertex AI"
+    },
+    "storage": {
+      "backend": "gcs",
+      "bucket": "project-09206694-a5aa-4aef-a6a-foundry"
+    },
+    "database": {
+      "backend": "firestore"
+    },
+    "image_generation": {
+      "provider": "gemini_image",
+      "model": "gemini-3.1-flash-image"
+    },
+    "limits": {
+      "max_upload_mb": 15,
+      "max_model_upload_mb": 40
+    },
+    "public_demo": {
+      "enabled": true,
+      "costly_requests_per_hour": 12,
+      "costly_requests_per_day": 150,
+      "paid_images_per_batch": 8,
+      "paid_images_per_day": 40,
+      "used_today": {}
+    }
+  },
+  "engine_A": {
+    "project_id": "prj_f56491d12019",
+    "documents": {
+      "fmea": "doc_15473fc66040",
+      "control_plan": "doc_141d1cd74a99"
+    },
+    "agent_findings": {
+      "no_matching_control": 1,
+      "potentially_inadequate": 2,
+      "requires_review": 3,
+      "documented_coverage": 3
+    }
+  },
+  "checks": [
+    {
+      "step": "0 service status",
+      "ok": true,
+      "detail": {
+        "llm": {
+          "provider": "gemini",
+          "model": "gemini-2.5-flash",
+          "project": "project-09206694-a5aa-4aef-a6a",
+          "location": "us-central1",
+          "detail": "Gemini on Vertex AI"
+        },
+        "database": {
+          "backend": "firestore"
+        },
+        "storage": {
+          "backend": "gcs",
+          "bucket": "project-09206694-a5aa-4aef-a6a-foundry"
+        },
+        "image_generation": {
+          "provider": "gemini_image",
+          "model": "gemini-3.1-flash-image"
+        }
+      },
+      "t": 5.4
+    },
+    {
+      "step": "0 web app served",
+      "ok": true,
+      "detail": 200,
+      "t": 6.0
+    },
+    {
+      "step": "A1 create user project",
+      "ok": true,
+      "detail": "prj_f56491d12019",
+      "t": 6.3
+    },
+    {
+      "step": "A2 extraction job fmea",
+      "ok": true,
+      "detail": {
+        "document_status": "extracted",
+        "records": 9
+      },
+      "t": 12.6
+    },
+    {
+      "step": "A3 fmea extracted with source refs",
+      "ok": true,
+      "detail": "status=extracted records=9",
+      "t": 13.2
+    },
+    {
+      "step": "A2 extraction job control_plan",
+      "ok": true,
+      "detail": {
+        "document_status": "extracted",
+        "records": 8
+      },
+      "t": 19.4
+    },
+    {
+      "step": "A3 control_plan extracted with source refs",
+      "ok": true,
+      "detail": "status=extracted records=8",
+      "t": 20.0
+    },
+    {
+      "step": "A4 ADK W1 agent analysis on live Gemini",
+      "ok": true,
+      "detail": "status=completed provider=gemini model_calls=61 tool_calls=63 rejected=0",
+      "t": 121.7
+    },
+    {
+      "step": "A5 findings with evidence",
+      "ok": true,
+      "detail": {
+        "no_matching_control": 1,
+        "potentially_inadequate": 2,
+        "requires_review": 3,
+        "documented_coverage": 3
+      },
+      "t": 122.7
+    },
+    {
+      "step": "A6 keyword_baseline audit",
+      "ok": true,
+      "detail": [],
+      "t": 123.1
+    },
+    {
+      "step": "A6 llm_only audit",
+      "ok": true,
+      "detail": [],
+      "t": 134.6
+    },
+    {
+      "step": "A7 a documentation gap exists to act on",
+      "ok": true,
+      "detail": "FM-005",
+      "t": 134.6
+    },
+    {
+      "step": "A8 engineer confirms finding",
+      "ok": true,
+      "detail": "confirmed",
+      "t": 135.0
+    },
+    {
+      "step": "A9 W6 corrective-action draft",
+      "ok": true,
+      "detail": "provider={'provider': 'gemini', 'model': 'gemini-2.5-flash', 'fallback_reason': None} valid=True | Define a prevention and/or detection control for 'Dust shield retaining clip not engaged' in the control plan, including method, acceptance ",
+      "t": 140.3
+    },
+    {
+      "step": "A10 engineer edits draft",
+      "ok": true,
+      "detail": "draft",
+      "t": 140.7
+    },
+    {
+      "step": "A11 engineer approves action (human gate)",
+      "ok": true,
+      "detail": "approved",
+      "t": 141.1
+    },
+    {
+      "step": "A12 revised control plan uploaded",
+      "ok": true,
+      "detail": "rev 2",
+      "t": 147.6
+    },
+    {
+      "step": "A13 revalidation (ADK W1 on the revision)",
+      "ok": true,
+      "detail": {
+        "baseline_run_id": "run_18880d7b9489",
+        "run_id": "run_dc25b7b40d94",
+        "coverage_before_pct": 33.3,
+        "coverage_after_pct": 66.7,
+        "disclaimer": "Revalidation compares documentation only. It does not verify the physical effectiveness of any manufacturing process or control."
+      },
+      "t": 221.7
+    },
+    {
+      "step": "A14 3D model + approved component mappings",
+      "ok": true,
+      "detail": "7 mappings, components=dict_keys(['run_id', 'components', 'records_without_component_id'])",
+      "t": 225.8
+    },
+    {
+      "step": "A15 knowledge graph",
+      "ok": true,
+      "detail": "60 nodes, 54 edges, {'failure_mode': 9, 'evidence': 18, 'process_step': 7, 'component': 8, 'cause': 9, 'control': 9}",
+      "t": 226.4
+    }
+  ],
+  "passed": 20,
+  "failed": 0,
+  "seconds": 226
+}

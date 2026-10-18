@@ -127,6 +127,7 @@ export const api = {
   },
 
   agentRuns: (pid: string) => apiRequest<AgentRun[]>(`/projects/${pid}/agent-runs`),
+  agentRun: (pid: string, id: string) => apiRequest<AgentRun>(`/projects/${pid}/agent-runs/${id}`),
   startAgentRun: (pid: string, fmea: string, cp: string) =>
     apiRequest<AgentRun>(`/projects/${pid}/agent-runs`, { method: 'POST', body: json({ workflow: 'document_to_findings', fmea_document_id: fmea, control_plan_document_id: cp }) }),
   agentCatalog: () => apiRequest<{ adk_version: string; model: { provider: string; model?: string | null }; workflows: { workflow: string; status: string; agents: string[]; description: string }[] }>('/agents/catalog'),

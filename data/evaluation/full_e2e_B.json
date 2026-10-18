@@ -1,0 +1,229 @@
+{
+  "url": "https://foundry-ai-965593940167.us-central1.run.app",
+  "started": "2026-10-18T02:55:04",
+  "status": {
+    "version": "3.0.0",
+    "environment": "production",
+    "llm": {
+      "provider": "gemini",
+      "model": "gemini-2.5-flash",
+      "project": "project-09206694-a5aa-4aef-a6a",
+      "location": "us-central1",
+      "detail": "Gemini on Vertex AI"
+    },
+    "storage": {
+      "backend": "gcs",
+      "bucket": "project-09206694-a5aa-4aef-a6a-foundry"
+    },
+    "database": {
+      "backend": "firestore"
+    },
+    "image_generation": {
+      "provider": "gemini_image",
+      "model": "gemini-3.1-flash-image"
+    },
+    "limits": {
+      "max_upload_mb": 15,
+      "max_model_upload_mb": 40
+    },
+    "public_demo": {
+      "enabled": true,
+      "costly_requests_per_hour": 12,
+      "costly_requests_per_day": 150,
+      "paid_images_per_batch": 8,
+      "paid_images_per_day": 40,
+      "used_today": {}
+    }
+  },
+  "checks": [
+    {
+      "step": "0 service status",
+      "ok": true,
+      "detail": {
+        "llm": {
+          "provider": "gemini",
+          "model": "gemini-2.5-flash",
+          "project": "project-09206694-a5aa-4aef-a6a",
+          "location": "us-central1",
+          "detail": "Gemini on Vertex AI"
+        },
+        "database": {
+          "backend": "firestore"
+        },
+        "storage": {
+          "backend": "gcs",
+          "bucket": "project-09206694-a5aa-4aef-a6a-foundry"
+        },
+        "image_generation": {
+          "provider": "gemini_image",
+          "model": "gemini-3.1-flash-image"
+        }
+      },
+      "t": 5.6
+    },
+    {
+      "step": "0 web app served",
+      "ok": true,
+      "detail": 200,
+      "t": 6.5
+    },
+    {
+      "step": "B1 benchmark import from the private bucket",
+      "ok": true,
+      "detail": {
+        "normal:val": 44,
+        "normal:train": 175,
+        "real_defect:test": 109,
+        "normal:test": 23
+      },
+      "t": 529.1
+    },
+    {
+      "step": "B2 benchmark documents through ADK W1",
+      "ok": true,
+      "detail": "completed {'provider': 'gemini', 'model': 'gemini-2.5-flash', 'fallback_reason': None}",
+      "t": 529.5
+    },
+    {
+      "step": "B3 inspectability assessed (Gemini)",
+      "ok": true,
+      "detail": {
+        "CAP-01": [
+          "yes",
+          "crack",
+          "gemini"
+        ],
+        "CAP-02": [
+          "yes",
+          "marking",
+          "gemini"
+        ],
+        "CAP-03": [
+          "yes",
+          "deformation",
+          "gemini"
+        ],
+        "CAP-04": [
+          "yes",
+          "scratch",
+          "gemini"
+        ],
+        "CAP-05": [
+          "yes",
+          "deformation",
+          "gemini"
+        ],
+        "CAP-06": [
+          "no",
+          null,
+          "gemini"
+        ]
+      },
+      "t": 530.0
+    },
+    {
+      "step": "B4 W3 defect specs drafted and approved",
+      "ok": true,
+      "detail": "5/5 approved; providers=['gemini']",
+      "t": 569.8
+    },
+    {
+      "step": "B5 Gemini Image generation (live)",
+      "ok": true,
+      "detail": {
+        "generated": 6,
+        "structural_pass": 4,
+        "failed": 2,
+        "agent_review_run": "agt_ef302ed842d1"
+      },
+      "t": 967.8
+    },
+    {
+      "step": "B6 W4 plausibility review on every sample",
+      "ok": false,
+      "detail": "4/6 reviewed",
+      "t": 967.8
+    },
+    {
+      "step": "B7 engineer reviews a synthetic sample; image served",
+      "ok": true,
+      "detail": "1125049 bytes",
+      "t": 969.9
+    },
+    {
+      "step": "B8 local_fmea batch generated + admitted",
+      "ok": true,
+      "detail": {
+        "generated": 350,
+        "structural_pass": 296,
+        "failed": 0,
+        "approved": 296,
+        "rejected": 54
+      },
+      "t": 1518.5
+    },
+    {
+      "step": "B8 random batch generated + admitted",
+      "ok": true,
+      "detail": {
+        "generated": 350,
+        "structural_pass": 303,
+        "failed": 0,
+        "approved": 303,
+        "rejected": 47
+      },
+      "t": 2047.2
+    },
+    {
+      "step": "B9 dataset A (normal_only) with leakage checks",
+      "ok": true,
+      "detail": "219 items, leakage 5/5",
+      "t": 2090.1
+    },
+    {
+      "step": "B9 dataset B (random) with leakage checks",
+      "ok": true,
+      "detail": "522 items, leakage 5/5",
+      "t": 2095.9
+    },
+    {
+      "step": "B9 dataset C (fmea_guided) with leakage checks",
+      "ok": true,
+      "detail": "518 items, leakage 5/5",
+      "t": 2101.6
+    },
+    {
+      "step": "B10 train model A (patchcore_resnet18)",
+      "ok": true,
+      "detail": "threshold=1.4484550535678864",
+      "t": 2240.3
+    },
+    {
+      "step": "B10 train model B (patch_classifier_resnet18)",
+      "ok": false,
+      "detail": "Interrupted by a server restart",
+      "t": 2389.8
+    },
+    {
+      "step": "B10 train model C (patch_classifier_resnet18)",
+      "ok": false,
+      "detail": "Interrupted by a server restart",
+      "t": 2541.7
+    },
+    {
+      "step": "B11 fused model (PatchCore A + classifier C)",
+      "ok": false,
+      "detail": "HTTPException: 409: Model is not ready",
+      "t": 2553.5
+    },
+    {
+      "step": "B engine aborted",
+      "ok": false,
+      "detail": "RuntimeError: POST /projects/prj_e7c18f96a3b8/evaluations -> 409: {\"detail\":\"All selected models must be trained\"}",
+      "t": 2553.8
+    }
+  ],
+  "passed": 14,
+  "failed": 5,
+  "seconds": 2554
+}

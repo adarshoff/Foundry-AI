@@ -71,6 +71,7 @@ class Settings(BaseSettings):
     llm_timeout_s: float = 60.0
     llm_max_retries: int = 2
     llm_max_concurrency: int = 4
+    agent_parallelism: int = 16  # parallel agent conversations (batches of failure modes) per workflow
 
     # --- Synthetic defect generation ----------------------------------------
     # "local" = procedural adapter; "gemini_image" = Gemini image model on Vertex AI (default Google adapter);

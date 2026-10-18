@@ -19,10 +19,10 @@ from google.genai import types
 from openpyxl import Workbook
 
 from app.main import app
-from app.schemas import AgentRun, AuditRun, Finding, VisualAssessment
+from app.schemas import AuditRun, Finding, VisualAssessment
 from app.services.agents.document_workflow import MAX_JUDGE_ROUNDS
 from app.services.agents.evaluation import tool_usage_metrics
-from app.services.agents.runtime import set_agent_model
+from app.services.agents.runtime import load_agent_run, set_agent_model
 from conftest import DOOR, REFERENCE
 
 client = TestClient(app)
@@ -266,7 +266,7 @@ def test_agent_workflow_with_scripted_gemini_is_grounded_and_recorded(isolated):
     assert va["DH-04"].camera_inspectable == "uncertain" and not va["DH-04"].evidence_verified  # invented evidence
     assert va["DH-06"].camera_inspectable == "no"
 
-    metrics = tool_usage_metrics(isolated.get(AgentRun, run["id"]), len(findings))
+    metrics = tool_usage_metrics(load_agent_run(isolated, run["id"]), len(findings))
     assert metrics["order_violations"] >= 1 and metrics["agent_coverage"] == 1.0
     assert metrics["loop_within_bound"] and metrics["relation_quote_verification_rate"] > 0.5
     assert metrics["explanations_rejected"] == 1

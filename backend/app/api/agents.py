@@ -11,7 +11,7 @@ from ..db import Database
 from ..jobs import get_runner
 from ..schemas import AgentRun, Job
 from ..services.agents.document_workflow import WORKFLOW as DOC_WORKFLOW, run_document_to_findings
-from ..services.agents.runtime import adk_version, agent_model, model_provenance
+from ..services.agents.runtime import adk_version, agent_model, load_agent_run, model_provenance, with_counts
 from ..services.workflow import require_document, require_project
 from ..storage import Storage
 from .deps import actor_dep, db_dep, storage_dep
@@ -71,12 +71,13 @@ def start_agent_run(project_id: str, body: AgentRunRequest, db: Database = Depen
 @router.get("/projects/{project_id}/agent-runs", response_model=list[AgentRun])
 def list_agent_runs(project_id: str, db: Database = Depends(db_dep)):
     require_project(db, project_id)
-    return list(reversed(db.list(AgentRun, project_id=project_id)))
+    # Without tool calls (they can number thousands); GET /agent-runs/{id} returns them.
+    return [with_counts(r) for r in reversed(db.list(AgentRun, project_id=project_id))]
 
 
 @router.get("/projects/{project_id}/agent-runs/{run_id}", response_model=AgentRun)
 def get_agent_run(project_id: str, run_id: str, db: Database = Depends(db_dep)):
-    run = db.get(AgentRun, run_id)
+    run = load_agent_run(db, run_id)
     if run is None or run.project_id != project_id:
         raise HTTPException(404, "Agent run not found")
     return run

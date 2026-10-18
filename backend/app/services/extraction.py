@@ -144,6 +144,7 @@ def header_scorer(kind: DocumentKind):
     def score(cells: list[str | None]) -> int:
         fields = {map_header(c, kind) for c in cells if c and len(c) < 120}
         return len(fields - {None, IGNORE})
+    score.cache_key = f"header:{kind.value}"  # type: ignore[attr-defined]  # parse cache key (same scorer = same parse)
     return score
 
 

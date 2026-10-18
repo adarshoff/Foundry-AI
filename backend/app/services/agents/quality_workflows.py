@@ -28,7 +28,9 @@ from ..corrective import template_draft
 from ..matching import cp_full_text, fm_full_text
 from ..text import norm, unsupported_values
 from ..vision.feedback import draft_from_feedback
-from .runtime import SECURITY_INSTRUCTION, Recorder, adk_version, agent_model, model_provenance, run_workflow
+from .runtime import (
+    SECURITY_INSTRUCTION, Recorder, adk_version, agent_model, load_agent_run, model_provenance, run_workflow,
+)
 
 W5, W6 = "performance_feedback", "corrective_action"
 MAX_DRAFT_ATTEMPTS = 3
@@ -85,7 +87,7 @@ def _execute(db: Database, run: AgentRun, build) -> AgentRun:
                 raise
             run.provider = model_provenance(None)
             run.provider.fallback_reason = msg
-    return db.get(AgentRun, run.id) or run
+    return load_agent_run(db, run.id) or run
 
 
 # ---------------------------------------------------------------------------

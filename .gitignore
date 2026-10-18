@@ -16,3 +16,7 @@ data/benchmarks/_cache/
 data/model_cache/
 data/evaluation/vision_runs/
 data/evaluation/*.log
+
+# Generated large-document test sets (scripts/generate_large_docs.py)
+data/evaluation/scale/
+data/evaluation/scale100/

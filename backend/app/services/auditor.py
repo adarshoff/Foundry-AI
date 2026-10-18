@@ -24,7 +24,7 @@ from ..schemas import (
     IssueCode, Provenance,
 )
 from .matching import (
-    GeminiJudge, cp_full_text, fm_full_text, generate_candidates, keyword_judge, local_judge,
+    GeminiJudge, control_features, cp_full_text, fm_full_text, generate_candidates, keyword_judge, local_judge,
 )
 from .text import unsupported_values
 from .validation import check_control, risk_profile, validate_fmea
@@ -211,11 +211,11 @@ def priority(cls: CoverageClass, risk, config: AuditConfig) -> float:
 
 
 def audit_failure_mode(run: AuditRun, fm: FMEARecord, controls: list[ControlPlanRecord],
-                       llm: GeminiClient | None) -> Finding:
+                       llm: GeminiClient | None, features: list | None = None) -> Finding:
     config = run.config
     by_id = {cp.id: cp for cp in controls}
     fmea_issues = validate_fmea(fm, config)
-    candidates = generate_candidates(fm, controls, config.candidate_top_k)
+    candidates = generate_candidates(fm, controls, config.candidate_top_k, features)
     fallback: str | None = None
 
     if run.mode == AuditMode.keyword_baseline:
@@ -267,7 +267,8 @@ def run_audit(run: AuditRun, fmeas: list[FMEARecord], controls: list[ControlPlan
             raise LLMError("The LLM-only baseline requires Gemini on Vertex AI")
         worker = lambda fm: llm_only_finding(llm, run, fm, controls)  # noqa: E731
     else:
-        worker = lambda fm: audit_failure_mode(run, fm, controls, llm)  # noqa: E731
+        features = [control_features(cp) for cp in controls]
+        worker = lambda fm: audit_failure_mode(run, fm, controls, llm, features)  # noqa: E731
     workers = 1 if llm is None else max(1, llm.settings.llm_max_concurrency)
     with ThreadPoolExecutor(max_workers=workers) as pool:
         findings = list(pool.map(worker, fmeas))

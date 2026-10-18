@@ -1,0 +1,59 @@
+{
+  "steps": [
+    {
+      "step": "create project in UI",
+      "ok": true,
+      "detail": "prj_48958532299e",
+      "t": 5.9
+    },
+    {
+      "step": "upload fmea via UI",
+      "ok": true,
+      "detail": "PFMEA_DoorHandle_DH2210_AIAG-VDA.xlsx: extracted",
+      "t": 12.9
+    },
+    {
+      "step": "upload control_plan via UI",
+      "ok": true,
+      "detail": "ControlPlan_DoorHandle_DH2210_RevA.pdf: extracted",
+      "t": 18.7
+    },
+    {
+      "step": "agent analysis via UI (live Gemini)",
+      "ok": true,
+      "detail": "completed gemini calls=34",
+      "t": 90.7
+    },
+    {
+      "step": "confirm finding via UI",
+      "ok": true,
+      "detail": "DH-03",
+      "t": 100.7
+    },
+    {
+      "step": "draft corrective action via UI (ADK W6)",
+      "ok": true,
+      "detail": "{'provider': 'gemini', 'model': 'gemini-2.5-flash', 'fallback_reason': None} valid=True",
+      "t": 107.3
+    },
+    {
+      "step": "approve action via UI (human gate)",
+      "ok": true,
+      "detail": "approved",
+      "t": 111.1
+    },
+    {
+      "step": "graph, 3D viewer and dashboard render",
+      "ok": true,
+      "detail": "",
+      "t": 126.8
+    },
+    {
+      "step": "no console errors or failed requests",
+      "ok": true,
+      "detail": "[]",
+      "t": 126.9
+    }
+  ],
+  "errors": []
+}

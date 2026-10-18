@@ -10,9 +10,11 @@ import { cn, fmtDate } from '@/lib/utils'
 
 const STATUS_TONE = { completed: 'ok', awaiting_review: 'warn', running: 'info', failed: 'bad' } as const
 
-function RunTrace({ run }: { run: AgentRun }) {
+function RunTrace({ pid, run }: { pid: string; run: AgentRun }) {
   const [showCalls, setShowCalls] = useState(false)
-  const rejected = run.tool_calls.filter(c => !c.accepted).length
+  // Tool calls can number thousands on a large FMEA: loaded only when opened.
+  const detail = useQuery({ queryKey: ['agent-run', pid, run.id], queryFn: () => api.agentRun(pid, run.id), enabled: showCalls })
+  const calls = detail.data?.tool_calls ?? []
   return (
     <div className="space-y-2 px-4 pb-3 text-xs">
       <ol className="flex flex-wrap items-center gap-1">
@@ -27,23 +29,24 @@ function RunTrace({ run }: { run: AgentRun }) {
         ))}
       </ol>
       <div className="flex flex-wrap gap-2 text-muted">
-        <span>{run.tool_calls.length} tool calls · {rejected} rejected by validation</span>
+        <span>{run.tool_call_count} tool calls · {run.rejected_tool_calls} rejected by validation</span>
         <span>{run.llm_calls} model calls</span>
         <span>{run.loop_rounds} review round(s)</span>
         <span>ADK {run.adk_version}</span>
       </div>
       {run.error && <p className="text-bad">{run.error}</p>}
-      {run.tool_calls.length > 0 && (
+      {run.tool_call_count > 0 && (
         <button className="flex items-center gap-1 text-brand" onClick={() => setShowCalls(s => !s)}>
           {showCalls ? <ChevronDown className="h-3 w-3" /> : <ChevronRight className="h-3 w-3" />} Tool calls
         </button>
       )}
-      {showCalls && (
+      {showCalls && detail.isLoading && <p className="text-subtle">Loading {run.tool_call_count} tool calls…</p>}
+      {showCalls && detail.data && (
         <div className="max-h-72 overflow-y-auto rounded-md border border-border">
           <table className="w-full">
             <thead className="sticky top-0 bg-surface-2 text-left text-muted"><tr><th className="px-2 py-1">Agent</th><th>Tool</th><th>Arguments</th><th>Validation</th></tr></thead>
             <tbody className="divide-y divide-border">
-              {run.tool_calls.map((c, i) => (
+              {calls.map((c, i) => (
                 <tr key={i} className="align-top">
                   <td className="px-2 py-1 font-mono">{c.agent}</td>
                   <td className="font-mono">{c.tool}</td>
@@ -103,12 +106,13 @@ export function AgentPanel({ pid, docs }: { pid: string; docs: DocumentInfo[] })
               <Badge tone={STATUS_TONE[r.status]}>{r.status.replace('_', ' ')}</Badge>
               <ProvenanceTag p={r.provider} />
               <span className="text-muted">{fmtDate(r.created_at)} · {r.created_by}</span>
+              {r.status === 'running' && r.progress && <span className="text-info">{r.progress}</span>}
               {r.status === 'awaiting_review' && <span className="flex items-center gap-1 text-warn"><ShieldAlert className="h-3 w-3" /> engineer review of column mapping required</span>}
               {typeof r.outputs.audit_run_id === 'string' && (
                 <span role="link" className="ml-auto text-brand hover:underline" onClick={e => { e.stopPropagation(); navigate(`/p/${pid}/audit?run=${r.outputs.audit_run_id}`) }}>Open findings</span>
               )}
             </button>
-            {open === r.id && <RunTrace run={r} />}
+            {open === r.id && <RunTrace pid={pid} run={r} />}
           </li>
         ))}
         {!runs.data?.length && <li className="px-4 py-3 text-xs text-subtle">No agent runs yet.</li>}

@@ -55,27 +55,48 @@ def _stems(text: str) -> set[str]:
 
 
 def lexical_similarity(fm: FMEARecord, cp: ControlPlanRecord) -> float:
+    return jaccard(fm_features(fm)[2], control_features(cp)[2])
+
+
+# Text features are computed once per record: a 1,000-row FMEA against an 800-item control plan is ~800k pairs.
+Features = tuple[str | None, str, set[str], set[str]]  # step key, component, lexical stems, concepts
+
+
+def fm_features(fm: FMEARecord) -> Features:
     fm_side = fm_text(fm) + " " + (fm.prevention_controls or "") + " " + (fm.detection_controls or "")
-    return jaccard(_stems(fm_side), _stems(cp_text(cp)))
+    return (step_key(fm.process_step), (fm.component_id or "").strip().lower(), _stems(fm_side),
+            concepts(fm_text(fm)))
+
+
+def control_features(cp: ControlPlanRecord) -> Features:
+    return (step_key(cp.process_step), (cp.component_id or "").strip().lower(), _stems(cp_text(cp)),
+            concepts(cp_text(cp)))
+
+
+def _score(f: Features, c: Features) -> float:
+    same_step = 1.0 if f[0] and f[0] == c[0] else 0.0
+    same_comp = 1.0 if f[1] and c[1] and f[1] == c[1] else 0.0
+    return round(0.4 * same_step + 0.2 * same_comp + 0.25 * jaccard(f[2], c[2]) + 0.15 * jaccard(f[3], c[3]), 4)
 
 
 def candidate_score(fm: FMEARecord, cp: ControlPlanRecord) -> float:
-    same_step = 1.0 if step_key(fm.process_step) and step_key(fm.process_step) == step_key(cp.process_step) else 0.0
-    same_comp = 1.0 if fm.component_id and cp.component_id and \
-        fm.component_id.strip().lower() == cp.component_id.strip().lower() else 0.0
-    concept = jaccard(concepts(fm_text(fm)), concepts(cp_text(cp)))
-    return round(0.4 * same_step + 0.2 * same_comp + 0.25 * lexical_similarity(fm, cp) + 0.15 * concept, 4)
+    return _score(fm_features(fm), control_features(cp))
 
 
-def generate_candidates(fm: FMEARecord, controls: list[ControlPlanRecord], top_k: int) -> list[tuple[ControlPlanRecord, float]]:
-    scored = [(cp, candidate_score(fm, cp)) for cp in controls]
+def generate_candidates(fm: FMEARecord, controls: list[ControlPlanRecord], top_k: int,
+                        features: list[Features] | None = None) -> list[tuple[ControlPlanRecord, float]]:
+    """``features``: ``[control_features(cp) for cp in controls]``, computed once when scoring many failure modes."""
+    feats = features if features is not None else [control_features(cp) for cp in controls]
+    f = fm_features(fm)
+    scored = [(cp, _score(f, c)) for cp, c in zip(controls, feats)]
     scored = [x for x in scored if x[1] > 0.02]
     scored.sort(key=lambda x: x[1], reverse=True)
     chosen = scored[:top_k]
-    fs = step_key(fm.process_step)
-    for cp, score in scored[top_k:]:  # always consider every control documented at the same step
-        if fs and step_key(cp.process_step) == fs and len(chosen) < top_k + 4:
-            chosen.append((cp, score))
+    if f[0]:  # always consider every control documented at the same step
+        step_of = {id(cp): c[0] for cp, c in zip(controls, feats)}
+        for cp, score in scored[top_k:]:
+            if step_of[id(cp)] == f[0] and len(chosen) < top_k + 4:
+                chosen.append((cp, score))
     return chosen
 
 
