@@ -90,6 +90,14 @@ def classify(fm: FMEARecord, links: list[ControlLink], controls: dict[str, Contr
                             message="No control plan item could be related to this failure mode or its cause."))
         cls, primary_id = CoverageClass.no_match, None
 
+    if cls == CoverageClass.documented and (fm.severity or 0) >= config.weak_detection_severity \
+            and (fm.detection or 0) >= config.weak_detection_rating:
+        cls = CoverageClass.review
+        issues.append(Issue(code=IssueCode.weak_detection, level="warning", record_id=fm.id,
+                            message=f"Severity {fm.severity} with detection rating {fm.detection}: the FMEA itself "
+                                    "documents no effective detection of this failure mode. Confirm that a control "
+                                    "verifies it."))
+        uncertainty.append("High severity with practically no detection documented in the FMEA.")
     if cls == CoverageClass.documented and any(i.code == IssueCode.fmea_invalid_score for i in fmea_issues):
         cls = CoverageClass.review
         uncertainty.append("FMEA risk scores are invalid, so prioritisation cannot be trusted.")
@@ -113,6 +121,8 @@ def next_action(cls: CoverageClass, issues: list[Issue]) -> str:
             return "Clarify the reaction plan: define containment, disposition of suspect parts and who is responsible."
         if IssueCode.vague_acceptance in codes:
             return "Replace non-specific acceptance wording with the applicable documented limits."
+        if IssueCode.weak_detection in codes:
+            return "Define a detection control that verifies this failure mode, or confirm the detection rating."
         if IssueCode.process_step_mismatch in codes:
             return "Confirm the control is applied at the process step where the failure mode occurs."
         return "Engineering review: confirm whether the related control covers this failure mode."

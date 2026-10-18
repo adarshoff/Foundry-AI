@@ -293,6 +293,10 @@ class AuditConfig(BaseModel):
     score_max: int = 10
     rpn_high_threshold: int = 100
     severity_high_threshold: int = 9
+    # A related control does not settle a failure mode whose own FMEA rates it high severity AND practically
+    # undetectable: it stays for engineering review (AIAG logic: high S with high D needs action).
+    weak_detection_severity: int = 8
+    weak_detection_rating: int = 8
     so_high_threshold: int = 40
     required_control_fields: list[str] = Field(
         default_factory=lambda: ["control_method", "acceptance_criteria", "frequency", "reaction_plan"]
@@ -325,6 +329,7 @@ class IssueCode(str, Enum):
     partial_semantic_match = "PARTIAL_SEMANTIC_MATCH"
     unverified_citation = "UNVERIFIED_CITATION"
     judge_unavailable = "SEMANTIC_JUDGE_UNAVAILABLE"
+    weak_detection = "FMEA_HIGH_SEVERITY_WEAK_DETECTION"
 
 
 class Issue(BaseModel):

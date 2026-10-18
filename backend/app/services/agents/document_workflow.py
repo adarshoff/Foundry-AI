@@ -23,6 +23,7 @@ and numbers against stored project evidence and records the call (accepted / rej
 from __future__ import annotations
 
 import logging
+import re
 import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from dataclasses import dataclass, field
@@ -265,6 +266,13 @@ def _persist(env: Env, ctx) -> dict:
 # ---------------------------------------------------------------------------
 
 
+def normalise_category(value: str | None) -> str | None:
+    """'Missing material', 'missing-material' -> 'missing_material'; 'none' / '' -> None. Unknown values pass
+    through unchanged (and are then rejected by validation)."""
+    v = re.sub(r"[\s\-]+", "_", (value or "").strip().lower())
+    return None if v in ("", "none", "n/a", "na") else v
+
+
 def _tools(env: Env, scope: set[str] | None = None) -> dict[str, list]:
     """Agent tools. ``scope`` limits the failure modes one batch conversation may see and change."""
     rec = env.rec
@@ -317,7 +325,8 @@ def _tools(env: Env, scope: set[str] | None = None) -> dict[str, list]:
     def record_inspectability(fmea_record_id: str, camera_inspectable: str, defect_category: str,
                               location_quote: str, evidence_quote: str, basis: str) -> dict:
         """Record whether a failure mode could plausibly be inspected by a camera on the part surface.
-        camera_inspectable: yes | no | uncertain. defect_category: one of the generic categories or "none".
+        camera_inspectable: yes | no | uncertain. defect_category: one of crack, scratch, discoloration,
+        deformation, contamination, missing_material, excess_material, marking, misassembly, other, or "none".
         location_quote / evidence_quote: verbatim spans from the record ("" if the location is not stated)."""
         args = {"fmea_record_id": fmea_record_id, "camera_inspectable": camera_inspectable,
                 "defect_category": defect_category, "location_quote": location_quote,
@@ -326,7 +335,7 @@ def _tools(env: Env, scope: set[str] | None = None) -> dict[str, list]:
         if fm is None or camera_inspectable not in ("yes", "no", "uncertain"):
             rec.tool("inspectability_assessor", "record_inspectability", args, False, "unknown id or verdict")
             return {"accepted": False, "error": "Unknown fmea_record_id or invalid camera_inspectable"}
-        category = None if defect_category in ("none", "") else defect_category
+        category = normalise_category(defect_category)
         if category is not None and category not in DEFECT_CATEGORIES:
             rec.tool("inspectability_assessor", "record_inspectability", args, False, "unknown category")
             return {"accepted": False, "error": f"defect_category must be one of {DEFECT_CATEGORIES} or none"}
@@ -473,6 +482,10 @@ cause / location), even with different terminology.
 "partially_addresses": related characteristic but a different aspect / cause / only part of the risk. A GENERAL
 check (overall appearance, general visual inspection, generic audit) that does not specifically target this failure
 mode, its location or characteristic is at most "partially_addresses", even if it could incidentally reveal it.
+A control of a PROCESS PARAMETER behind a cause (temperature, pressure, speed, dose, time) prevents that cause but
+does not verify the failure mode: it is at most "partially_addresses" unless the failure mode itself is checked.
+A control of a DIFFERENT characteristic or a DIFFERENT location of the same part (for example routing vs latching,
+paste volume vs voids, another mounting tab) is "unrelated" or at most "partially_addresses".
 "unrelated": no meaningful engineering relationship. Do NOT judge adequacy or completeness.
 Loop: call list_pending_failure_modes; for each, call get_candidate_controls, then record_relation for every
 candidate, then mark_failure_mode_judged. Continue until nothing is pending, then reply DONE.""",

@@ -224,3 +224,19 @@ def test_run_audit_counts_and_sorting():
     assert run.counts["total"] == 2 and run.counts["no_matching_control"] == 1
     assert findings[0].priority_score >= findings[1].priority_score
     assert run.status == "completed"
+
+
+def test_high_severity_with_no_effective_detection_stays_for_review():
+    """A related, complete control does not settle a failure mode the FMEA itself rates S>=8 and D>=8."""
+    f = audit_failure_mode(_run(), fm(severity=9, detection=8), [cp()], None)
+    assert f.classification == CoverageClass.review and IssueCode.weak_detection in codes(f)
+    assert audit_failure_mode(_run(), fm(severity=9, detection=4), [cp()], None).classification == CoverageClass.documented
+    assert audit_failure_mode(_run(weak_detection_rating=9), fm(severity=9, detection=8), [cp()],
+                              None).classification == CoverageClass.documented  # configurable
+
+
+def test_defect_category_variants_are_normalised():
+    from app.services.agents.document_workflow import normalise_category as n
+
+    assert n("Missing material") == n("missing-material") == "missing_material"
+    assert n("Deformation") == "deformation" and n("none") is None and n("electrical") == "electrical"
