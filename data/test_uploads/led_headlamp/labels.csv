@@ -1,0 +1,652 @@
+Item No.,Failure mode,Cause,Expected finding,CP rev A,Closed in rev B,Camera-inspectable
+HL-001.1,Short shot (incomplete fill) at the upper-left mounting tab of the housing,Injection pressure below the process window,documented,C-0001,n/a,yes
+HL-001.2,Short shot (incomplete fill) at the upper-left mounting tab of the housing,Gate partially blocked by degraded material,documented,C-0001,n/a,yes
+HL-001.3,Short shot (incomplete fill) at the upper-left mounting tab of the housing,Residual moisture in the resin after drying,documented,C-0001,n/a,yes
+HL-002.1,Short shot (incomplete fill) at the upper-right mounting tab of the housing,Injection pressure below the process window,documented,C-0004,n/a,yes
+HL-002.2,Short shot (incomplete fill) at the upper-right mounting tab of the housing,Gate partially blocked by degraded material,documented,C-0004,n/a,yes
+HL-002.3,Short shot (incomplete fill) at the upper-right mounting tab of the housing,Residual moisture in the resin after drying,documented,C-0004,n/a,yes
+HL-003.1,Short shot (incomplete fill) at the lower mounting tab of the housing,Injection pressure below the process window,documented,C-0007,n/a,yes
+HL-003.2,Short shot (incomplete fill) at the lower mounting tab of the housing,Gate partially blocked by degraded material,documented,C-0007,n/a,yes
+HL-003.3,Short shot (incomplete fill) at the lower mounting tab of the housing,Residual moisture in the resin after drying,documented,C-0007,n/a,yes
+HL-004.1,Short shot (incomplete fill) at the LED module screw boss of the housing,Injection pressure below the process window,documented,C-0010,n/a,yes
+HL-004.2,Short shot (incomplete fill) at the LED module screw boss of the housing,Gate partially blocked by degraded material,documented,C-0010,n/a,yes
+HL-004.3,Short shot (incomplete fill) at the LED module screw boss of the housing,Residual moisture in the resin after drying,documented,C-0010,n/a,yes
+HL-005.1,Short shot (incomplete fill) at the bezel screw boss of the housing,Injection pressure below the process window,documented,C-0013,n/a,yes
+HL-005.2,Short shot (incomplete fill) at the bezel screw boss of the housing,Gate partially blocked by degraded material,documented,C-0013,n/a,yes
+HL-005.3,Short shot (incomplete fill) at the bezel screw boss of the housing,Residual moisture in the resin after drying,documented,C-0013,n/a,yes
+HL-006.1,Short shot (incomplete fill) at the connector opening of the housing,Injection pressure below the process window,documented,C-0016,n/a,yes
+HL-006.2,Short shot (incomplete fill) at the connector opening of the housing,Gate partially blocked by degraded material,documented,C-0016,n/a,yes
+HL-006.3,Short shot (incomplete fill) at the connector opening of the housing,Residual moisture in the resin after drying,documented,C-0016,n/a,yes
+HL-007.1,Short shot (incomplete fill) at the upper vent port of the housing,Injection pressure below the process window,documented,C-0019,n/a,yes
+HL-007.2,Short shot (incomplete fill) at the upper vent port of the housing,Gate partially blocked by degraded material,documented,C-0019,n/a,yes
+HL-007.3,Short shot (incomplete fill) at the upper vent port of the housing,Residual moisture in the resin after drying,documented,C-0019,n/a,yes
+HL-008.1,Short shot (incomplete fill) at the rear wall of the housing,Injection pressure below the process window,documented,C-0022,n/a,yes
+HL-008.2,Short shot (incomplete fill) at the rear wall of the housing,Gate partially blocked by degraded material,documented,C-0022,n/a,yes
+HL-008.3,Short shot (incomplete fill) at the rear wall of the housing,Residual moisture in the resin after drying,documented,C-0022,n/a,yes
+HL-009.1,Short shot (incomplete fill) at the aiming adjuster boss of the housing,Injection pressure below the process window,documented,C-0025,n/a,yes
+HL-009.2,Short shot (incomplete fill) at the aiming adjuster boss of the housing,Gate partially blocked by degraded material,documented,C-0025,n/a,yes
+HL-009.3,Short shot (incomplete fill) at the aiming adjuster boss of the housing,Residual moisture in the resin after drying,documented,C-0025,n/a,yes
+HL-010.1,Sink marks on the upper-left mounting tab of the housing,Holding pressure too low,no_control,,yes,yes
+HL-010.2,Sink marks on the upper-left mounting tab of the housing,Cooling time too short,no_control,,yes,yes
+HL-011.1,Sink marks on the upper-right mounting tab of the housing,Holding pressure too low,no_control,,no,yes
+HL-011.2,Sink marks on the upper-right mounting tab of the housing,Cooling time too short,no_control,,no,yes
+HL-012.1,Sink marks on the lower mounting tab of the housing,Holding pressure too low,documented,C-0032,n/a,yes
+HL-012.2,Sink marks on the lower mounting tab of the housing,Cooling time too short,documented,C-0032,n/a,yes
+HL-013.1,Sink marks on the LED module screw boss of the housing,Holding pressure too low,incomplete,C-0035,yes,yes
+HL-013.2,Sink marks on the LED module screw boss of the housing,Cooling time too short,incomplete,C-0035,yes,yes
+HL-014.1,Sink marks on the bezel screw boss of the housing,Holding pressure too low,documented,C-0038,n/a,yes
+HL-014.2,Sink marks on the bezel screw boss of the housing,Cooling time too short,documented,C-0038,n/a,yes
+HL-015.1,Sink marks on the connector opening of the housing,Holding pressure too low,documented,C-0041,n/a,yes
+HL-015.2,Sink marks on the connector opening of the housing,Cooling time too short,documented,C-0041,n/a,yes
+HL-016.1,Sink marks on the upper vent port of the housing,Holding pressure too low,documented,C-0044,n/a,yes
+HL-016.2,Sink marks on the upper vent port of the housing,Cooling time too short,documented,C-0044,n/a,yes
+HL-017.1,Sink marks on the rear wall of the housing,Holding pressure too low,documented,C-0047,n/a,yes
+HL-017.2,Sink marks on the rear wall of the housing,Cooling time too short,documented,C-0047,n/a,yes
+HL-018.1,Sink marks on the aiming adjuster boss of the housing,Holding pressure too low,documented,C-0050,n/a,yes
+HL-018.2,Sink marks on the aiming adjuster boss of the housing,Cooling time too short,documented,C-0050,n/a,yes
+HL-019.1,Warpage of the housing at the upper-left mounting tab beyond the flatness limit,Uneven mould temperature between halves,documented,C-0053,n/a,no
+HL-019.2,Warpage of the housing at the upper-left mounting tab beyond the flatness limit,Part ejected before it is rigid,documented,C-0053,n/a,no
+HL-020.1,Warpage of the housing at the upper-right mounting tab beyond the flatness limit,Uneven mould temperature between halves,incomplete,C-0056,no,no
+HL-020.2,Warpage of the housing at the upper-right mounting tab beyond the flatness limit,Part ejected before it is rigid,incomplete,C-0056,no,no
+HL-021.1,Warpage of the housing at the lower mounting tab beyond the flatness limit,Uneven mould temperature between halves,documented,C-0059,n/a,no
+HL-021.2,Warpage of the housing at the lower mounting tab beyond the flatness limit,Part ejected before it is rigid,documented,C-0059,n/a,no
+HL-022.1,Warpage of the housing at the LED module screw boss beyond the flatness limit,Uneven mould temperature between halves,documented,C-0062,n/a,no
+HL-022.2,Warpage of the housing at the LED module screw boss beyond the flatness limit,Part ejected before it is rigid,documented,C-0062,n/a,no
+HL-023.1,Warpage of the housing at the bezel screw boss beyond the flatness limit,Uneven mould temperature between halves,documented,C-0065,n/a,no
+HL-023.2,Warpage of the housing at the bezel screw boss beyond the flatness limit,Part ejected before it is rigid,documented,C-0065,n/a,no
+HL-024.1,Warpage of the housing at the connector opening beyond the flatness limit,Uneven mould temperature between halves,no_control,,no,no
+HL-024.2,Warpage of the housing at the connector opening beyond the flatness limit,Part ejected before it is rigid,no_control,,no,no
+HL-025.1,Warpage of the housing at the upper vent port beyond the flatness limit,Uneven mould temperature between halves,documented,C-0070,n/a,no
+HL-025.2,Warpage of the housing at the upper vent port beyond the flatness limit,Part ejected before it is rigid,documented,C-0070,n/a,no
+HL-026.1,Warpage of the housing at the rear wall beyond the flatness limit,Uneven mould temperature between halves,documented,C-0073,n/a,no
+HL-026.2,Warpage of the housing at the rear wall beyond the flatness limit,Part ejected before it is rigid,documented,C-0073,n/a,no
+HL-027.1,Warpage of the housing at the aiming adjuster boss beyond the flatness limit,Uneven mould temperature between halves,documented,C-0076,n/a,no
+HL-027.2,Warpage of the housing at the aiming adjuster boss beyond the flatness limit,Part ejected before it is rigid,documented,C-0076,n/a,no
+HL-028.1,Flash at the parting line near the upper-left mounting tab of the housing,Clamp force too low,documented,C-0079,n/a,yes
+HL-028.2,Flash at the parting line near the upper-left mounting tab of the housing,Parting-line wear on the mould,documented,C-0079,n/a,yes
+HL-029.1,Flash at the parting line near the upper-right mounting tab of the housing,Clamp force too low,documented,C-0081,n/a,yes
+HL-029.2,Flash at the parting line near the upper-right mounting tab of the housing,Parting-line wear on the mould,documented,C-0081,n/a,yes
+HL-030.1,Flash at the parting line near the lower mounting tab of the housing,Clamp force too low,documented,C-0083,n/a,yes
+HL-030.2,Flash at the parting line near the lower mounting tab of the housing,Parting-line wear on the mould,documented,C-0083,n/a,yes
+HL-031.1,Flash at the parting line near the LED module screw boss of the housing,Clamp force too low,documented,C-0085,n/a,yes
+HL-031.2,Flash at the parting line near the LED module screw boss of the housing,Parting-line wear on the mould,documented,C-0085,n/a,yes
+HL-032.1,Flash at the parting line near the bezel screw boss of the housing,Clamp force too low,documented,C-0087,n/a,yes
+HL-032.2,Flash at the parting line near the bezel screw boss of the housing,Parting-line wear on the mould,documented,C-0087,n/a,yes
+HL-033.1,Flash at the parting line near the connector opening of the housing,Clamp force too low,documented,C-0089,n/a,yes
+HL-033.2,Flash at the parting line near the connector opening of the housing,Parting-line wear on the mould,documented,C-0089,n/a,yes
+HL-034.1,Flash at the parting line near the upper vent port of the housing,Clamp force too low,documented,C-0091,n/a,yes
+HL-034.2,Flash at the parting line near the upper vent port of the housing,Parting-line wear on the mould,documented,C-0091,n/a,yes
+HL-035.1,Flash at the parting line near the rear wall of the housing,Clamp force too low,incomplete,C-0093,yes,yes
+HL-035.2,Flash at the parting line near the rear wall of the housing,Parting-line wear on the mould,incomplete,C-0093,yes,yes
+HL-036.1,Flash at the parting line near the aiming adjuster boss of the housing,Clamp force too low,incomplete,C-0095,yes,yes
+HL-036.2,Flash at the parting line near the aiming adjuster boss of the housing,Parting-line wear on the mould,incomplete,C-0095,yes,yes
+HL-037.1,Burn marks or black specks on the upper-left mounting tab of the housing,Mould vents blocked,documented,C-0097,n/a,yes
+HL-037.2,Burn marks or black specks on the upper-left mounting tab of the housing,Material degraded by long residence time,documented,C-0097,n/a,yes
+HL-038.1,Burn marks or black specks on the upper-right mounting tab of the housing,Mould vents blocked,documented,C-0099,n/a,yes
+HL-038.2,Burn marks or black specks on the upper-right mounting tab of the housing,Material degraded by long residence time,documented,C-0099,n/a,yes
+HL-039.1,Burn marks or black specks on the lower mounting tab of the housing,Mould vents blocked,documented,C-0101,n/a,yes
+HL-039.2,Burn marks or black specks on the lower mounting tab of the housing,Material degraded by long residence time,documented,C-0101,n/a,yes
+HL-040.1,Burn marks or black specks on the LED module screw boss of the housing,Mould vents blocked,incomplete,C-0103,yes,yes
+HL-040.2,Burn marks or black specks on the LED module screw boss of the housing,Material degraded by long residence time,incomplete,C-0103,yes,yes
+HL-041.1,Burn marks or black specks on the bezel screw boss of the housing,Mould vents blocked,incomplete,C-0105,yes,yes
+HL-041.2,Burn marks or black specks on the bezel screw boss of the housing,Material degraded by long residence time,incomplete,C-0105,yes,yes
+HL-042.1,Burn marks or black specks on the connector opening of the housing,Mould vents blocked,documented,C-0107,n/a,yes
+HL-042.2,Burn marks or black specks on the connector opening of the housing,Material degraded by long residence time,documented,C-0107,n/a,yes
+HL-043.1,Burn marks or black specks on the upper vent port of the housing,Mould vents blocked,documented,C-0109,n/a,yes
+HL-043.2,Burn marks or black specks on the upper vent port of the housing,Material degraded by long residence time,documented,C-0109,n/a,yes
+HL-044.1,Burn marks or black specks on the rear wall of the housing,Mould vents blocked,documented,C-0111,n/a,yes
+HL-044.2,Burn marks or black specks on the rear wall of the housing,Material degraded by long residence time,documented,C-0111,n/a,yes
+HL-045.1,Burn marks or black specks on the aiming adjuster boss of the housing,Mould vents blocked,documented,C-0113,n/a,yes
+HL-045.2,Burn marks or black specks on the aiming adjuster boss of the housing,Material degraded by long residence time,documented,C-0113,n/a,yes
+HL-046.1,Dimension of the upper-left mounting tab of the housing out of tolerance,Shrinkage varies with mould temperature,documented,C-0115,n/a,no
+HL-046.2,Dimension of the upper-left mounting tab of the housing out of tolerance,Wrong cavity insert after a mould change,documented,C-0115,n/a,no
+HL-047.1,Dimension of the upper-right mounting tab of the housing out of tolerance,Shrinkage varies with mould temperature,incomplete,C-0117,yes,no
+HL-047.2,Dimension of the upper-right mounting tab of the housing out of tolerance,Wrong cavity insert after a mould change,incomplete,C-0117,yes,no
+HL-048.1,Dimension of the lower mounting tab of the housing out of tolerance,Shrinkage varies with mould temperature,documented,C-0119,n/a,no
+HL-048.2,Dimension of the lower mounting tab of the housing out of tolerance,Wrong cavity insert after a mould change,documented,C-0119,n/a,no
+HL-049.1,Dimension of the LED module screw boss of the housing out of tolerance,Shrinkage varies with mould temperature,incomplete,C-0121,yes,no
+HL-049.2,Dimension of the LED module screw boss of the housing out of tolerance,Wrong cavity insert after a mould change,incomplete,C-0121,yes,no
+HL-050.1,Dimension of the bezel screw boss of the housing out of tolerance,Shrinkage varies with mould temperature,documented,C-0123,n/a,no
+HL-050.2,Dimension of the bezel screw boss of the housing out of tolerance,Wrong cavity insert after a mould change,documented,C-0123,n/a,no
+HL-051.1,Dimension of the connector opening of the housing out of tolerance,Shrinkage varies with mould temperature,documented,C-0125,n/a,no
+HL-051.2,Dimension of the connector opening of the housing out of tolerance,Wrong cavity insert after a mould change,documented,C-0125,n/a,no
+HL-052.1,Dimension of the upper vent port of the housing out of tolerance,Shrinkage varies with mould temperature,documented,C-0127,n/a,no
+HL-052.2,Dimension of the upper vent port of the housing out of tolerance,Wrong cavity insert after a mould change,documented,C-0127,n/a,no
+HL-053.1,Dimension of the rear wall of the housing out of tolerance,Shrinkage varies with mould temperature,documented,C-0129,n/a,no
+HL-053.2,Dimension of the rear wall of the housing out of tolerance,Wrong cavity insert after a mould change,documented,C-0129,n/a,no
+HL-054.1,Dimension of the aiming adjuster boss of the housing out of tolerance,Shrinkage varies with mould temperature,no_control,,no,no
+HL-054.2,Dimension of the aiming adjuster boss of the housing out of tolerance,Wrong cavity insert after a mould change,no_control,,no,no
+HL-055.1,Colour streaks or gloss variation on the upper-left mounting tab of the housing,Masterbatch dosing ratio drift,documented,C-0132,n/a,yes
+HL-055.2,Colour streaks or gloss variation on the upper-left mounting tab of the housing,Insufficient mixing in the screw,documented,C-0132,n/a,yes
+HL-056.1,Colour streaks or gloss variation on the upper-right mounting tab of the housing,Masterbatch dosing ratio drift,documented,C-0135,n/a,yes
+HL-056.2,Colour streaks or gloss variation on the upper-right mounting tab of the housing,Insufficient mixing in the screw,documented,C-0135,n/a,yes
+HL-057.1,Colour streaks or gloss variation on the lower mounting tab of the housing,Masterbatch dosing ratio drift,documented,C-0138,n/a,yes
+HL-057.2,Colour streaks or gloss variation on the lower mounting tab of the housing,Insufficient mixing in the screw,documented,C-0138,n/a,yes
+HL-058.1,Colour streaks or gloss variation on the LED module screw boss of the housing,Masterbatch dosing ratio drift,general_only,C-0141,yes,yes
+HL-058.2,Colour streaks or gloss variation on the LED module screw boss of the housing,Insufficient mixing in the screw,general_only,C-0141,yes,yes
+HL-059.1,Colour streaks or gloss variation on the bezel screw boss of the housing,Masterbatch dosing ratio drift,documented,C-0144,n/a,yes
+HL-059.2,Colour streaks or gloss variation on the bezel screw boss of the housing,Insufficient mixing in the screw,documented,C-0144,n/a,yes
+HL-060.1,Colour streaks or gloss variation on the connector opening of the housing,Masterbatch dosing ratio drift,documented,C-0147,n/a,yes
+HL-060.2,Colour streaks or gloss variation on the connector opening of the housing,Insufficient mixing in the screw,documented,C-0147,n/a,yes
+HL-061.1,Colour streaks or gloss variation on the upper vent port of the housing,Masterbatch dosing ratio drift,documented,C-0150,n/a,yes
+HL-061.2,Colour streaks or gloss variation on the upper vent port of the housing,Insufficient mixing in the screw,documented,C-0150,n/a,yes
+HL-062.1,Colour streaks or gloss variation on the rear wall of the housing,Masterbatch dosing ratio drift,documented,C-0153,n/a,yes
+HL-062.2,Colour streaks or gloss variation on the rear wall of the housing,Insufficient mixing in the screw,documented,C-0153,n/a,yes
+HL-063.1,Colour streaks or gloss variation on the aiming adjuster boss of the housing,Masterbatch dosing ratio drift,documented,C-0156,n/a,yes
+HL-063.2,Colour streaks or gloss variation on the aiming adjuster boss of the housing,Insufficient mixing in the screw,documented,C-0156,n/a,yes
+HL-064.1,Short shot (incomplete fill) at the low-beam optical zone of the outer lens,Injection pressure below the process window,no_control,,no,yes
+HL-064.2,Short shot (incomplete fill) at the low-beam optical zone of the outer lens,Gate partially blocked by degraded material,no_control,,no,yes
+HL-064.3,Short shot (incomplete fill) at the low-beam optical zone of the outer lens,Residual moisture in the resin after drying,no_control,,no,yes
+HL-065.1,Short shot (incomplete fill) at the high-beam optical zone of the outer lens,Injection pressure below the process window,incomplete,C-0162,yes,yes
+HL-065.2,Short shot (incomplete fill) at the high-beam optical zone of the outer lens,Gate partially blocked by degraded material,incomplete,C-0162,yes,yes
+HL-065.3,Short shot (incomplete fill) at the high-beam optical zone of the outer lens,Residual moisture in the resin after drying,incomplete,C-0162,yes,yes
+HL-066.1,Short shot (incomplete fill) at the DRL zone of the outer lens,Injection pressure below the process window,no_control,,yes,yes
+HL-066.2,Short shot (incomplete fill) at the DRL zone of the outer lens,Gate partially blocked by degraded material,no_control,,yes,yes
+HL-066.3,Short shot (incomplete fill) at the DRL zone of the outer lens,Residual moisture in the resin after drying,no_control,,yes,yes
+HL-067.1,Short shot (incomplete fill) at the lens edge of the outer lens,Injection pressure below the process window,documented,C-0167,n/a,yes
+HL-067.2,Short shot (incomplete fill) at the lens edge of the outer lens,Gate partially blocked by degraded material,documented,C-0167,n/a,yes
+HL-067.3,Short shot (incomplete fill) at the lens edge of the outer lens,Residual moisture in the resin after drying,documented,C-0167,n/a,yes
+HL-068.1,Short shot (incomplete fill) at the clip area of the outer lens,Injection pressure below the process window,documented,C-0170,n/a,yes
+HL-068.2,Short shot (incomplete fill) at the clip area of the outer lens,Gate partially blocked by degraded material,documented,C-0170,n/a,yes
+HL-068.3,Short shot (incomplete fill) at the clip area of the outer lens,Residual moisture in the resin after drying,documented,C-0170,n/a,yes
+HL-069.1,Short shot (incomplete fill) at the styling ridge of the outer lens,Injection pressure below the process window,documented,C-0173,n/a,yes
+HL-069.2,Short shot (incomplete fill) at the styling ridge of the outer lens,Gate partially blocked by degraded material,documented,C-0173,n/a,yes
+HL-069.3,Short shot (incomplete fill) at the styling ridge of the outer lens,Residual moisture in the resin after drying,documented,C-0173,n/a,yes
+HL-070.1,Sink marks on the low-beam optical zone of the outer lens,Holding pressure too low,documented,C-0176,n/a,yes
+HL-070.2,Sink marks on the low-beam optical zone of the outer lens,Cooling time too short,documented,C-0176,n/a,yes
+HL-071.1,Sink marks on the high-beam optical zone of the outer lens,Holding pressure too low,documented,C-0179,n/a,yes
+HL-071.2,Sink marks on the high-beam optical zone of the outer lens,Cooling time too short,documented,C-0179,n/a,yes
+HL-072.1,Sink marks on the DRL zone of the outer lens,Holding pressure too low,documented,C-0182,n/a,yes
+HL-072.2,Sink marks on the DRL zone of the outer lens,Cooling time too short,documented,C-0182,n/a,yes
+HL-073.1,Sink marks on the lens edge of the outer lens,Holding pressure too low,general_only,C-0185,yes,yes
+HL-073.2,Sink marks on the lens edge of the outer lens,Cooling time too short,general_only,C-0185,yes,yes
+HL-074.1,Sink marks on the clip area of the outer lens,Holding pressure too low,documented,C-0188,n/a,yes
+HL-074.2,Sink marks on the clip area of the outer lens,Cooling time too short,documented,C-0188,n/a,yes
+HL-075.1,Sink marks on the styling ridge of the outer lens,Holding pressure too low,documented,C-0191,n/a,yes
+HL-075.2,Sink marks on the styling ridge of the outer lens,Cooling time too short,documented,C-0191,n/a,yes
+HL-076.1,Warpage of the outer lens at the low-beam optical zone beyond the flatness limit,Uneven mould temperature between halves,documented,C-0194,n/a,no
+HL-076.2,Warpage of the outer lens at the low-beam optical zone beyond the flatness limit,Part ejected before it is rigid,documented,C-0194,n/a,no
+HL-077.1,Warpage of the outer lens at the high-beam optical zone beyond the flatness limit,Uneven mould temperature between halves,documented,C-0197,n/a,no
+HL-077.2,Warpage of the outer lens at the high-beam optical zone beyond the flatness limit,Part ejected before it is rigid,documented,C-0197,n/a,no
+HL-078.1,Warpage of the outer lens at the DRL zone beyond the flatness limit,Uneven mould temperature between halves,documented,C-0200,n/a,no
+HL-078.2,Warpage of the outer lens at the DRL zone beyond the flatness limit,Part ejected before it is rigid,documented,C-0200,n/a,no
+HL-079.1,Warpage of the outer lens at the lens edge beyond the flatness limit,Uneven mould temperature between halves,documented,C-0203,n/a,no
+HL-079.2,Warpage of the outer lens at the lens edge beyond the flatness limit,Part ejected before it is rigid,documented,C-0203,n/a,no
+HL-080.1,Warpage of the outer lens at the clip area beyond the flatness limit,Uneven mould temperature between halves,documented,C-0206,n/a,no
+HL-080.2,Warpage of the outer lens at the clip area beyond the flatness limit,Part ejected before it is rigid,documented,C-0206,n/a,no
+HL-081.1,Warpage of the outer lens at the styling ridge beyond the flatness limit,Uneven mould temperature between halves,documented,C-0209,n/a,no
+HL-081.2,Warpage of the outer lens at the styling ridge beyond the flatness limit,Part ejected before it is rigid,documented,C-0209,n/a,no
+HL-082.1,Flash at the parting line near the low-beam optical zone of the outer lens,Clamp force too low,documented,C-0212,n/a,yes
+HL-082.2,Flash at the parting line near the low-beam optical zone of the outer lens,Parting-line wear on the mould,documented,C-0212,n/a,yes
+HL-083.1,Flash at the parting line near the high-beam optical zone of the outer lens,Clamp force too low,no_control,,yes,yes
+HL-083.2,Flash at the parting line near the high-beam optical zone of the outer lens,Parting-line wear on the mould,no_control,,yes,yes
+HL-084.1,Flash at the parting line near the DRL zone of the outer lens,Clamp force too low,incomplete,C-0215,no,yes
+HL-084.2,Flash at the parting line near the DRL zone of the outer lens,Parting-line wear on the mould,incomplete,C-0215,no,yes
+HL-085.1,Flash at the parting line near the lens edge of the outer lens,Clamp force too low,incomplete,C-0217,no,yes
+HL-085.2,Flash at the parting line near the lens edge of the outer lens,Parting-line wear on the mould,incomplete,C-0217,no,yes
+HL-086.1,Flash at the parting line near the clip area of the outer lens,Clamp force too low,incomplete,C-0219,yes,yes
+HL-086.2,Flash at the parting line near the clip area of the outer lens,Parting-line wear on the mould,incomplete,C-0219,yes,yes
+HL-087.1,Flash at the parting line near the styling ridge of the outer lens,Clamp force too low,no_control,,no,yes
+HL-087.2,Flash at the parting line near the styling ridge of the outer lens,Parting-line wear on the mould,no_control,,no,yes
+HL-088.1,Burn marks or black specks on the low-beam optical zone of the outer lens,Mould vents blocked,documented,C-0222,n/a,yes
+HL-088.2,Burn marks or black specks on the low-beam optical zone of the outer lens,Material degraded by long residence time,documented,C-0222,n/a,yes
+HL-089.1,Burn marks or black specks on the high-beam optical zone of the outer lens,Mould vents blocked,documented,C-0224,n/a,yes
+HL-089.2,Burn marks or black specks on the high-beam optical zone of the outer lens,Material degraded by long residence time,documented,C-0224,n/a,yes
+HL-090.1,Burn marks or black specks on the DRL zone of the outer lens,Mould vents blocked,incomplete,C-0226,no,yes
+HL-090.2,Burn marks or black specks on the DRL zone of the outer lens,Material degraded by long residence time,incomplete,C-0226,no,yes
+HL-091.1,Burn marks or black specks on the lens edge of the outer lens,Mould vents blocked,documented,C-0228,n/a,yes
+HL-091.2,Burn marks or black specks on the lens edge of the outer lens,Material degraded by long residence time,documented,C-0228,n/a,yes
+HL-092.1,Burn marks or black specks on the clip area of the outer lens,Mould vents blocked,documented,C-0230,n/a,yes
+HL-092.2,Burn marks or black specks on the clip area of the outer lens,Material degraded by long residence time,documented,C-0230,n/a,yes
+HL-093.1,Burn marks or black specks on the styling ridge of the outer lens,Mould vents blocked,documented,C-0232,n/a,yes
+HL-093.2,Burn marks or black specks on the styling ridge of the outer lens,Material degraded by long residence time,documented,C-0232,n/a,yes
+HL-094.1,Dimension of the low-beam optical zone of the outer lens out of tolerance,Shrinkage varies with mould temperature,incomplete,C-0234,no,no
+HL-094.2,Dimension of the low-beam optical zone of the outer lens out of tolerance,Wrong cavity insert after a mould change,incomplete,C-0234,no,no
+HL-095.1,Dimension of the high-beam optical zone of the outer lens out of tolerance,Shrinkage varies with mould temperature,documented,C-0236,n/a,no
+HL-095.2,Dimension of the high-beam optical zone of the outer lens out of tolerance,Wrong cavity insert after a mould change,documented,C-0236,n/a,no
+HL-096.1,Dimension of the DRL zone of the outer lens out of tolerance,Shrinkage varies with mould temperature,no_control,,no,no
+HL-096.2,Dimension of the DRL zone of the outer lens out of tolerance,Wrong cavity insert after a mould change,no_control,,no,no
+HL-097.1,Dimension of the lens edge of the outer lens out of tolerance,Shrinkage varies with mould temperature,documented,C-0239,n/a,no
+HL-097.2,Dimension of the lens edge of the outer lens out of tolerance,Wrong cavity insert after a mould change,documented,C-0239,n/a,no
+HL-098.1,Dimension of the clip area of the outer lens out of tolerance,Shrinkage varies with mould temperature,documented,C-0241,n/a,no
+HL-098.2,Dimension of the clip area of the outer lens out of tolerance,Wrong cavity insert after a mould change,documented,C-0241,n/a,no
+HL-099.1,Dimension of the styling ridge of the outer lens out of tolerance,Shrinkage varies with mould temperature,documented,C-0243,n/a,no
+HL-099.2,Dimension of the styling ridge of the outer lens out of tolerance,Wrong cavity insert after a mould change,documented,C-0243,n/a,no
+HL-100.1,Colour streaks or gloss variation on the low-beam optical zone of the outer lens,Masterbatch dosing ratio drift,documented,C-0245,n/a,yes
+HL-100.2,Colour streaks or gloss variation on the low-beam optical zone of the outer lens,Insufficient mixing in the screw,documented,C-0245,n/a,yes
+HL-101.1,Colour streaks or gloss variation on the high-beam optical zone of the outer lens,Masterbatch dosing ratio drift,documented,C-0248,n/a,yes
+HL-101.2,Colour streaks or gloss variation on the high-beam optical zone of the outer lens,Insufficient mixing in the screw,documented,C-0248,n/a,yes
+HL-102.1,Colour streaks or gloss variation on the DRL zone of the outer lens,Masterbatch dosing ratio drift,no_control,,no,yes
+HL-102.2,Colour streaks or gloss variation on the DRL zone of the outer lens,Insufficient mixing in the screw,no_control,,no,yes
+HL-103.1,Colour streaks or gloss variation on the lens edge of the outer lens,Masterbatch dosing ratio drift,general_only,C-0253,yes,yes
+HL-103.2,Colour streaks or gloss variation on the lens edge of the outer lens,Insufficient mixing in the screw,general_only,C-0253,yes,yes
+HL-104.1,Colour streaks or gloss variation on the clip area of the outer lens,Masterbatch dosing ratio drift,incomplete,C-0256,yes,yes
+HL-104.2,Colour streaks or gloss variation on the clip area of the outer lens,Insufficient mixing in the screw,incomplete,C-0256,yes,yes
+HL-105.1,Colour streaks or gloss variation on the styling ridge of the outer lens,Masterbatch dosing ratio drift,general_only,C-0259,no,yes
+HL-105.2,Colour streaks or gloss variation on the styling ridge of the outer lens,Insufficient mixing in the screw,general_only,C-0259,no,yes
+HL-106.1,Short shot (incomplete fill) at the chrome ridge of the bezel,Injection pressure below the process window,documented,C-0263,n/a,yes
+HL-106.2,Short shot (incomplete fill) at the chrome ridge of the bezel,Gate partially blocked by degraded material,documented,C-0263,n/a,yes
+HL-106.3,Short shot (incomplete fill) at the chrome ridge of the bezel,Residual moisture in the resin after drying,documented,C-0263,n/a,yes
+HL-107.1,Short shot (incomplete fill) at the clip foot of the bezel,Injection pressure below the process window,no_control,,yes,yes
+HL-107.2,Short shot (incomplete fill) at the clip foot of the bezel,Gate partially blocked by degraded material,no_control,,yes,yes
+HL-107.3,Short shot (incomplete fill) at the clip foot of the bezel,Residual moisture in the resin after drying,no_control,,yes,yes
+HL-108.1,Short shot (incomplete fill) at the visible face of the bezel,Injection pressure below the process window,documented,C-0268,n/a,yes
+HL-108.2,Short shot (incomplete fill) at the visible face of the bezel,Gate partially blocked by degraded material,documented,C-0268,n/a,yes
+HL-108.3,Short shot (incomplete fill) at the visible face of the bezel,Residual moisture in the resin after drying,documented,C-0268,n/a,yes
+HL-109.1,Short shot (incomplete fill) at the DRL light-guide slot of the bezel,Injection pressure below the process window,documented,C-0271,n/a,yes
+HL-109.2,Short shot (incomplete fill) at the DRL light-guide slot of the bezel,Gate partially blocked by degraded material,documented,C-0271,n/a,yes
+HL-109.3,Short shot (incomplete fill) at the DRL light-guide slot of the bezel,Residual moisture in the resin after drying,documented,C-0271,n/a,yes
+HL-110.1,Sink marks on the chrome ridge of the bezel,Holding pressure too low,no_control,,yes,yes
+HL-110.2,Sink marks on the chrome ridge of the bezel,Cooling time too short,no_control,,yes,yes
+HL-111.1,Sink marks on the clip foot of the bezel,Holding pressure too low,documented,C-0276,n/a,yes
+HL-111.2,Sink marks on the clip foot of the bezel,Cooling time too short,documented,C-0276,n/a,yes
+HL-112.1,Sink marks on the visible face of the bezel,Holding pressure too low,documented,C-0279,n/a,yes
+HL-112.2,Sink marks on the visible face of the bezel,Cooling time too short,documented,C-0279,n/a,yes
+HL-113.1,Sink marks on the DRL light-guide slot of the bezel,Holding pressure too low,no_control,,yes,yes
+HL-113.2,Sink marks on the DRL light-guide slot of the bezel,Cooling time too short,no_control,,yes,yes
+HL-114.1,Warpage of the bezel at the chrome ridge beyond the flatness limit,Uneven mould temperature between halves,documented,C-0284,n/a,no
+HL-114.2,Warpage of the bezel at the chrome ridge beyond the flatness limit,Part ejected before it is rigid,documented,C-0284,n/a,no
+HL-115.1,Warpage of the bezel at the clip foot beyond the flatness limit,Uneven mould temperature between halves,documented,C-0287,n/a,no
+HL-115.2,Warpage of the bezel at the clip foot beyond the flatness limit,Part ejected before it is rigid,documented,C-0287,n/a,no
+HL-116.1,Warpage of the bezel at the visible face beyond the flatness limit,Uneven mould temperature between halves,documented,C-0290,n/a,no
+HL-116.2,Warpage of the bezel at the visible face beyond the flatness limit,Part ejected before it is rigid,documented,C-0290,n/a,no
+HL-117.1,Warpage of the bezel at the DRL light-guide slot beyond the flatness limit,Uneven mould temperature between halves,incomplete,C-0293,no,no
+HL-117.2,Warpage of the bezel at the DRL light-guide slot beyond the flatness limit,Part ejected before it is rigid,incomplete,C-0293,no,no
+HL-118.1,Flash at the parting line near the chrome ridge of the bezel,Clamp force too low,documented,C-0296,n/a,yes
+HL-118.2,Flash at the parting line near the chrome ridge of the bezel,Parting-line wear on the mould,documented,C-0296,n/a,yes
+HL-119.1,Flash at the parting line near the clip foot of the bezel,Clamp force too low,documented,C-0298,n/a,yes
+HL-119.2,Flash at the parting line near the clip foot of the bezel,Parting-line wear on the mould,documented,C-0298,n/a,yes
+HL-120.1,Flash at the parting line near the visible face of the bezel,Clamp force too low,no_control,,no,yes
+HL-120.2,Flash at the parting line near the visible face of the bezel,Parting-line wear on the mould,no_control,,no,yes
+HL-121.1,Flash at the parting line near the DRL light-guide slot of the bezel,Clamp force too low,no_control,,no,yes
+HL-121.2,Flash at the parting line near the DRL light-guide slot of the bezel,Parting-line wear on the mould,no_control,,no,yes
+HL-122.1,Burn marks or black specks on the chrome ridge of the bezel,Mould vents blocked,documented,C-0302,n/a,yes
+HL-122.2,Burn marks or black specks on the chrome ridge of the bezel,Material degraded by long residence time,documented,C-0302,n/a,yes
+HL-123.1,Burn marks or black specks on the clip foot of the bezel,Mould vents blocked,incomplete,C-0304,yes,yes
+HL-123.2,Burn marks or black specks on the clip foot of the bezel,Material degraded by long residence time,incomplete,C-0304,yes,yes
+HL-124.1,Burn marks or black specks on the visible face of the bezel,Mould vents blocked,documented,C-0306,n/a,yes
+HL-124.2,Burn marks or black specks on the visible face of the bezel,Material degraded by long residence time,documented,C-0306,n/a,yes
+HL-125.1,Burn marks or black specks on the DRL light-guide slot of the bezel,Mould vents blocked,documented,C-0308,n/a,yes
+HL-125.2,Burn marks or black specks on the DRL light-guide slot of the bezel,Material degraded by long residence time,documented,C-0308,n/a,yes
+HL-126.1,Dimension of the chrome ridge of the bezel out of tolerance,Shrinkage varies with mould temperature,documented,C-0310,n/a,no
+HL-126.2,Dimension of the chrome ridge of the bezel out of tolerance,Wrong cavity insert after a mould change,documented,C-0310,n/a,no
+HL-127.1,Dimension of the clip foot of the bezel out of tolerance,Shrinkage varies with mould temperature,documented,C-0312,n/a,no
+HL-127.2,Dimension of the clip foot of the bezel out of tolerance,Wrong cavity insert after a mould change,documented,C-0312,n/a,no
+HL-128.1,Dimension of the visible face of the bezel out of tolerance,Shrinkage varies with mould temperature,documented,C-0314,n/a,no
+HL-128.2,Dimension of the visible face of the bezel out of tolerance,Wrong cavity insert after a mould change,documented,C-0314,n/a,no
+HL-129.1,Dimension of the DRL light-guide slot of the bezel out of tolerance,Shrinkage varies with mould temperature,general_only,C-0316,yes,no
+HL-129.2,Dimension of the DRL light-guide slot of the bezel out of tolerance,Wrong cavity insert after a mould change,general_only,C-0316,yes,no
+HL-130.1,Colour streaks or gloss variation on the chrome ridge of the bezel,Masterbatch dosing ratio drift,general_only,C-0318,yes,yes
+HL-130.2,Colour streaks or gloss variation on the chrome ridge of the bezel,Insufficient mixing in the screw,general_only,C-0318,yes,yes
+HL-131.1,Colour streaks or gloss variation on the clip foot of the bezel,Masterbatch dosing ratio drift,no_control,,yes,yes
+HL-131.2,Colour streaks or gloss variation on the clip foot of the bezel,Insufficient mixing in the screw,no_control,,yes,yes
+HL-132.1,Colour streaks or gloss variation on the visible face of the bezel,Masterbatch dosing ratio drift,documented,C-0323,n/a,yes
+HL-132.2,Colour streaks or gloss variation on the visible face of the bezel,Insufficient mixing in the screw,documented,C-0323,n/a,yes
+HL-133.1,Colour streaks or gloss variation on the DRL light-guide slot of the bezel,Masterbatch dosing ratio drift,documented,C-0326,n/a,yes
+HL-133.2,Colour streaks or gloss variation on the DRL light-guide slot of the bezel,Insufficient mixing in the screw,documented,C-0326,n/a,yes
+HL-134.1,Short shot (incomplete fill) at the low-beam optical surface of the reflector,Injection pressure below the process window,documented,C-0330,n/a,yes
+HL-134.2,Short shot (incomplete fill) at the low-beam optical surface of the reflector,Gate partially blocked by degraded material,documented,C-0330,n/a,yes
+HL-134.3,Short shot (incomplete fill) at the low-beam optical surface of the reflector,Residual moisture in the resin after drying,documented,C-0330,n/a,yes
+HL-135.1,Short shot (incomplete fill) at the high-beam optical surface of the reflector,Injection pressure below the process window,documented,C-0333,n/a,yes
+HL-135.2,Short shot (incomplete fill) at the high-beam optical surface of the reflector,Gate partially blocked by degraded material,documented,C-0333,n/a,yes
+HL-135.3,Short shot (incomplete fill) at the high-beam optical surface of the reflector,Residual moisture in the resin after drying,documented,C-0333,n/a,yes
+HL-136.1,Short shot (incomplete fill) at the turn-indicator reflector of the reflector,Injection pressure below the process window,general_only,C-0336,yes,yes
+HL-136.2,Short shot (incomplete fill) at the turn-indicator reflector of the reflector,Gate partially blocked by degraded material,general_only,C-0336,yes,yes
+HL-136.3,Short shot (incomplete fill) at the turn-indicator reflector of the reflector,Residual moisture in the resin after drying,general_only,C-0336,yes,yes
+HL-137.1,Short shot (incomplete fill) at the ball-joint socket of the reflector,Injection pressure below the process window,documented,C-0339,n/a,yes
+HL-137.2,Short shot (incomplete fill) at the ball-joint socket of the reflector,Gate partially blocked by degraded material,documented,C-0339,n/a,yes
+HL-137.3,Short shot (incomplete fill) at the ball-joint socket of the reflector,Residual moisture in the resin after drying,documented,C-0339,n/a,yes
+HL-138.1,Short shot (incomplete fill) at the mounting flange of the reflector,Injection pressure below the process window,documented,C-0342,n/a,yes
+HL-138.2,Short shot (incomplete fill) at the mounting flange of the reflector,Gate partially blocked by degraded material,documented,C-0342,n/a,yes
+HL-138.3,Short shot (incomplete fill) at the mounting flange of the reflector,Residual moisture in the resin after drying,documented,C-0342,n/a,yes
+HL-139.1,Short shot (incomplete fill) at the adjuster pivot of the reflector,Injection pressure below the process window,documented,C-0345,n/a,yes
+HL-139.2,Short shot (incomplete fill) at the adjuster pivot of the reflector,Gate partially blocked by degraded material,documented,C-0345,n/a,yes
+HL-139.3,Short shot (incomplete fill) at the adjuster pivot of the reflector,Residual moisture in the resin after drying,documented,C-0345,n/a,yes
+HL-140.1,Sink marks on the low-beam optical surface of the reflector,Holding pressure too low,documented,C-0348,n/a,yes
+HL-140.2,Sink marks on the low-beam optical surface of the reflector,Cooling time too short,documented,C-0348,n/a,yes
+HL-141.1,Sink marks on the high-beam optical surface of the reflector,Holding pressure too low,documented,C-0351,n/a,yes
+HL-141.2,Sink marks on the high-beam optical surface of the reflector,Cooling time too short,documented,C-0351,n/a,yes
+HL-142.1,Sink marks on the turn-indicator reflector of the reflector,Holding pressure too low,documented,C-0354,n/a,yes
+HL-142.2,Sink marks on the turn-indicator reflector of the reflector,Cooling time too short,documented,C-0354,n/a,yes
+HL-143.1,Sink marks on the ball-joint socket of the reflector,Holding pressure too low,incomplete,C-0357,yes,yes
+HL-143.2,Sink marks on the ball-joint socket of the reflector,Cooling time too short,incomplete,C-0357,yes,yes
+HL-144.1,Sink marks on the mounting flange of the reflector,Holding pressure too low,documented,C-0360,n/a,yes
+HL-144.2,Sink marks on the mounting flange of the reflector,Cooling time too short,documented,C-0360,n/a,yes
+HL-145.1,Sink marks on the adjuster pivot of the reflector,Holding pressure too low,documented,C-0363,n/a,yes
+HL-145.2,Sink marks on the adjuster pivot of the reflector,Cooling time too short,documented,C-0363,n/a,yes
+HL-146.1,Warpage of the reflector at the low-beam optical surface beyond the flatness limit,Uneven mould temperature between halves,documented,C-0366,n/a,no
+HL-146.2,Warpage of the reflector at the low-beam optical surface beyond the flatness limit,Part ejected before it is rigid,documented,C-0366,n/a,no
+HL-147.1,Warpage of the reflector at the high-beam optical surface beyond the flatness limit,Uneven mould temperature between halves,documented,C-0369,n/a,no
+HL-147.2,Warpage of the reflector at the high-beam optical surface beyond the flatness limit,Part ejected before it is rigid,documented,C-0369,n/a,no
+HL-148.1,Warpage of the reflector at the turn-indicator reflector beyond the flatness limit,Uneven mould temperature between halves,documented,C-0372,n/a,no
+HL-148.2,Warpage of the reflector at the turn-indicator reflector beyond the flatness limit,Part ejected before it is rigid,documented,C-0372,n/a,no
+HL-149.1,Warpage of the reflector at the ball-joint socket beyond the flatness limit,Uneven mould temperature between halves,no_control,,no,no
+HL-149.2,Warpage of the reflector at the ball-joint socket beyond the flatness limit,Part ejected before it is rigid,no_control,,no,no
+HL-150.1,Warpage of the reflector at the mounting flange beyond the flatness limit,Uneven mould temperature between halves,general_only,C-0377,no,no
+HL-150.2,Warpage of the reflector at the mounting flange beyond the flatness limit,Part ejected before it is rigid,general_only,C-0377,no,no
+HL-151.1,Warpage of the reflector at the adjuster pivot beyond the flatness limit,Uneven mould temperature between halves,documented,C-0380,n/a,no
+HL-151.2,Warpage of the reflector at the adjuster pivot beyond the flatness limit,Part ejected before it is rigid,documented,C-0380,n/a,no
+HL-152.1,Flash at the parting line near the low-beam optical surface of the reflector,Clamp force too low,documented,C-0383,n/a,yes
+HL-152.2,Flash at the parting line near the low-beam optical surface of the reflector,Parting-line wear on the mould,documented,C-0383,n/a,yes
+HL-153.1,Flash at the parting line near the high-beam optical surface of the reflector,Clamp force too low,documented,C-0385,n/a,yes
+HL-153.2,Flash at the parting line near the high-beam optical surface of the reflector,Parting-line wear on the mould,documented,C-0385,n/a,yes
+HL-154.1,Flash at the parting line near the turn-indicator reflector of the reflector,Clamp force too low,no_control,,yes,yes
+HL-154.2,Flash at the parting line near the turn-indicator reflector of the reflector,Parting-line wear on the mould,no_control,,yes,yes
+HL-155.1,Flash at the parting line near the ball-joint socket of the reflector,Clamp force too low,documented,C-0388,n/a,yes
+HL-155.2,Flash at the parting line near the ball-joint socket of the reflector,Parting-line wear on the mould,documented,C-0388,n/a,yes
+HL-156.1,Flash at the parting line near the mounting flange of the reflector,Clamp force too low,documented,C-0390,n/a,yes
+HL-156.2,Flash at the parting line near the mounting flange of the reflector,Parting-line wear on the mould,documented,C-0390,n/a,yes
+HL-157.1,Flash at the parting line near the adjuster pivot of the reflector,Clamp force too low,documented,C-0392,n/a,yes
+HL-157.2,Flash at the parting line near the adjuster pivot of the reflector,Parting-line wear on the mould,documented,C-0392,n/a,yes
+HL-158.1,Burn marks or black specks on the low-beam optical surface of the reflector,Mould vents blocked,documented,C-0394,n/a,yes
+HL-158.2,Burn marks or black specks on the low-beam optical surface of the reflector,Material degraded by long residence time,documented,C-0394,n/a,yes
+HL-159.1,Burn marks or black specks on the high-beam optical surface of the reflector,Mould vents blocked,documented,C-0396,n/a,yes
+HL-159.2,Burn marks or black specks on the high-beam optical surface of the reflector,Material degraded by long residence time,documented,C-0396,n/a,yes
+HL-160.1,Burn marks or black specks on the turn-indicator reflector of the reflector,Mould vents blocked,incomplete,C-0398,yes,yes
+HL-160.2,Burn marks or black specks on the turn-indicator reflector of the reflector,Material degraded by long residence time,incomplete,C-0398,yes,yes
+HL-161.1,Burn marks or black specks on the ball-joint socket of the reflector,Mould vents blocked,incomplete,C-0400,no,yes
+HL-161.2,Burn marks or black specks on the ball-joint socket of the reflector,Material degraded by long residence time,incomplete,C-0400,no,yes
+HL-162.1,Burn marks or black specks on the mounting flange of the reflector,Mould vents blocked,documented,C-0402,n/a,yes
+HL-162.2,Burn marks or black specks on the mounting flange of the reflector,Material degraded by long residence time,documented,C-0402,n/a,yes
+HL-163.1,Burn marks or black specks on the adjuster pivot of the reflector,Mould vents blocked,documented,C-0404,n/a,yes
+HL-163.2,Burn marks or black specks on the adjuster pivot of the reflector,Material degraded by long residence time,documented,C-0404,n/a,yes
+HL-164.1,Dimension of the low-beam optical surface of the reflector out of tolerance,Shrinkage varies with mould temperature,documented,C-0406,n/a,no
+HL-164.2,Dimension of the low-beam optical surface of the reflector out of tolerance,Wrong cavity insert after a mould change,documented,C-0406,n/a,no
+HL-165.1,Dimension of the high-beam optical surface of the reflector out of tolerance,Shrinkage varies with mould temperature,documented,C-0408,n/a,no
+HL-165.2,Dimension of the high-beam optical surface of the reflector out of tolerance,Wrong cavity insert after a mould change,documented,C-0408,n/a,no
+HL-166.1,Dimension of the turn-indicator reflector of the reflector out of tolerance,Shrinkage varies with mould temperature,documented,C-0410,n/a,no
+HL-166.2,Dimension of the turn-indicator reflector of the reflector out of tolerance,Wrong cavity insert after a mould change,documented,C-0410,n/a,no
+HL-167.1,Dimension of the ball-joint socket of the reflector out of tolerance,Shrinkage varies with mould temperature,documented,C-0412,n/a,no
+HL-167.2,Dimension of the ball-joint socket of the reflector out of tolerance,Wrong cavity insert after a mould change,documented,C-0412,n/a,no
+HL-168.1,Dimension of the mounting flange of the reflector out of tolerance,Shrinkage varies with mould temperature,documented,C-0414,n/a,no
+HL-168.2,Dimension of the mounting flange of the reflector out of tolerance,Wrong cavity insert after a mould change,documented,C-0414,n/a,no
+HL-169.1,Dimension of the adjuster pivot of the reflector out of tolerance,Shrinkage varies with mould temperature,documented,C-0416,n/a,no
+HL-169.2,Dimension of the adjuster pivot of the reflector out of tolerance,Wrong cavity insert after a mould change,documented,C-0416,n/a,no
+HL-170.1,Colour streaks or gloss variation on the low-beam optical surface of the reflector,Masterbatch dosing ratio drift,documented,C-0418,n/a,yes
+HL-170.2,Colour streaks or gloss variation on the low-beam optical surface of the reflector,Insufficient mixing in the screw,documented,C-0418,n/a,yes
+HL-171.1,Colour streaks or gloss variation on the high-beam optical surface of the reflector,Masterbatch dosing ratio drift,documented,C-0421,n/a,yes
+HL-171.2,Colour streaks or gloss variation on the high-beam optical surface of the reflector,Insufficient mixing in the screw,documented,C-0421,n/a,yes
+HL-172.1,Colour streaks or gloss variation on the turn-indicator reflector of the reflector,Masterbatch dosing ratio drift,documented,C-0424,n/a,yes
+HL-172.2,Colour streaks or gloss variation on the turn-indicator reflector of the reflector,Insufficient mixing in the screw,documented,C-0424,n/a,yes
+HL-173.1,Colour streaks or gloss variation on the ball-joint socket of the reflector,Masterbatch dosing ratio drift,documented,C-0427,n/a,yes
+HL-173.2,Colour streaks or gloss variation on the ball-joint socket of the reflector,Insufficient mixing in the screw,documented,C-0427,n/a,yes
+HL-174.1,Colour streaks or gloss variation on the mounting flange of the reflector,Masterbatch dosing ratio drift,incomplete,C-0430,no,yes
+HL-174.2,Colour streaks or gloss variation on the mounting flange of the reflector,Insufficient mixing in the screw,incomplete,C-0430,no,yes
+HL-175.1,Colour streaks or gloss variation on the adjuster pivot of the reflector,Masterbatch dosing ratio drift,documented,C-0433,n/a,yes
+HL-175.2,Colour streaks or gloss variation on the adjuster pivot of the reflector,Insufficient mixing in the screw,documented,C-0433,n/a,yes
+HL-176.1,Hard-coat adhesion failure on the low-beam optical zone of the outer lens,Lens surface contaminated before coating,documented,C-0437,n/a,no
+HL-176.2,Hard-coat adhesion failure on the low-beam optical zone of the outer lens,UV curing dose too low,documented,C-0437,n/a,no
+HL-177.1,Hard-coat adhesion failure on the high-beam optical zone of the outer lens,Lens surface contaminated before coating,incomplete,C-0440,yes,no
+HL-177.2,Hard-coat adhesion failure on the high-beam optical zone of the outer lens,UV curing dose too low,incomplete,C-0440,yes,no
+HL-178.1,Hard-coat adhesion failure on the DRL zone of the outer lens,Lens surface contaminated before coating,documented,C-0443,n/a,no
+HL-178.2,Hard-coat adhesion failure on the DRL zone of the outer lens,UV curing dose too low,documented,C-0443,n/a,no
+HL-179.1,Hard-coat adhesion failure on the lens edge of the outer lens,Lens surface contaminated before coating,documented,C-0446,n/a,no
+HL-179.2,Hard-coat adhesion failure on the lens edge of the outer lens,UV curing dose too low,documented,C-0446,n/a,no
+HL-180.1,Hard-coat adhesion failure on the clip area of the outer lens,Lens surface contaminated before coating,documented,C-0449,n/a,no
+HL-180.2,Hard-coat adhesion failure on the clip area of the outer lens,UV curing dose too low,documented,C-0449,n/a,no
+HL-181.1,Hard-coat adhesion failure on the styling ridge of the outer lens,Lens surface contaminated before coating,documented,C-0452,n/a,no
+HL-181.2,Hard-coat adhesion failure on the styling ridge of the outer lens,UV curing dose too low,documented,C-0452,n/a,no
+HL-182.1,Hard-coat thickness out of specification on the low-beam optical zone,Flow-coater speed drift,incomplete,C-0455,yes,no
+HL-182.2,Hard-coat thickness out of specification on the low-beam optical zone,Lacquer viscosity drift,incomplete,C-0455,yes,no
+HL-183.1,Hard-coat thickness out of specification on the high-beam optical zone,Flow-coater speed drift,documented,C-0458,n/a,no
+HL-183.2,Hard-coat thickness out of specification on the high-beam optical zone,Lacquer viscosity drift,documented,C-0458,n/a,no
+HL-184.1,Hard-coat thickness out of specification on the DRL zone,Flow-coater speed drift,documented,C-0461,n/a,no
+HL-184.2,Hard-coat thickness out of specification on the DRL zone,Lacquer viscosity drift,documented,C-0461,n/a,no
+HL-185.1,Hard-coat thickness out of specification on the lens edge,Flow-coater speed drift,documented,C-0464,n/a,no
+HL-185.2,Hard-coat thickness out of specification on the lens edge,Lacquer viscosity drift,documented,C-0464,n/a,no
+HL-186.1,Hard-coat thickness out of specification on the clip area,Flow-coater speed drift,incomplete,C-0467,yes,no
+HL-186.2,Hard-coat thickness out of specification on the clip area,Lacquer viscosity drift,incomplete,C-0467,yes,no
+HL-187.1,Hard-coat thickness out of specification on the styling ridge,Flow-coater speed drift,documented,C-0470,n/a,no
+HL-187.2,Hard-coat thickness out of specification on the styling ridge,Lacquer viscosity drift,documented,C-0470,n/a,no
+HL-188.1,Dust inclusions in the hard coat on the low-beam optical zone,Clean-room filter loaded,documented,C-0473,n/a,yes
+HL-188.2,Dust inclusions in the hard coat on the low-beam optical zone,Handling without gloves,documented,C-0473,n/a,yes
+HL-189.1,Dust inclusions in the hard coat on the high-beam optical zone,Clean-room filter loaded,incomplete,C-0475,yes,yes
+HL-189.2,Dust inclusions in the hard coat on the high-beam optical zone,Handling without gloves,incomplete,C-0475,yes,yes
+HL-190.1,Dust inclusions in the hard coat on the DRL zone,Clean-room filter loaded,documented,C-0477,n/a,yes
+HL-190.2,Dust inclusions in the hard coat on the DRL zone,Handling without gloves,documented,C-0477,n/a,yes
+HL-191.1,Dust inclusions in the hard coat on the lens edge,Clean-room filter loaded,documented,C-0479,n/a,yes
+HL-191.2,Dust inclusions in the hard coat on the lens edge,Handling without gloves,documented,C-0479,n/a,yes
+HL-192.1,Dust inclusions in the hard coat on the clip area,Clean-room filter loaded,documented,C-0481,n/a,yes
+HL-192.2,Dust inclusions in the hard coat on the clip area,Handling without gloves,documented,C-0481,n/a,yes
+HL-193.1,Dust inclusions in the hard coat on the styling ridge,Clean-room filter loaded,documented,C-0483,n/a,yes
+HL-193.2,Dust inclusions in the hard coat on the styling ridge,Handling without gloves,documented,C-0483,n/a,yes
+HL-194.1,Non-uniform aluminium layer on the low-beam optical surface of the reflector,Vacuum chamber pressure drift,documented,C-0486,n/a,no
+HL-194.2,Non-uniform aluminium layer on the low-beam optical surface of the reflector,Part loading position on the rack,documented,C-0486,n/a,no
+HL-195.1,Non-uniform aluminium layer on the high-beam optical surface of the reflector,Vacuum chamber pressure drift,no_control,,yes,no
+HL-195.2,Non-uniform aluminium layer on the high-beam optical surface of the reflector,Part loading position on the rack,no_control,,yes,no
+HL-196.1,Non-uniform aluminium layer on the turn-indicator reflector of the reflector,Vacuum chamber pressure drift,documented,C-0489,n/a,no
+HL-196.2,Non-uniform aluminium layer on the turn-indicator reflector of the reflector,Part loading position on the rack,documented,C-0489,n/a,no
+HL-197.1,Non-uniform aluminium layer on the ball-joint socket of the reflector,Vacuum chamber pressure drift,documented,C-0491,n/a,no
+HL-197.2,Non-uniform aluminium layer on the ball-joint socket of the reflector,Part loading position on the rack,documented,C-0491,n/a,no
+HL-198.1,Non-uniform aluminium layer on the mounting flange of the reflector,Vacuum chamber pressure drift,documented,C-0493,n/a,no
+HL-198.2,Non-uniform aluminium layer on the mounting flange of the reflector,Part loading position on the rack,documented,C-0493,n/a,no
+HL-199.1,Non-uniform aluminium layer on the adjuster pivot of the reflector,Vacuum chamber pressure drift,incomplete,C-0495,no,no
+HL-199.2,Non-uniform aluminium layer on the adjuster pivot of the reflector,Part loading position on the rack,incomplete,C-0495,no,no
+HL-200.1,Iridescence (rainbow effect) on the low-beam optical surface of the reflector,Protective top-coat too thin,documented,C-0497,n/a,yes
+HL-200.2,Iridescence (rainbow effect) on the low-beam optical surface of the reflector,Plasma pre-treatment insufficient,documented,C-0497,n/a,yes
+HL-201.1,Iridescence (rainbow effect) on the high-beam optical surface of the reflector,Protective top-coat too thin,documented,C-0500,n/a,yes
+HL-201.2,Iridescence (rainbow effect) on the high-beam optical surface of the reflector,Plasma pre-treatment insufficient,documented,C-0500,n/a,yes
+HL-202.1,Iridescence (rainbow effect) on the turn-indicator reflector of the reflector,Protective top-coat too thin,documented,C-0503,n/a,yes
+HL-202.2,Iridescence (rainbow effect) on the turn-indicator reflector of the reflector,Plasma pre-treatment insufficient,documented,C-0503,n/a,yes
+HL-203.1,Iridescence (rainbow effect) on the ball-joint socket of the reflector,Protective top-coat too thin,documented,C-0506,n/a,yes
+HL-203.2,Iridescence (rainbow effect) on the ball-joint socket of the reflector,Plasma pre-treatment insufficient,documented,C-0506,n/a,yes
+HL-204.1,Iridescence (rainbow effect) on the mounting flange of the reflector,Protective top-coat too thin,documented,C-0509,n/a,yes
+HL-204.2,Iridescence (rainbow effect) on the mounting flange of the reflector,Plasma pre-treatment insufficient,documented,C-0509,n/a,yes
+HL-205.1,Iridescence (rainbow effect) on the adjuster pivot of the reflector,Protective top-coat too thin,documented,C-0512,n/a,yes
+HL-205.2,Iridescence (rainbow effect) on the adjuster pivot of the reflector,Plasma pre-treatment insufficient,documented,C-0512,n/a,yes
+HL-206.1,Scratches on the low-beam optical surface of the reflector,Part-to-part contact on the rack,documented,C-0515,n/a,yes
+HL-207.1,Scratches on the high-beam optical surface of the reflector,Part-to-part contact on the rack,documented,C-0516,n/a,yes
+HL-208.1,Scratches on the turn-indicator reflector of the reflector,Part-to-part contact on the rack,documented,C-0517,n/a,yes
+HL-209.1,Scratches on the ball-joint socket of the reflector,Part-to-part contact on the rack,documented,C-0518,n/a,yes
+HL-210.1,Scratches on the mounting flange of the reflector,Part-to-part contact on the rack,no_control,,no,yes
+HL-211.1,Scratches on the adjuster pivot of the reflector,Part-to-part contact on the rack,documented,C-0519,n/a,yes
+HL-212.1,Component offset or tombstoned at the low-beam LED of the LED board,Placement head offset,no_control,,yes,yes
+HL-212.2,Component offset or tombstoned at the low-beam LED of the LED board,Solder paste volume uneven,no_control,,yes,yes
+HL-213.1,Component offset or tombstoned at the high-beam LED of the LED board,Placement head offset,general_only,C-0522,yes,yes
+HL-213.2,Component offset or tombstoned at the high-beam LED of the LED board,Solder paste volume uneven,general_only,C-0522,yes,yes
+HL-214.1,Component offset or tombstoned at the DRL LED array of the LED board,Placement head offset,documented,C-0524,n/a,yes
+HL-214.2,Component offset or tombstoned at the DRL LED array of the LED board,Solder paste volume uneven,documented,C-0524,n/a,yes
+HL-215.1,Component offset or tombstoned at the turn-indicator LED of the LED board,Placement head offset,incomplete,C-0526,yes,yes
+HL-215.2,Component offset or tombstoned at the turn-indicator LED of the LED board,Solder paste volume uneven,incomplete,C-0526,yes,yes
+HL-216.1,Component offset or tombstoned at the NTC temperature sensor of the LED board,Placement head offset,general_only,C-0528,yes,yes
+HL-216.2,Component offset or tombstoned at the NTC temperature sensor of the LED board,Solder paste volume uneven,general_only,C-0528,yes,yes
+HL-217.1,Component offset or tombstoned at the board-edge connector of the LED board,Placement head offset,documented,C-0530,n/a,yes
+HL-217.2,Component offset or tombstoned at the board-edge connector of the LED board,Solder paste volume uneven,documented,C-0530,n/a,yes
+HL-218.1,Solder voids under the low-beam LED of the LED board,Reflow profile drift,no_control,,no,no
+HL-218.2,Solder voids under the low-beam LED of the LED board,Paste outgassing,no_control,,no,no
+HL-219.1,Solder voids under the high-beam LED of the LED board,Reflow profile drift,no_control,,yes,no
+HL-219.2,Solder voids under the high-beam LED of the LED board,Paste outgassing,no_control,,yes,no
+HL-220.1,Solder voids under the DRL LED array of the LED board,Reflow profile drift,no_control,,no,no
+HL-220.2,Solder voids under the DRL LED array of the LED board,Paste outgassing,no_control,,no,no
+HL-221.1,Solder voids under the turn-indicator LED of the LED board,Reflow profile drift,no_control,,no,no
+HL-221.2,Solder voids under the turn-indicator LED of the LED board,Paste outgassing,no_control,,no,no
+HL-222.1,Solder voids under the NTC temperature sensor of the LED board,Reflow profile drift,no_control,,no,no
+HL-222.2,Solder voids under the NTC temperature sensor of the LED board,Paste outgassing,no_control,,no,no
+HL-223.1,Solder voids under the board-edge connector of the LED board,Reflow profile drift,no_control,,yes,no
+HL-223.2,Solder voids under the board-edge connector of the LED board,Paste outgassing,no_control,,yes,no
+HL-224.1,Insufficient solder at the low-beam LED of the LED board,Stencil aperture clogged,documented,C-0538,n/a,yes
+HL-224.2,Insufficient solder at the low-beam LED of the LED board,Squeegee pressure too low,documented,C-0538,n/a,yes
+HL-225.1,Insufficient solder at the high-beam LED of the LED board,Stencil aperture clogged,no_control,,no,yes
+HL-225.2,Insufficient solder at the high-beam LED of the LED board,Squeegee pressure too low,no_control,,no,yes
+HL-226.1,Insufficient solder at the DRL LED array of the LED board,Stencil aperture clogged,no_control,,no,yes
+HL-226.2,Insufficient solder at the DRL LED array of the LED board,Squeegee pressure too low,no_control,,no,yes
+HL-227.1,Insufficient solder at the turn-indicator LED of the LED board,Stencil aperture clogged,documented,C-0542,n/a,yes
+HL-227.2,Insufficient solder at the turn-indicator LED of the LED board,Squeegee pressure too low,documented,C-0542,n/a,yes
+HL-228.1,Insufficient solder at the NTC temperature sensor of the LED board,Stencil aperture clogged,documented,C-0544,n/a,yes
+HL-228.2,Insufficient solder at the NTC temperature sensor of the LED board,Squeegee pressure too low,documented,C-0544,n/a,yes
+HL-229.1,Insufficient solder at the board-edge connector of the LED board,Stencil aperture clogged,documented,C-0546,n/a,yes
+HL-229.2,Insufficient solder at the board-edge connector of the LED board,Squeegee pressure too low,documented,C-0546,n/a,yes
+HL-230.1,Wrong LED bin placed on the LED board,Wrong reel loaded on the feeder,documented,C-0548,n/a,no
+HL-231.1,ESD damage to the LED board,Missing ESD wrist strap,documented,C-0549,n/a,no
+HL-231.2,ESD damage to the LED board,Ionizer not working,documented,C-0549,n/a,no
+HL-232.1,Component offset or tombstoned at the low-beam channel of the driver board,Placement head offset,incomplete,C-0551,no,yes
+HL-232.2,Component offset or tombstoned at the low-beam channel of the driver board,Solder paste volume uneven,incomplete,C-0551,no,yes
+HL-233.1,Component offset or tombstoned at the high-beam channel of the driver board,Placement head offset,documented,C-0553,n/a,yes
+HL-233.2,Component offset or tombstoned at the high-beam channel of the driver board,Solder paste volume uneven,documented,C-0553,n/a,yes
+HL-234.1,Component offset or tombstoned at the DRL/position channel of the driver board,Placement head offset,documented,C-0555,n/a,yes
+HL-234.2,Component offset or tombstoned at the DRL/position channel of the driver board,Solder paste volume uneven,documented,C-0555,n/a,yes
+HL-235.1,Component offset or tombstoned at the turn-indicator channel of the driver board,Placement head offset,documented,C-0557,n/a,yes
+HL-235.2,Component offset or tombstoned at the turn-indicator channel of the driver board,Solder paste volume uneven,documented,C-0557,n/a,yes
+HL-236.1,Component offset or tombstoned at the CAN transceiver of the driver board,Placement head offset,documented,C-0559,n/a,yes
+HL-236.2,Component offset or tombstoned at the CAN transceiver of the driver board,Solder paste volume uneven,documented,C-0559,n/a,yes
+HL-237.1,Component offset or tombstoned at the connector header of the driver board,Placement head offset,documented,C-0561,n/a,yes
+HL-237.2,Component offset or tombstoned at the connector header of the driver board,Solder paste volume uneven,documented,C-0561,n/a,yes
+HL-238.1,Component offset or tombstoned at the capacitor bank of the driver board,Placement head offset,documented,C-0563,n/a,yes
+HL-238.2,Component offset or tombstoned at the capacitor bank of the driver board,Solder paste volume uneven,documented,C-0563,n/a,yes
+HL-239.1,Solder voids under the low-beam channel of the driver board,Reflow profile drift,no_control,,no,no
+HL-239.2,Solder voids under the low-beam channel of the driver board,Paste outgassing,no_control,,no,no
+HL-240.1,Solder voids under the high-beam channel of the driver board,Reflow profile drift,no_control,,yes,no
+HL-240.2,Solder voids under the high-beam channel of the driver board,Paste outgassing,no_control,,yes,no
+HL-241.1,Solder voids under the DRL/position channel of the driver board,Reflow profile drift,no_control,,yes,no
+HL-241.2,Solder voids under the DRL/position channel of the driver board,Paste outgassing,no_control,,yes,no
+HL-242.1,Solder voids under the turn-indicator channel of the driver board,Reflow profile drift,no_control,,no,no
+HL-242.2,Solder voids under the turn-indicator channel of the driver board,Paste outgassing,no_control,,no,no
+HL-243.1,Solder voids under the CAN transceiver of the driver board,Reflow profile drift,no_control,,no,no
+HL-243.2,Solder voids under the CAN transceiver of the driver board,Paste outgassing,no_control,,no,no
+HL-244.1,Solder voids under the connector header of the driver board,Reflow profile drift,no_control,,yes,no
+HL-244.2,Solder voids under the connector header of the driver board,Paste outgassing,no_control,,yes,no
+HL-245.1,Solder voids under the capacitor bank of the driver board,Reflow profile drift,no_control,,no,no
+HL-245.2,Solder voids under the capacitor bank of the driver board,Paste outgassing,no_control,,no,no
+HL-246.1,Insufficient solder at the low-beam channel of the driver board,Stencil aperture clogged,documented,C-0572,n/a,yes
+HL-246.2,Insufficient solder at the low-beam channel of the driver board,Squeegee pressure too low,documented,C-0572,n/a,yes
+HL-247.1,Insufficient solder at the high-beam channel of the driver board,Stencil aperture clogged,documented,C-0574,n/a,yes
+HL-247.2,Insufficient solder at the high-beam channel of the driver board,Squeegee pressure too low,documented,C-0574,n/a,yes
+HL-248.1,Insufficient solder at the DRL/position channel of the driver board,Stencil aperture clogged,incomplete,C-0576,no,yes
+HL-248.2,Insufficient solder at the DRL/position channel of the driver board,Squeegee pressure too low,incomplete,C-0576,no,yes
+HL-249.1,Insufficient solder at the turn-indicator channel of the driver board,Stencil aperture clogged,incomplete,C-0578,yes,yes
+HL-249.2,Insufficient solder at the turn-indicator channel of the driver board,Squeegee pressure too low,incomplete,C-0578,yes,yes
+HL-250.1,Insufficient solder at the CAN transceiver of the driver board,Stencil aperture clogged,incomplete,C-0580,no,yes
+HL-250.2,Insufficient solder at the CAN transceiver of the driver board,Squeegee pressure too low,incomplete,C-0580,no,yes
+HL-251.1,Insufficient solder at the connector header of the driver board,Stencil aperture clogged,no_control,,yes,yes
+HL-251.2,Insufficient solder at the connector header of the driver board,Squeegee pressure too low,no_control,,yes,yes
+HL-252.1,Insufficient solder at the capacitor bank of the driver board,Stencil aperture clogged,incomplete,C-0583,yes,yes
+HL-252.2,Insufficient solder at the capacitor bank of the driver board,Squeegee pressure too low,incomplete,C-0583,yes,yes
+HL-253.1,Wrong LED bin placed on the driver board,Wrong reel loaded on the feeder,documented,C-0585,n/a,no
+HL-254.1,ESD damage to the driver board,Missing ESD wrist strap,documented,C-0586,n/a,no
+HL-254.2,ESD damage to the driver board,Ionizer not working,documented,C-0586,n/a,no
+HL-255.1,Insufficient thermal interface paste on the low-beam contact face of the heat sink,Dispenser nozzle partly blocked,documented,C-0588,n/a,no
+HL-255.2,Insufficient thermal interface paste on the low-beam contact face of the heat sink,Paste cartridge near empty,documented,C-0588,n/a,no
+HL-256.1,Insufficient thermal interface paste on the high-beam contact face of the heat sink,Dispenser nozzle partly blocked,documented,C-0590,n/a,no
+HL-256.2,Insufficient thermal interface paste on the high-beam contact face of the heat sink,Paste cartridge near empty,documented,C-0590,n/a,no
+HL-257.1,Insufficient thermal interface paste on the fin area of the heat sink,Dispenser nozzle partly blocked,incomplete,C-0592,yes,no
+HL-257.2,Insufficient thermal interface paste on the fin area of the heat sink,Paste cartridge near empty,incomplete,C-0592,yes,no
+HL-258.1,Heat sink not seated flat on the low-beam contact face,Burr on the contact face,no_control,,no,no
+HL-258.2,Heat sink not seated flat on the low-beam contact face,Clamping sequence not followed,no_control,,no,no
+HL-259.1,Heat sink not seated flat on the high-beam contact face,Burr on the contact face,no_control,,yes,no
+HL-259.2,Heat sink not seated flat on the high-beam contact face,Clamping sequence not followed,no_control,,yes,no
+HL-260.1,Heat sink not seated flat on the fin area,Burr on the contact face,documented,C-0594,n/a,no
+HL-260.2,Heat sink not seated flat on the fin area,Clamping sequence not followed,documented,C-0594,n/a,no
+HL-261.1,Lens frame screw torque too low,Screwdriver calibration drift,documented,C-0596,n/a,no
+HL-261.2,Lens frame screw torque too low,Wrong screw program selected,documented,C-0596,n/a,no
+HL-262.1,LED module screw torque too low,Screwdriver calibration drift,documented,C-0597,n/a,no
+HL-262.2,LED module screw torque too low,Wrong screw program selected,documented,C-0597,n/a,no
+HL-263.1,Bezel screw torque too low,Screwdriver calibration drift,documented,C-0598,n/a,no
+HL-263.2,Bezel screw torque too low,Wrong screw program selected,documented,C-0598,n/a,no
+HL-264.1,Driver cover screw torque too low,Screwdriver calibration drift,documented,C-0599,n/a,no
+HL-264.2,Driver cover screw torque too low,Wrong screw program selected,documented,C-0599,n/a,no
+HL-265.1,Aiming adjuster screw torque too low,Screwdriver calibration drift,no_control,,yes,no
+HL-265.2,Aiming adjuster screw torque too low,Wrong screw program selected,no_control,,yes,no
+HL-266.1,Lens frame screw missing,Screw feeder empty,incomplete,C-0600,no,yes
+HL-266.2,Lens frame screw missing,Operator omission,incomplete,C-0600,no,yes
+HL-267.1,LED module screw missing,Screw feeder empty,documented,C-0601,n/a,yes
+HL-267.2,LED module screw missing,Operator omission,documented,C-0601,n/a,yes
+HL-268.1,Bezel screw missing,Screw feeder empty,incomplete,C-0602,yes,yes
+HL-268.2,Bezel screw missing,Operator omission,incomplete,C-0602,yes,yes
+HL-269.1,Driver cover screw missing,Screw feeder empty,documented,C-0603,n/a,yes
+HL-269.2,Driver cover screw missing,Operator omission,documented,C-0603,n/a,yes
+HL-270.1,Aiming adjuster screw missing,Screw feeder empty,incomplete,C-0604,no,yes
+HL-270.2,Aiming adjuster screw missing,Operator omission,incomplete,C-0604,no,yes
+HL-271.1,Lens frame screw cross-threaded,Screw angle misaligned,incomplete,C-0605,yes,no
+HL-272.1,LED module screw cross-threaded,Screw angle misaligned,documented,C-0606,n/a,no
+HL-273.1,Bezel screw cross-threaded,Screw angle misaligned,no_control,,yes,no
+HL-274.1,Driver cover screw cross-threaded,Screw angle misaligned,incomplete,C-0607,no,no
+HL-275.1,Aiming adjuster screw cross-threaded,Screw angle misaligned,documented,C-0608,n/a,no
+HL-276.1,Levelling motor not engaged in the reflector ball joint,Ball joint not pushed home,incomplete,C-0610,yes,no
+HL-277.1,Levelling motor not engaged in the reflector end stop,Ball joint not pushed home,general_only,C-0611,no,no
+HL-278.1,Levelling motor not engaged in the reflector motor connector,Ball joint not pushed home,documented,C-0612,n/a,no
+HL-279.1,Levelling motor ball joint calibration wrong,Calibration step skipped,documented,C-0613,n/a,no
+HL-280.1,Levelling motor end stop calibration wrong,Calibration step skipped,documented,C-0614,n/a,no
+HL-281.1,Levelling motor motor connector calibration wrong,Calibration step skipped,incomplete,C-0615,no,no
+HL-282.1,Wiring harness main harness routing not fully latched,Terminal not pushed to the end stop,no_control,,yes,yes
+HL-283.1,Wiring harness grommet not fully latched,Terminal not pushed to the end stop,no_control,,no,yes
+HL-284.1,Wiring harness driver branch not fully latched,Terminal not pushed to the end stop,no_control,,no,yes
+HL-285.1,Wiring harness pinched at the main harness routing,Routing not followed,documented,C-0617,n/a,yes
+HL-286.1,Wiring harness pinched at the grommet,Routing not followed,general_only,C-0618,yes,yes
+HL-287.1,Wiring harness pinched at the driver branch,Routing not followed,incomplete,C-0619,yes,yes
+HL-288.1,Wrong wiring harness variant fitted,Similar variants at the line side,incomplete,C-0620,yes,no
+HL-289.1,Connector main power terminal not fully latched,Terminal not pushed to the end stop,no_control,,yes,yes
+HL-290.1,Connector ground terminal not fully latched,Terminal not pushed to the end stop,no_control,,no,yes
+HL-291.1,Connector connector housing not fully latched,Terminal not pushed to the end stop,no_control,,yes,yes
+HL-292.1,Connector pinched at the main power terminal,Routing not followed,documented,C-0621,n/a,yes
+HL-293.1,Connector pinched at the ground terminal,Routing not followed,documented,C-0622,n/a,yes
+HL-294.1,Connector pinched at the connector housing,Routing not followed,documented,C-0623,n/a,yes
+HL-295.1,Wrong connector variant fitted,Similar variants at the line side,no_control,,no,no
+HL-296.1,Adhesive bead interrupted in the upper seal groove,Dispenser nozzle blocked,documented,C-0625,n/a,yes
+HL-296.2,Adhesive bead interrupted in the upper seal groove,Robot path offset,documented,C-0625,n/a,yes
+HL-297.1,Adhesive bead interrupted in the lower seal groove,Dispenser nozzle blocked,documented,C-0627,n/a,yes
+HL-297.2,Adhesive bead interrupted in the lower seal groove,Robot path offset,documented,C-0627,n/a,yes
+HL-298.1,Adhesive bead interrupted in the seal corners,Dispenser nozzle blocked,general_only,C-0629,yes,yes
+HL-298.2,Adhesive bead interrupted in the seal corners,Robot path offset,general_only,C-0629,yes,yes
+HL-299.1,Lens seal twisted or out of the upper seal groove,Seal pressed in by hand without fixture,documented,C-0631,n/a,yes
+HL-300.1,Lens seal twisted or out of the lower seal groove,Seal pressed in by hand without fixture,documented,C-0632,n/a,yes
+HL-301.1,Lens seal twisted or out of the seal corners,Seal pressed in by hand without fixture,incomplete,C-0633,yes,yes
+HL-302.1,Lens frame screw torque too low,Screwdriver calibration drift,general_only,C-0635,yes,no
+HL-302.2,Lens frame screw torque too low,Wrong screw program selected,general_only,C-0635,yes,no
+HL-303.1,LED module screw torque too low,Screwdriver calibration drift,no_control,,yes,no
+HL-303.2,LED module screw torque too low,Wrong screw program selected,no_control,,yes,no
+HL-304.1,Bezel screw torque too low,Screwdriver calibration drift,documented,C-0636,n/a,no
+HL-304.2,Bezel screw torque too low,Wrong screw program selected,documented,C-0636,n/a,no
+HL-305.1,Driver cover screw torque too low,Screwdriver calibration drift,no_control,,yes,no
+HL-305.2,Driver cover screw torque too low,Wrong screw program selected,no_control,,yes,no
+HL-306.1,Aiming adjuster screw torque too low,Screwdriver calibration drift,no_control,,no,no
+HL-306.2,Aiming adjuster screw torque too low,Wrong screw program selected,no_control,,no,no
+HL-307.1,Lens frame screw missing,Screw feeder empty,incomplete,C-0637,no,yes
+HL-307.2,Lens frame screw missing,Operator omission,incomplete,C-0637,no,yes
+HL-308.1,LED module screw missing,Screw feeder empty,documented,C-0638,n/a,yes
+HL-308.2,LED module screw missing,Operator omission,documented,C-0638,n/a,yes
+HL-309.1,Bezel screw missing,Screw feeder empty,documented,C-0639,n/a,yes
+HL-309.2,Bezel screw missing,Operator omission,documented,C-0639,n/a,yes
+HL-310.1,Driver cover screw missing,Screw feeder empty,documented,C-0640,n/a,yes
+HL-310.2,Driver cover screw missing,Operator omission,documented,C-0640,n/a,yes
+HL-311.1,Aiming adjuster screw missing,Screw feeder empty,documented,C-0641,n/a,yes
+HL-311.2,Aiming adjuster screw missing,Operator omission,documented,C-0641,n/a,yes
+HL-312.1,Lens frame screw cross-threaded,Screw angle misaligned,documented,C-0642,n/a,no
+HL-313.1,LED module screw cross-threaded,Screw angle misaligned,documented,C-0643,n/a,no
+HL-314.1,Bezel screw cross-threaded,Screw angle misaligned,incomplete,C-0644,yes,no
+HL-315.1,Driver cover screw cross-threaded,Screw angle misaligned,documented,C-0645,n/a,no
+HL-316.1,Aiming adjuster screw cross-threaded,Screw angle misaligned,documented,C-0646,n/a,no
+HL-317.1,Breather upper membrane missing,Membrane feeder empty,general_only,C-0648,yes,yes
+HL-317.2,Breather upper membrane missing,Operator omission,general_only,C-0648,yes,yes
+HL-318.1,Breather lower membrane missing,Membrane feeder empty,documented,C-0649,n/a,yes
+HL-318.2,Breather lower membrane missing,Operator omission,documented,C-0649,n/a,yes
+HL-319.1,Breather upper membrane punctured,Pressing tool damaged,documented,C-0650,n/a,yes
+HL-320.1,Breather lower membrane punctured,Pressing tool damaged,incomplete,C-0651,no,yes
+HL-321.1,Leak at the lens-to-housing seal of the headlamp assembly,Adhesive bead interrupted,documented,C-0653,n/a,no
+HL-321.2,Leak at the lens-to-housing seal of the headlamp assembly,Seal damaged during handling,documented,C-0653,n/a,no
+HL-322.1,Beam pattern of the low beam outside the legal photometric limits,Reflector or LED position deviation,documented,C-0655,n/a,no
+HL-323.1,Beam pattern of the high beam outside the legal photometric limits,Reflector or LED position deviation,documented,C-0656,n/a,no
+HL-324.1,Beam pattern of the daytime running light outside the legal photometric limits,Reflector or LED position deviation,documented,C-0657,n/a,no
+HL-325.1,Beam pattern of the turn indicator outside the legal photometric limits,Reflector or LED position deviation,documented,C-0658,n/a,no
+HL-326.1,Beam pattern of the position light outside the legal photometric limits,Reflector or LED position deviation,documented,C-0659,n/a,no
+HL-327.1,Cut-off or aiming of the low beam in the wrong position,Aiming screw not set,incomplete,C-0660,yes,no
+HL-328.1,Cut-off or aiming of the high beam in the wrong position,Aiming screw not set,documented,C-0661,n/a,no
+HL-329.1,Cut-off or aiming of the daytime running light in the wrong position,Aiming screw not set,incomplete,C-0662,yes,no
+HL-330.1,Cut-off or aiming of the turn indicator in the wrong position,Aiming screw not set,incomplete,C-0663,no,no
+HL-331.1,Cut-off or aiming of the position light in the wrong position,Aiming screw not set,documented,C-0664,n/a,no
+HL-332.1,Light colour of the low beam outside the chromaticity limits,Wrong LED bin,general_only,C-0665,yes,no
+HL-333.1,Light colour of the high beam outside the chromaticity limits,Wrong LED bin,incomplete,C-0666,yes,no
+HL-334.1,Light colour of the daytime running light outside the chromaticity limits,Wrong LED bin,incomplete,C-0667,yes,no
+HL-335.1,Light colour of the turn indicator outside the chromaticity limits,Wrong LED bin,documented,C-0668,n/a,no
+HL-336.1,Light colour of the position light outside the chromaticity limits,Wrong LED bin,no_control,,yes,no
+HL-337.1,Driver board low-beam channel failure not detected before shipment,Test program version wrong,general_only,C-0670,yes,no
+HL-338.1,Driver board high-beam channel failure not detected before shipment,Test program version wrong,documented,C-0671,n/a,no
+HL-339.1,Driver board DRL/position channel failure not detected before shipment,Test program version wrong,documented,C-0672,n/a,no
+HL-340.1,Driver board turn-indicator channel failure not detected before shipment,Test program version wrong,documented,C-0673,n/a,no
+HL-341.1,Driver board CAN transceiver failure not detected before shipment,Test program version wrong,documented,C-0674,n/a,no
+HL-342.1,Driver board connector header failure not detected before shipment,Test program version wrong,documented,C-0675,n/a,no
+HL-343.1,Driver board capacitor bank failure not detected before shipment,Test program version wrong,documented,C-0676,n/a,no
+HL-344.1,Wrong firmware version on the driver board,Wrong programming file selected,documented,C-0677,n/a,no
+HL-345.1,Wrong E-mark label applied,Wrong label roll loaded,documented,C-0679,n/a,yes
+HL-346.1,Wrong part-number label applied,Wrong label roll loaded,documented,C-0680,n/a,yes
+HL-347.1,Lens of the headlamp assembly scratched during packing,No protective film,documented,C-0682,n/a,yes
+HL-348.1,Wrong quantity of the headlamp assembly in the box,Counting error,general_only,C-0683,no,no

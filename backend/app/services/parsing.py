@@ -226,21 +226,26 @@ def parse_xlsx(data: bytes, header_score: HeaderScorer, scan_rows: int = 25) -> 
 
 _ID_HEAD = re.compile(r"^(?=\S*[A-Za-z])(?=\S*(\d|[-_./]$))\S+$")  # letters with digits, or ends in - _ . /
 _ID_TAIL = re.compile(r"^(?=.*\d)[0-9A-Z._/-]+$")
+_CODE_HEAD = re.compile(r"^[A-Z0-9]+(?:[-_./][A-Z0-9]+)+$")  # upper-case code with a separator: 'HL-HS'
+_CODE_TAIL = re.compile(r"^[A-Z0-9]{1,3}$")
 
 
 def join_wrapped_identifier(cell: object) -> object:
-    r"""Undo a line wrap inside an identifier cell: 'PF-000\n1' -> 'PF-0001'.
+    r"""Undo a line wrap inside an identifier cell: 'PF-000\n1' -> 'PF-0001', 'HL-HS\nG' -> 'HL-HSG'.
 
     Narrow PDF columns wrap codes onto a second line, which would otherwise read as 'PF-000 1'. Lines are joined
-    without a space only when the first is a code fragment (letters with digits, or ending in - _ . /) and the next
-    holds only digits / capitals / separators, so 'OP20\nInjection' and number pairs like '40\n50' are untouched.
+    without a space only when
+    * the first is a code fragment (letters with digits, or ending in - _ . /) and the next holds only digits /
+      capitals / separators with at least one digit, or
+    * the first is an upper-case code with a separator and the next is a short (1-3 character) code ending.
+    So 'OP20\nInjection', 'OP\n20' and number pairs like '40\n50' are untouched.
     """
     if not isinstance(cell, str) or "\n" not in cell:
         return cell
     lines = [ln.strip() for ln in cell.split("\n")]
     out = [lines[0]]
     for ln in lines[1:]:
-        if _ID_HEAD.match(out[-1]) and _ID_TAIL.match(ln):
+        if (_ID_HEAD.match(out[-1]) and _ID_TAIL.match(ln)) or (_CODE_HEAD.match(out[-1]) and _CODE_TAIL.match(ln)):
             out[-1] += ln
         else:
             out.append(ln)

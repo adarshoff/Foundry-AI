@@ -359,7 +359,7 @@ def test_fmea_record_supports_new_fields():
 def test_wrapped_identifier_cells_are_rejoined():
     from app.services.parsing import join_wrapped_identifier as j
 
-    assert j("PF-000\n1") == "PF-0001" and j("BRG-\n210") == "BRG-210"
+    assert j("PF-000\n1") == "PF-0001" and j("BRG-\n210") == "BRG-210" and j("HL-HS\nG") == "HL-HSG"
     for untouched in ("OP20\nInjection", "40\n50", "Max gap\n0.3 mm", "OP\n20", "Visual\ninspection"):
         assert j(untouched) == untouched
 

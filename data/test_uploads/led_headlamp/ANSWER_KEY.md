@@ -1,28 +1,26 @@
 # Answer key: LED headlamp HL-500 (synthetic test data)
 
-Gaps planted by construction. The live result comes from Gemini and the deterministic checks, so an individual
-classification may differ; check it against the evidence the app shows.
+| Document | Size |
+|---|---|
+| PFMEA (`PFMEA_LED_Headlamp_HL500.pdf` / `.xlsx`) | **106 A4 pages**, 651 rows = 348 failure modes x their causes |
+| Control plan rev A | **108 A4 pages**, 684 rows (product characteristics, process parameters, general checks) |
+| Control plan rev B | **116 A4 pages**, 709 rows |
 
-| FMEA item | Failure mode | Control plan rev A | Expected finding |
-|---|---|---|---|
-| HL-01 | Short shot at mounting tab | C-01 part weight, complete | Documented coverage |
-| HL-02 | Hard-coat adhesion failure | C-02 cross-hatch, complete | Documented coverage |
-| HL-03 | Scratches on outer lens | only C-10 *general* visual inspection | Gap: requires review (general check only) |
-| HL-04 | Non-uniform reflector layer | C-03 has **no frequency and no reaction plan** | Gap: potentially inadequate |
-| HL-05 | LED misplaced / tombstoned | C-04 AOI, complete | Documented coverage |
-| HL-06 | Solder voids under LED pad (S=9) | **no control** | Gap: no matching control |
-| HL-07 | Insufficient thermal paste (S=9) | C-05 has **no reaction plan** | Gap: potentially inadequate |
-| HL-08 | Lens-to-housing seal leak | C-07 leak test at final test (OP80, other step) | Documented (cross-step control) |
-| HL-09 | Lens frame screw torque low | C-06 torque monitoring, complete | Documented coverage |
-| HL-10 | Connector terminal not latched | **no control** | Gap: no matching control |
-| HL-11 | Vent membrane missing | C-08 vision presence check | Documented coverage |
-| HL-12 | Beam pattern out of limits | C-09 photometric test | Documented coverage |
+Expected findings per failure mode, by construction (every cause row of a failure mode has the same expected
+finding): documented **227**, incomplete **51**, no control
+**52**, general check only **18**. That is 121 gaps out of
+348 failure modes.
 
-Expected coverage, revision A: about 7-8 of 12 documented. The gaps are HL-03, HL-04, HL-06, HL-07 and HL-10.
+Revision B closes **71** of the 121 gaps. Revalidation should show them closed.
 
-**Revision B** adds C-11 X-ray (HL-06), a reaction plan for C-05 (HL-07) and C-12 push-pull (HL-10). Revalidation
-should show those three gaps closed and HL-03 / HL-04 still open.
+`labels.csv` lists every FMEA row, so you can sort and filter it in Excel:
+* the expected finding;
+* the control-plan reference in revision A;
+* whether the gap is closed in revision B;
+* whether the failure mode is camera-inspectable.
 
-**Camera inspectability (expected):**
-* Camera-inspectable: HL-01 short shot, HL-03 scratches, HL-11 missing membrane.
-* Not camera-inspectable: HL-06 solder voids (internal; needs X-ray), HL-07 paste, HL-09 torque, HL-12 photometry.
+In Foundry, "incomplete" appears as *potentially inadequate*, "no control" as *no matching control*, and "general
+check only" as *requires review* or *potentially inadequate*.
+
+The live result comes from Gemini plus deterministic checks, and an individual finding can differ. Check it
+against the evidence the app shows. Each FMEA row (one cause) is a record, so the app reports 651 findings.
