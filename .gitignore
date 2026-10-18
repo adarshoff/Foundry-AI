@@ -20,3 +20,6 @@ data/evaluation/*.log
 # Generated large-document test sets (scripts/generate_large_docs.py)
 data/evaluation/scale/
 data/evaluation/scale100/
+
+# Office lock files
+~$*
