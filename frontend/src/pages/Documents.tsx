@@ -199,18 +199,19 @@ function UploadPanel({ pid, docs }: { pid: string; docs: DocumentInfo[] }) {
   const [file, setFile] = useState<File | null>(null)
   const input = useRef<HTMLInputElement>(null)
   const upload = useMutation({
-    mutationFn: () => api.upload(pid, file!, kind, revisionOf || undefined),
+    // A .glb 3D model uploaded here goes to the digital twin; part mappings are proposed for engineer approval.
+    mutationFn: () => (file!.name.toLowerCase().endsWith('.glb')
+      ? api.uploadModel(pid, file!) : api.upload(pid, file!, kind, revisionOf || undefined)),
     onSuccess: () => {
       setFile(null)
       if (input.current) input.current.value = ''
-      qc.invalidateQueries({ queryKey: ['documents', pid] })
-      qc.invalidateQueries({ queryKey: ['summary', pid] })
+      for (const k of ['documents', 'summary', 'model', 'mappings', 'components']) qc.invalidateQueries({ queryKey: [k, pid] })
     },
   })
   const sameKind = kind === 'auto' ? docs : docs.filter(d => d.kind === kind)
   return (
     <Card>
-      <CardHeader title="Upload document" description={`PDF or Excel (.xlsx), max ${status?.limits.max_upload_mb ?? 15} MB. The type (FMEA or control plan) is detected from the column headers; a type that contradicts the headers is refused. Files are stored privately.`} />
+      <CardHeader title="Upload document" description={`FMEA and control plan as PDF or Excel (.xlsx, max ${status?.limits.max_upload_mb ?? 15} MB): the type is detected from the column headers. A 3D model (.glb) goes to the Digital Twin with proposed part mappings for your approval.`} />
       <form className="grid gap-3 p-4 sm:grid-cols-[10rem_1fr_12rem_auto]" onSubmit={e => { e.preventDefault(); if (file) upload.mutate() }}>
         <Select value={kind} onChange={e => { setKind(e.target.value as DocumentKind); setRevisionOf('') }} aria-label="Document type">
           <option value="auto">Auto-detect type</option>
@@ -218,7 +219,7 @@ function UploadPanel({ pid, docs }: { pid: string; docs: DocumentInfo[] }) {
           <option value="control_plan">Control plan</option>
         </Select>
         <input
-          ref={input} type="file" accept=".pdf,.xlsx,.xlsm" aria-label="File"
+          ref={input} type="file" accept=".pdf,.xlsx,.xlsm,.glb" aria-label="File"
           onChange={e => setFile(e.target.files?.[0] ?? null)}
           className="block w-full text-sm text-muted file:mr-3 file:rounded-md file:border file:border-border file:bg-surface-2 file:px-3 file:py-1.5 file:text-sm file:text-text"
         />

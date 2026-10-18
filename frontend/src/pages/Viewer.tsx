@@ -132,10 +132,19 @@ function MappingEditor({ pid, meshNames, mappings }: { pid: string; meshNames: s
     mutationFn: (id: string) => api.deleteMapping(pid, id),
     onSuccess: () => { qc.invalidateQueries({ queryKey: ['mappings', pid] }); qc.invalidateQueries({ queryKey: ['components', pid] }) },
   })
+  const refresh = () => { qc.invalidateQueries({ queryKey: ['mappings', pid] }); qc.invalidateQueries({ queryKey: ['components', pid] }) }
+  const propose = useMutation({ mutationFn: () => api.proposeMappings(pid), onSuccess: refresh })
+  const approveAll = useMutation({ mutationFn: () => api.approveProposedMappings(pid), onSuccess: refresh })
   const byComp = new Map(mappings.map(m => [m.component_id, m]))
+  const proposed = mappings.filter(m => m.status === 'proposed').length
   return (
     <Card>
-      <CardHeader title="Component mapping" description="Engineer-approved links between document component IDs and model nodes. Locations are never inferred from failure-mode text." />
+      <CardHeader title="Component mapping"
+        description="Links between document part numbers and model parts. Foundry proposes them from the model's part names and the documents' wording; nothing is shown in 3D until an engineer approves it."
+        actions={<>
+          <Button size="sm" loading={propose.isPending} onClick={() => propose.mutate()}>Suggest mappings</Button>
+          {proposed > 0 && <Button size="sm" variant="primary" loading={approveAll.isPending} onClick={() => approveAll.mutate()}>Approve all proposed ({proposed})</Button>}
+        </>} />
       <ul className="divide-y divide-border">
         {comps.data?.components.map(c => {
           const m = byComp.get(c.component_id)
@@ -145,8 +154,19 @@ function MappingEditor({ pid, meshNames, mappings }: { pid: string; meshNames: s
               {m ? (
                 <>
                   <Badge tone={m.status === 'approved' ? 'ok' : 'warn'}><Link2 className="h-3 w-3" />{m.mesh_name}</Badge>
-                  <span className="min-w-0 max-w-32 truncate text-xs text-muted" title={`${m.status} by ${m.approved_by ?? '—'}`}>{m.status} · {m.approved_by ?? '—'}</span>
-                  <button className="ml-auto text-xs text-muted hover:text-bad" onClick={() => remove.mutate(m.id)}>Unmap</button>
+                  {m.status === 'proposed' ? (
+                    <>
+                      <span className="min-w-0 flex-1 truncate text-xs text-warn" title={m.label}>{m.label || 'proposed'}</span>
+                      <Button size="sm" loading={save.isPending && save.variables?.component === c.component_id}
+                        onClick={() => save.mutate({ component: c.component_id, mesh: m.mesh_name })}>Approve</Button>
+                      <button className="text-xs text-muted hover:text-bad" onClick={() => remove.mutate(m.id)}>Reject</button>
+                    </>
+                  ) : (
+                    <>
+                      <span className="min-w-0 max-w-32 truncate text-xs text-muted" title={`${m.status} by ${m.approved_by ?? '—'}`}>{m.status} · {m.approved_by ?? '—'}</span>
+                      <button className="ml-auto text-xs text-muted hover:text-bad" onClick={() => remove.mutate(m.id)}>Unmap</button>
+                    </>
+                  )}
                 </>
               ) : (
                 <>
@@ -167,7 +187,7 @@ function MappingEditor({ pid, meshNames, mappings }: { pid: string; meshNames: s
       {!!comps.data?.records_without_component_id && (
         <p className="border-t border-border px-4 py-2 text-xs text-muted">{comps.data.records_without_component_id} FMEA record(s) have no component ID and cannot be shown in 3D.</p>
       )}
-      <div className="px-4 pb-3 empty:hidden"><ErrorNote error={save.error ?? remove.error} /></div>
+      <div className="px-4 pb-3 empty:hidden"><ErrorNote error={save.error ?? remove.error ?? propose.error ?? approveAll.error} /></div>
     </Card>
   )
 }
@@ -223,7 +243,7 @@ export default function ViewerPage() {
   })
   const uploadModel = useMutation({
     mutationFn: (file: File) => api.uploadModel(pid, file),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['model', pid] }),
+    onSuccess: () => { for (const k of ['model', 'mappings', 'components']) qc.invalidateQueries({ queryKey: [k, pid] }) },
   })
   const scene = modelQ.data ?? null
   const mappings = useMemo(() => (mappingsQ.data ?? []).filter(m => m.status === 'approved'), [mappingsQ.data])

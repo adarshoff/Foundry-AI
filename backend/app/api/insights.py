@@ -19,6 +19,7 @@ from ..schemas import (
 from ..security import MODEL_TYPES, validate_upload
 from ..storage import Storage
 from ..services import graph as kg
+from ..services.components import glb_node_names, propose_mappings
 from ..services.evaluation import evaluate_modes, extraction_accuracy, load_reference, save_report
 from ..services.extraction import extract_document
 from ..services.workflow import record_event, require_project
@@ -95,7 +96,37 @@ async def upload_model(project_id: str, file: UploadFile = File(...), db: Databa
                        sha256=upload.sha256)
     db.put(asset)
     record_event(db, project_id, "model.uploaded", f"3D model '{upload.filename}' uploaded", actor=actor)
+    proposed = propose_mappings(db, project_id, glb_node_names(upload.data), actor)
+    if proposed:
+        record_event(db, project_id, "components.proposed",
+                     f"{len(proposed)} component mapping(s) proposed from the model's part names; engineer approval "
+                     "required", actor="system")
     return asset
+
+
+@router.post("/projects/{project_id}/component-mappings/propose", response_model=list[ComponentMapping])
+def propose(project_id: str, db: Database = Depends(db_dep), storage: Storage = Depends(storage_dep),
+            actor: str = Depends(actor_dep)):
+    """Propose links for unmapped components from the current model's part names (status "proposed")."""
+    require_project(db, project_id)
+    assets = db.list(ModelAsset, project_id=project_id)
+    if not assets:
+        raise HTTPException(409, "Upload a 3D model (.glb) first")
+    return propose_mappings(db, project_id, glb_node_names(storage.load(assets[-1].storage_uri)), actor)
+
+
+@router.post("/projects/{project_id}/component-mappings/approve-proposed", response_model=list[ComponentMapping])
+def approve_proposed(project_id: str, db: Database = Depends(db_dep), actor: str = Depends(actor_dep)):
+    """Engineer approves every proposed mapping at once (each stays individually reversible)."""
+    require_project(db, project_id)
+    approved = []
+    for m in db.list(ComponentMapping, project_id=project_id):
+        if m.status == "proposed":
+            m.status, m.approved_by, m.approved_at = "approved", actor, utcnow()
+            db.put(m)
+            approved.append(m)
+    record_event(db, project_id, "components.mapped", f"{len(approved)} proposed mapping(s) approved", actor=actor)
+    return approved
 
 
 @router.get("/projects/{project_id}/components")

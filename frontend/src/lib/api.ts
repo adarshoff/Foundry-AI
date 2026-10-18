@@ -117,6 +117,10 @@ export const api = {
     apiRequest<ComponentMapping>(`/projects/${pid}/component-mappings`, {
       method: 'PUT', body: json({ component_id, mesh_name, label, status: 'approved' }),
     }),
+  proposeMappings: (pid: string) =>
+    apiRequest<ComponentMapping[]>(`/projects/${pid}/component-mappings/propose`, { method: 'POST' }),
+  approveProposedMappings: (pid: string) =>
+    apiRequest<ComponentMapping[]>(`/projects/${pid}/component-mappings/approve-proposed`, { method: 'POST' }),
   deleteMapping: (pid: string, id: string) => apiRequest<void>(`/projects/${pid}/component-mappings/${id}`, { method: 'DELETE' }),
   model: (pid: string) => apiRequest<{ id: string; filename: string } | null>(`/projects/${pid}/model`),
   modelFileUrl: (pid: string) => `${BASE}/api/projects/${pid}/model/file`,

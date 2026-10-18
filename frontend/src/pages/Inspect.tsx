@@ -3,6 +3,7 @@ import { Camera, CheckCircle2, HelpCircle, XCircle } from 'lucide-react'
 import { useState } from 'react'
 import { Disclaimer } from '@/components/domain'
 import { Badge, Button, Card, CardHeader, Empty, ErrorNote, Input, PageHeader, Select } from '@/components/ui'
+import { VisionSetupNote } from '@/components/VisionSetup'
 import { useProjectId } from '@/lib/hooks'
 import { cn, fmtDate } from '@/lib/utils'
 import { APPROACH_LABEL, visionApi, type InspectionResult } from '@/lib/vision'
@@ -78,6 +79,7 @@ export default function InspectPage() {
   return (
     <div className="mx-auto max-w-7xl space-y-4">
       <PageHeader eyebrow="OP90 · Inspect" title="Visual inspection workspace" description="Run a trained inspection model on a new product image, review the anomaly map and record a human decision." />
+      <VisionSetupNote pid={pid} need="model" />
       <Card>
         <CardHeader title="Inspect an image" />
         <div className="flex flex-wrap items-end gap-2 p-4 text-xs">

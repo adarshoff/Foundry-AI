@@ -6,6 +6,7 @@ import { Bar, BarChart, CartesianGrid, ErrorBar, Legend, ResponsiveContainer, To
 import { Disclaimer, ProvenanceTag } from '@/components/domain'
 import { api } from '@/lib/api'
 import { Badge, Button, Card, CardHeader, Empty, ErrorNote, Input, PageHeader, Select, Spinner } from '@/components/ui'
+import { VisionSetupNote } from '@/components/VisionSetup'
 import { useProjectId } from '@/lib/hooks'
 import { cn, pct } from '@/lib/utils'
 import { APPROACH_LABEL, visionApi, type Approach, type CI, type EvaluationRun } from '@/lib/vision'
@@ -272,6 +273,7 @@ export default function ModelsPage() {
     <div className="mx-auto max-w-7xl space-y-4">
       <PageHeader eyebrow="OP80 · Model Lab" title="Training & real-defect evaluation"
         description="Compare normal-only, random-synthetic and FMEA-guided inspection models on the same held-out real defects, then feed measured performance back to the failure modes." />
+      <VisionSetupNote pid={pid} need="images" />
       <DatasetsPanel pid={pid} />
       <ModelsPanel pid={pid} />
       <Card>

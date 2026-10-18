@@ -1,0 +1,166 @@
+{
+  "url": "https://foundry-ai-965593940167.us-central1.run.app",
+  "started": "2026-10-18T02:50:00",
+  "status": {
+    "version": "3.0.0",
+    "environment": "production",
+    "llm": {
+      "provider": "gemini",
+      "model": "gemini-2.5-flash",
+      "project": "project-09206694-a5aa-4aef-a6a",
+      "location": "us-central1",
+      "detail": "Gemini on Vertex AI"
+    },
+    "storage": {
+      "backend": "gcs",
+      "bucket": "project-09206694-a5aa-4aef-a6a-foundry"
+    },
+    "database": {
+      "backend": "firestore"
+    },
+    "image_generation": {
+      "provider": "gemini_image",
+      "model": "gemini-3.1-flash-image"
+    },
+    "limits": {
+      "max_upload_mb": 15,
+      "max_model_upload_mb": 40
+    },
+    "public_demo": {
+      "enabled": true,
+      "costly_requests_per_hour": 12,
+      "costly_requests_per_day": 150,
+      "paid_images_per_batch": 8,
+      "paid_images_per_day": 40,
+      "used_today": {}
+    }
+  },
+  "engine_A": {
+    "project_id": "prj_ee2b37de6344",
+    "documents": {
+      "fmea": "doc_8e577d676138",
+      "control_plan": "doc_483079709476"
+    },
+    "agent_findings": {}
+  },
+  "checks": [
+    {
+      "step": "0 service status",
+      "ok": true,
+      "detail": {
+        "llm": {
+          "provider": "gemini",
+          "model": "gemini-2.5-flash",
+          "project": "project-09206694-a5aa-4aef-a6a",
+          "location": "us-central1",
+          "detail": "Gemini on Vertex AI"
+        },
+        "database": {
+          "backend": "firestore"
+        },
+        "storage": {
+          "backend": "gcs",
+          "bucket": "project-09206694-a5aa-4aef-a6a-foundry"
+        },
+        "image_generation": {
+          "provider": "gemini_image",
+          "model": "gemini-3.1-flash-image"
+        }
+      },
+      "t": 11.4
+    },
+    {
+      "step": "0 web app served",
+      "ok": true,
+      "detail": 200,
+      "t": 12.2
+    },
+    {
+      "step": "A1 create user project",
+      "ok": true,
+      "detail": "prj_ee2b37de6344",
+      "t": 12.6
+    },
+    {
+      "step": "A2 extraction job fmea",
+      "ok": true,
+      "detail": {
+        "document_status": "extracted",
+        "records": 9
+      },
+      "t": 19.3
+    },
+    {
+      "step": "A3 fmea extracted with source refs",
+      "ok": true,
+      "detail": "status=extracted records=9 method=None",
+      "t": 19.9
+    },
+    {
+      "step": "A2 extraction job control_plan",
+      "ok": true,
+      "detail": {
+        "document_status": "extracted",
+        "records": 8
+      },
+      "t": 26.4
+    },
+    {
+      "step": "A3 control_plan extracted with source refs",
+      "ok": true,
+      "detail": "status=extracted records=8 method=None",
+      "t": 27.0
+    },
+    {
+      "step": "A4 ADK W1 agent analysis on live Gemini",
+      "ok": false,
+      "detail": "status=running provider=gemini model_calls=0 tool_calls=0 rejected=0",
+      "t": 27.7
+    },
+    {
+      "step": "A5 findings with evidence",
+      "ok": false,
+      "detail": {},
+      "t": 27.7
+    },
+    {
+      "step": "A6 keyword_baseline audit",
+      "ok": true,
+      "detail": [],
+      "t": 28.3
+    },
+    {
+      "step": "A6 llm_only audit",
+      "ok": true,
+      "detail": [],
+      "t": 43.7
+    },
+    {
+      "step": "A7 a documentation gap exists to act on",
+      "ok": false,
+      "detail": null,
+      "t": 43.7
+    },
+    {
+      "step": "A12 revised control plan uploaded",
+      "ok": true,
+      "detail": "rev 2",
+      "t": 50.2
+    },
+    {
+      "step": "A14 3D model + approved component mappings",
+      "ok": true,
+      "detail": "7 mappings, components=dict_keys(['run_id', 'components', 'records_without_component_id'])",
+      "t": 54.1
+    },
+    {
+      "step": "A15 knowledge graph",
+      "ok": true,
+      "detail": "58 nodes, 51 edges, {'failure_mode': 9, 'evidence': 17, 'process_step': 7, 'component': 8, 'cause': 9, 'control': 8}",
+      "t": 54.7
+    }
+  ],
+  "passed": 12,
+  "failed": 3,
+  "seconds": 55
+}

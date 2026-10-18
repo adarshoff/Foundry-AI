@@ -3,6 +3,7 @@ import { Check, ImagePlus, MousePointerClick, Play, ShieldCheck, Sparkles, Split
 import { useMemo, useState } from 'react'
 import { Disclaimer, ProvenanceTag } from '@/components/domain'
 import { Badge, Button, Card, CardHeader, Empty, ErrorNote, Input, PageHeader, Select, Spinner } from '@/components/ui'
+import { VisionSetupNote } from '@/components/VisionSetup'
 import { api } from '@/lib/api'
 import { useProjectId } from '@/lib/hooks'
 import type { VisualAssessment } from '@/lib/types'
@@ -354,6 +355,7 @@ export default function StudioPage() {
     <div className="mx-auto max-w-7xl space-y-4">
       <PageHeader eyebrow="OP70 · Defect Studio" title="FMEA-guided synthetic defect studio"
         description="Turn approved, camera-inspectable failure modes into targeted synthetic defect examples on your own normal product images, then screen and approve them." />
+      <VisionSetupNote pid={pid} need="images" />
       <ImagesPanel pid={pid} viewId={viewId} setViewId={setViewId} />
       {viewId && <RegionEditor pid={pid} viewId={viewId} candidates={candidates} />}
       <SpecsPanel pid={pid} candidates={candidates} />

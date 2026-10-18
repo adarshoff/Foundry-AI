@@ -2,7 +2,7 @@
   {
     "page": "projects",
     "url": "https://foundry-ai-965593940167.us-central1.run.app/",
-    "seconds": 23.0,
+    "seconds": 18.2,
     "h1": "Every risk on the line,\nmatched to a control.",
     "console_errors": [],
     "page_errors": [],
@@ -12,7 +12,7 @@
   {
     "page": "evaluation",
     "url": "https://foundry-ai-965593940167.us-central1.run.app/evaluation",
-    "seconds": 6.3,
+    "seconds": 4.4,
     "h1": "Evaluation: audit and inspection metrics",
     "console_errors": [],
     "page_errors": [],
@@ -22,7 +22,7 @@
   {
     "page": "dashboard",
     "url": "https://foundry-ai-965593940167.us-central1.run.app/p/prj_b4889e680583",
-    "seconds": 7.3,
+    "seconds": 5.9,
     "h1": "Exterior Door Handle DH-2210 (Sample)",
     "console_errors": [],
     "page_errors": [],
@@ -32,7 +32,7 @@
   {
     "page": "documents",
     "url": "https://foundry-ai-965593940167.us-central1.run.app/p/prj_b4889e680583/documents",
-    "seconds": 7.7,
+    "seconds": 5.5,
     "h1": "Document workspace",
     "console_errors": [],
     "page_errors": [],
@@ -42,7 +42,7 @@
   {
     "page": "audit",
     "url": "https://foundry-ai-965593940167.us-central1.run.app/p/prj_b4889e680583/audit",
-    "seconds": 6.6,
+    "seconds": 5.4,
     "h1": "Risk audit",
     "console_errors": [],
     "page_errors": [],
@@ -52,7 +52,7 @@
   {
     "page": "graph",
     "url": "https://foundry-ai-965593940167.us-central1.run.app/p/prj_b4889e680583/graph",
-    "seconds": 6.2,
+    "seconds": 4.9,
     "h1": "Risk-to-control knowledge graph",
     "console_errors": [],
     "page_errors": [],
@@ -62,7 +62,7 @@
   {
     "page": "viewer",
     "url": "https://foundry-ai-965593940167.us-central1.run.app/p/prj_b4889e680583/viewer",
-    "seconds": 7.5,
+    "seconds": 10.5,
     "h1": "3D risk viewer",
     "console_errors": [],
     "page_errors": [],
@@ -72,7 +72,7 @@
   {
     "page": "actions",
     "url": "https://foundry-ai-965593940167.us-central1.run.app/p/prj_b4889e680583/actions",
-    "seconds": 5.2,
+    "seconds": 4.0,
     "h1": "Corrective-action workspace",
     "console_errors": [],
     "page_errors": [],
@@ -82,7 +82,7 @@
   {
     "page": "studio",
     "url": "https://foundry-ai-965593940167.us-central1.run.app/p/prj_1d84b1b9d7cd/studio",
-    "seconds": 8.6,
+    "seconds": 8.2,
     "h1": "FMEA-guided synthetic defect studio",
     "console_errors": [],
     "page_errors": [],
@@ -92,7 +92,7 @@
   {
     "page": "models",
     "url": "https://foundry-ai-965593940167.us-central1.run.app/p/prj_1d84b1b9d7cd/models",
-    "seconds": 6.3,
+    "seconds": 5.1,
     "h1": "Training & real-defect evaluation",
     "console_errors": [],
     "page_errors": [],
@@ -102,7 +102,7 @@
   {
     "page": "inspect",
     "url": "https://foundry-ai-965593940167.us-central1.run.app/p/prj_1d84b1b9d7cd/inspect",
-    "seconds": 5.8,
+    "seconds": 5.6,
     "h1": "Visual inspection workspace",
     "console_errors": [],
     "page_errors": [],
