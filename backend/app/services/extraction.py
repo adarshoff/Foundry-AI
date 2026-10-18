@@ -503,3 +503,65 @@ def extract_document(doc: Document, data: bytes, file_type: str, llm: GeminiClie
         summary.provenance = Provenance(provider="deterministic", fallback_reason=fallback)
     summary.duration_ms = int((time.perf_counter() - started) * 1000)
     return records, summary, all_cols
+
+
+# ---------------------------------------------------------------------------
+# Document type detection (FMEA vs control plan) from the header rows
+# ---------------------------------------------------------------------------
+
+_SHARED_FIELDS = set(FMEA_FIELDS) & set(CONTROL_PLAN_FIELDS)  # id, process step, component: in both
+
+
+def _header_rows(data: bytes, file_type: str, max_rows: int = 25) -> list[list[str]]:
+    """Candidate header rows: the top rows of the first tables (PDF) or sheets (Excel). Cheap: no full parse."""
+    rows: list[list[str]] = []
+    if file_type == "pdf":
+        import pymupdf
+
+        from .parsing import join_wrapped_identifier
+
+        with pymupdf.open(stream=data, filetype="pdf") as pdf:
+            for page in list(pdf)[:2]:
+                try:
+                    tables = page.find_tables().tables
+                except Exception:
+                    continue
+                for t in tables[:2]:
+                    for row in t.extract()[:4]:
+                        rows.append([clean(join_wrapped_identifier(c)) or "" for c in row])
+    elif file_type == "xlsx":
+        import io
+
+        from openpyxl import load_workbook
+
+        wb = load_workbook(io.BytesIO(data), read_only=True, data_only=True)
+        for ws in wb.worksheets[:3]:
+            for row in ws.iter_rows(max_row=max_rows, values_only=True):
+                rows.append([clean(c) or "" for c in row])
+    return rows
+
+
+def detect_kind(data: bytes, file_type: str) -> tuple[DocumentKind | None, dict[str, list[str]]]:
+    """Which document type the header rows describe, from type-specific columns only.
+
+    Returns (kind or None when unclear, {kind: matched type-specific fields}). Any three consecutive rows are
+    scored together so grouped (two-row) headers count. A kind is returned only with a clear margin.
+    """
+    try:
+        rows = _header_rows(data, file_type)
+    except Exception:  # unreadable here: the extraction job reports the real error
+        return None, {}
+    best: dict[DocumentKind, set[str]] = {k: set() for k in DocumentKind}
+    for i in range(len(rows)):
+        window = [c for r in rows[i:i + 3] for c in r if c and len(c) < 120]
+        for k in DocumentKind:
+            found = {map_header(c, k) for c in window} - {None, IGNORE} - _SHARED_FIELDS
+            if len(found) > len(best[k]):
+                best[k] = found
+    f, c = len(best[DocumentKind.fmea]), len(best[DocumentKind.control_plan])
+    evidence = {k.value: sorted(v) for k, v in best.items()}
+    if f >= 3 and f >= c + 2:
+        return DocumentKind.fmea, evidence
+    if c >= 3 and c >= f + 2:
+        return DocumentKind.control_plan, evidence
+    return None, evidence

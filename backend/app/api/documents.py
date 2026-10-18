@@ -2,10 +2,11 @@
 
 from __future__ import annotations
 
-from typing import Any
+from typing import Any, Literal
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Response, UploadFile
 from pydantic import BaseModel
+from starlette.concurrency import run_in_threadpool
 
 from ..config import get_settings
 from ..db import Database
@@ -15,7 +16,7 @@ from ..schemas import (
 )
 from ..security import DOCUMENT_TYPES, validate_upload
 from ..storage import Storage
-from ..services.extraction import schema_fields
+from ..services.extraction import detect_kind, schema_fields
 from ..services.workflow import (
     confirm_mapping, ingest_document, record_event, records_for, require_document, require_project,
 )
@@ -31,15 +32,33 @@ def list_documents(project_id: str, db: Database = Depends(db_dep)):
 
 
 @router.post("/projects/{project_id}/documents", response_model=Document, status_code=201)
-async def upload_document(project_id: str, file: UploadFile = File(...), kind: DocumentKind = Form(...),
+async def upload_document(project_id: str, file: UploadFile = File(...),
+                          kind: Literal["auto", "fmea", "control_plan"] = Form("auto"),
                           revision_of: str | None = Form(default=None), db: Database = Depends(db_dep),
                           storage: Storage = Depends(storage_dep), llm: GeminiClient | None = Depends(llm_dep),
                           actor: str = Depends(actor_dep)):
+    """``kind="auto"`` detects FMEA vs control plan from the header rows. A chosen kind that clearly contradicts
+    the headers is refused, so a control plan is never extracted as an FMEA (or the reverse)."""
     require_project(db, project_id)
     limit = get_settings().max_upload_mb
     data = await file.read(limit * 1024 * 1024 + 1)
     upload = validate_upload(file.filename or "upload", data, allowed=DOCUMENT_TYPES, max_mb=limit)
-    return ingest_document(db, storage, llm, project_id, kind, upload, revision_of=revision_of or None, actor=actor)
+    detected, evidence = await run_in_threadpool(detect_kind, upload.data, upload.file_type)
+    label = {DocumentKind.fmea: "an FMEA", DocumentKind.control_plan: "a control plan"}
+    if kind == "auto":
+        if detected is None:
+            raise HTTPException(422, "Could not tell from the column headers whether this is an FMEA or a control "
+                                     "plan. Choose the document type and upload again.")
+        chosen = detected
+    else:
+        chosen = DocumentKind(kind)
+        if detected is not None and detected != chosen:
+            cols = ", ".join(f.replace("_", " ") for f in evidence[detected.value][:5])
+            raise HTTPException(422, f"This file looks like {label[detected]} (its headers contain: {cols}), "
+                                     f"but it was uploaded as {label[chosen]}. Choose "
+                                     f"'{'Control plan' if detected == DocumentKind.control_plan else 'Process FMEA'}'"
+                                     " or 'Auto-detect' and upload again.")
+    return ingest_document(db, storage, llm, project_id, chosen, upload, revision_of=revision_of or None, actor=actor)
 
 
 @router.get("/projects/{project_id}/documents/{document_id}", response_model=Document)

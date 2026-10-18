@@ -8,7 +8,7 @@ import { Badge, Button, Card, CardHeader, Empty, ErrorNote, Input, PageHeader, S
 import { api } from '@/lib/api'
 import { useProjectId, useStatus } from '@/lib/hooks'
 import type { AnyRecord, AuditMode, ColumnMapping, DocumentInfo, DocumentKind, VisualAssessment } from '@/lib/types'
-import { cn, fieldLabel, fmtDate } from '@/lib/utils'
+import { cn, fieldLabel, fmtDate, groupPageMessages } from '@/lib/utils'
 
 const FMEA_COLS = ['record_id', 'process_step', 'component_id', 'failure_mode', 'potential_cause', 'severity', 'occurrence', 'detection', 'prevention_controls', 'detection_controls']
 const CP_COLS = ['record_id', 'process_step', 'component_id', 'characteristic', 'control_method', 'inspection_type', 'acceptance_criteria', 'frequency', 'reaction_plan', 'responsible_role']
@@ -80,7 +80,7 @@ function MappingReview({ pid, doc }: { pid: string; doc: DocumentInfo }) {
         <div className="px-4 pb-3">
           {data.review_reasons.length > 0 && (
             <ul className="mb-2 space-y-0.5 text-xs text-warn">
-              {data.review_reasons.map((r, i) => <li key={i} className="flex gap-1.5"><AlertTriangle className="mt-0.5 h-3 w-3 shrink-0" />{r}</li>)}
+              {groupPageMessages(data.review_reasons).map((r, i) => <li key={i} className="flex gap-1.5"><AlertTriangle className="mt-0.5 h-3 w-3 shrink-0" />{r}</li>)}
             </ul>
           )}
           <div className="overflow-x-auto">
@@ -194,7 +194,7 @@ function VisualAssessments({ pid, docId }: { pid: string; docId: string }) {
 function UploadPanel({ pid, docs }: { pid: string; docs: DocumentInfo[] }) {
   const qc = useQueryClient()
   const { data: status } = useStatus()
-  const [kind, setKind] = useState<DocumentKind>('fmea')
+  const [kind, setKind] = useState<DocumentKind | 'auto'>('auto')
   const [revisionOf, setRevisionOf] = useState('')
   const [file, setFile] = useState<File | null>(null)
   const input = useRef<HTMLInputElement>(null)
@@ -207,12 +207,13 @@ function UploadPanel({ pid, docs }: { pid: string; docs: DocumentInfo[] }) {
       qc.invalidateQueries({ queryKey: ['summary', pid] })
     },
   })
-  const sameKind = docs.filter(d => d.kind === kind)
+  const sameKind = kind === 'auto' ? docs : docs.filter(d => d.kind === kind)
   return (
     <Card>
-      <CardHeader title="Upload document" description={`PDF or Excel (.xlsx), max ${status?.limits.max_upload_mb ?? 15} MB. Files are stored privately and processed by the extraction pipeline.`} />
+      <CardHeader title="Upload document" description={`PDF or Excel (.xlsx), max ${status?.limits.max_upload_mb ?? 15} MB. The type (FMEA or control plan) is detected from the column headers; a type that contradicts the headers is refused. Files are stored privately.`} />
       <form className="grid gap-3 p-4 sm:grid-cols-[10rem_1fr_12rem_auto]" onSubmit={e => { e.preventDefault(); if (file) upload.mutate() }}>
         <Select value={kind} onChange={e => { setKind(e.target.value as DocumentKind); setRevisionOf('') }} aria-label="Document type">
+          <option value="auto">Auto-detect type</option>
           <option value="fmea">Process FMEA</option>
           <option value="control_plan">Control plan</option>
         </Select>
@@ -330,7 +331,7 @@ function DocumentDetail({ pid, doc }: { pid: string; doc: DocumentInfo }) {
       />
       {ex && ex.warnings.length > 0 && (
         <ul className="space-y-1 border-b border-border bg-warn-bg/50 px-4 py-2 text-xs text-warn">
-          {ex.warnings.map((w, i) => <li key={i} className="flex gap-1.5"><AlertTriangle className="mt-0.5 h-3 w-3 shrink-0" />{w}</li>)}
+          {groupPageMessages(ex.warnings).map((w, i) => <li key={i} className="flex gap-1.5"><AlertTriangle className="mt-0.5 h-3 w-3 shrink-0" />{w}</li>)}
         </ul>
       )}
       {doc.status === 'processing' && doc.job_id && <JobProgress pid={pid} jobId={doc.job_id} />}

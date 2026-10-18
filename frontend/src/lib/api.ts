@@ -58,7 +58,7 @@ export const api = {
   events: (pid: string) => apiRequest<AuditEvent[]>(`/projects/${pid}/events`),
 
   documents: (pid: string) => apiRequest<DocumentInfo[]>(`/projects/${pid}/documents`),
-  upload: (pid: string, file: File, kind: DocumentKind, revisionOf?: string) => {
+  upload: (pid: string, file: File, kind: DocumentKind | 'auto', revisionOf?: string) => {
     const fd = new FormData()
     fd.append('file', file)
     fd.append('kind', kind)

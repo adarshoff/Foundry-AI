@@ -374,3 +374,25 @@ def test_parse_cache_returns_independent_copies():
     a.tables[0].rows.clear()
     b = parse_document(data, "xlsx", header_scorer(DocumentKind.fmea))
     assert b.tables[0].rows, "a caller's mutation must not leak into the cache"
+
+
+def test_document_type_is_detected_and_contradicting_choice_refused():
+    pid = _project("Type detection")
+    fmea = (DOOR / "PFMEA_DoorHandle_DH2210_AIAG-VDA.xlsx").read_bytes()
+    cp = (DOOR / "ControlPlan_DoorHandle_DH2210_RevA.pdf").read_bytes()
+    assert _upload(pid, fmea, "fmea.xlsx", "auto")["kind"] == "fmea"
+    assert _upload(pid, cp, "cp.pdf", "auto", mime="application/pdf")["kind"] == "control_plan"
+    r = client.post(f"/api/projects/{pid}/documents", files={"file": ("cp.pdf", cp, "application/pdf")},
+                    data={"kind": "fmea"}, headers=H)
+    assert r.status_code == 422 and "looks like a control plan" in r.json()["detail"]
+    r = client.post(f"/api/projects/{pid}/documents", files={"file": ("f.xlsx", fmea, XLSX)}, headers=H)
+    assert r.status_code == 201 and r.json()["kind"] == "fmea"  # kind omitted = auto
+
+
+def test_unrecognised_headers_need_an_explicit_type():
+    pid = _project("Unknown template")
+    data = _xlsx([["Nr.", "Prozessschritt", "Fehlerart", "Bewertung"], ["1", "OP10", "Riss", "7"]])
+    r = client.post(f"/api/projects/{pid}/documents", files={"file": ("x.xlsx", data, XLSX)},
+                    data={"kind": "auto"}, headers=H)
+    assert r.status_code == 422 and "Choose the document type" in r.json()["detail"]
+    assert _upload(pid, data, "x.xlsx", "fmea")["kind"] == "fmea"  # an explicit type is accepted

@@ -97,3 +97,24 @@ export function stepOrder(step?: string | null): number {
   const m = step?.match(/(?:op|step|st)\s*[-#.:]?\s*(\d+)/i) ?? step?.match(/^\s*(\d+)/)
   return m ? Number(m[1]) : Number.MAX_SAFE_INTEGER
 }
+
+/** Collapse per-page messages that differ only in the page number: "page 1 table 1: X" … "page 108 table 1: X"
+ *  becomes "pages 1–108 (108 tables): X". Other messages are kept as they are, in order. */
+export function groupPageMessages(messages: string[]): string[] {
+  const groups = new Map<string, number[]>()
+  const out: (string | { key: string })[] = []
+  for (const m of messages) {
+    const hit = /^page (\d+) table \d+: (.*)$/.exec(m)
+    if (!hit) { out.push(m); continue }
+    const key = hit[2]
+    if (!groups.has(key)) { groups.set(key, []); out.push({ key }) }
+    groups.get(key)!.push(Number(hit[1]))
+  }
+  return out.map(o => {
+    if (typeof o === 'string') return o
+    const pages = groups.get(o.key)!
+    if (pages.length === 1) return `page ${pages[0]}: ${o.key}`
+    const lo = Math.min(...pages), hi = Math.max(...pages)
+    return `pages ${lo}–${hi} (${pages.length} tables): ${o.key}`
+  })
+}
