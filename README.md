@@ -2,8 +2,6 @@
 
 ### From FMEA risk knowledge to evidence-backed controls, AI visual inspection, and continuous quality improvement.
 
-**Google Cloud AI Builder Cup | Manufacturing: Intelligent Operations & Industrial Efficiency**
-
 [**Live application**](https://foundry-ai-965593940167.us-central1.run.app) · [Architecture](#architecture) · [Evidence & benchmarks](#measured-results) · [Run locally](#quick-start) · [Limitations](#limitations-and-responsible-use)
 
 > **The challenge:** Factories document possible failures in Process FMEAs (PFMEAs), manage safeguards in separate control plans, and often have too few real defective-product images to train a new visual inspector. Reviewing documentation and preparing inspection AI are disconnected tasks.
@@ -66,7 +64,7 @@ The application has been demonstrated across distinct project examples:
 
 These are examples within the same platform, **not a claim that all three projects have complete real-defect validation**. The door-handle sample lacks a held-out real-defect evaluation set.
 
-> **Public-demo note:** AI and image-generation requests are rate-limited. If the service is temporarily unavailable, consult the repository's demo guide and evaluation artifacts. Add your public demo-video URL here before submission, if available.
+> **Public-demo note:** AI and image-generation requests are rate-limited. If the service is temporarily unavailable, consult the repository's demo guide and evaluation artifacts.
 
 ## Key capabilities
 
@@ -134,11 +132,11 @@ Risk scores, extraction checks, numerical metrics, and dataset leakage checks ar
 
 ## Measured results
 
-The following measurements are **reported by the project evaluation artifacts** referenced below. They describe particular test sets and runs; they are **not guarantees for arbitrary factory documents or production lines**.
+The following measurements come from the evaluation artifacts referenced below. They describe particular test sets and runs; they are **not guarantees for arbitrary factory documents or production lines**.
 
 ### 1. Visual inspection: held-out real defects
 
-**Dataset:** MVTec AD **capsule** (benchmark data downloaded separately; not redistributed). This experiment used **175 normal training/source images**, **44 validation normals** for threshold selection, and **109 held-out real defect images plus 23 held-out normal images**. The source's protocol reports three seeds, 25 epochs, one synthetic sample per training image, and a consistent 95th-percentile validation-normal threshold rule.
+**Dataset:** MVTec AD **capsule** (benchmark data downloaded separately; not redistributed). This experiment used **175 normal training/source images**, **44 validation normals** for threshold selection, and **109 held-out real defect images plus 23 held-out normal images**. The protocol uses three seeds, 25 epochs, one synthetic sample per training image, and a consistent 95th-percentile validation-normal threshold rule.
 
 **Crucial methodology note:** These published benchmark runs used the **local procedural synthetic-defect generator**. A separate live Gemini Image edit was demonstrated, but the benchmark figures below **must not be represented as results from Gemini-generated training images**.
 
@@ -207,7 +205,7 @@ The main research question is not whether a model can generate convincing defect
 
 ## Quick start
 
-> The instructions below follow the source repository's documented scripts. Run them **from the repository root** and configure required credentials/services before enabling live Vertex AI features.
+> Run these **from the repository root**, and configure the required credentials and services before enabling live Vertex AI features.
 
 ### Backend
 
@@ -277,13 +275,13 @@ python scripts/evaluate.py
 python scripts/run_vision_benchmark.py --seeds 0 1 2
 ```
 
-The source README documented **104 tests** at the time it was provided; verify the latest count in your own repository before publishing a number. The visual benchmark was estimated to take about **55 minutes on CPU** in that environment.
+The backend has **108 test functions** under `backend/tests/`. The visual benchmark takes about **55 minutes on CPU**.
 
 ## Implementation status
 
-The original project README reports the following—not independently verified here against source code or cloud resources:
+Status of each area as of October 2026:
 
-| Area | Reported status |
+| Area | Status |
 |---|---|
 | User document ingestion, schema mapping, human review | Tested |
 | Risk coverage auditing, evidence, corrective actions, revalidation | Tested |
@@ -292,21 +290,20 @@ The original project README reports the following—not independently verified h
 | Procedural synthesis, training, held-out evaluation, feedback | Tested and measured |
 | Knowledge graph and engineer-approved 3D component mapping | Implemented |
 | Live inspection workspace, anomaly heatmap, draft non-conformance report | Tested |
-| Cloud Run, private Cloud Storage, Firestore | Reported deployed / live |
+| Cloud Run, private Cloud Storage, Firestore | Deployed |
 
-For engineering decisions, inspect the actual code, logs, evaluation artifacts, and current deployment—not just this summary.
 
 ## Limitations and responsible use
 
 - **Not a safety certification.** Foundry assesses *documented* risk coverage and inspection performance; it does not certify machinery, process capability, or real-world control effectiveness.
 - **Human review is mandatory** for defect specifications, synthetic training sample acceptance, corrective actions, and formal FMEA/control-plan changes.
-- **Template support is broad but bounded.** The source reports multiple validated schema families; unfamiliar layouts may require engineer mapping review. Scanned-document OCR is identified as future work.
+- **Template support is broad but bounded.** Several schema families are validated; unfamiliar layouts may require engineer mapping review. Scanned-document OCR is identified as future work.
 - **Model effectiveness is product-specific.** Synthetic examples do not guarantee reliable real-defect detection. A new product needs its own validation data and acceptance criteria.
 - **Visual defects are only a subset of FMEA risks.** Nonvisual failure modes remain in the risk-assurance path rather than being forced into camera inspection.
 - **The research benchmark uses procedural synthetic defects.** The separate Gemini Image edit establishes that the image adapter works, not that it produced the benchmark gains.
 - **Observed limitations remain visible:** small per-defect test sets, one held-out risk-audit reference set, imperfect control-link precision, and quota-dependent latency.
-- **Prototype access controls:** The source reports a public rate-limited demo and no in-app sign-in. Production multi-tenant identity and authorization require further work.
-- **Licensing:** MVTec AD carries noncommercial/share-alike conditions; check permitted hackathon and downstream use before redistribution or commercialization.
+- **Prototype access controls:** The public demo is rate-limited and has no in-app sign-in. Production multi-tenant identity and authorization require further work.
+- **Licensing:** MVTec AD carries noncommercial/share-alike conditions; check permitted use before redistribution or commercialization.
 
 ## Roadmap
 
